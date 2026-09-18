@@ -1,0 +1,213 @@
+// LineFree MVP — Prisma schema
+// Prisma 7 (Rust-free client). Generator output goes into the source tree and
+// the client is instantiated with the pg driver adapter (see src/prisma).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum StaffRole {
+  OWNER
+  STAFF
+}
+
+enum TicketStatus {
+  WAITING
+  CALLED
+  SERVING
+  DONE
+  CANCELLED
+}
+
+enum ReservationStatus {
+  BOOKED
+  CANCELLED
+  COMPLETED
+}
+
+// ---------------------------------------------------------------------------
+// Tenancy: a Business owns everything below it.
+// Businesses are seeded manually for the MVP.
+// ---------------------------------------------------------------------------
+
+model Business {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  address     String?
+  phone       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  staff        Staff[]
+  services     Service[]
+  queues       Queue[]
+  resources    Resource[]
+  tickets      Ticket[]
+  reservations Reservation[]
+}
+
+// Business-side users (owner or staff). Separate from Customer accounts.
+model Staff {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         StaffRole @default(STAFF)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+}
+
+// Customer accounts (mobile app). Phone-based identity + mocked OTP for MVP.
+model Customer {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  name      String?
+  fcmToken  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tickets      Ticket[]
+  reservations Reservation[]
+}
+
+// A service offered by a business (what a customer queues for / books against).
+model Service {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  queues Queue[]
+
+  @@index([businessId])
+}
+
+// ---------------------------------------------------------------------------
+// Queuing / ticketing
+// ---------------------------------------------------------------------------
+
+model Queue {
+  id        String   @id @default(cuid())
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  serviceId String?
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  tickets Ticket[]
+
+  @@index([businessId])
+}
+
+model Ticket {
+  id        String       @id @default(cuid())
+  number    Int // human-facing ticket number, unique per queue
+  position  Int // 0 while not waiting; >=1 while waiting (1 = next)
+  status    TicketStatus @default(WAITING)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  calledAt  DateTime?
+  servedAt  DateTime?
+  doneAt    DateTime?
+
+  queueId String
+  queue   Queue  @relation(fields: [queueId], references: [id], onDelete: Cascade)
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@unique([queueId, number])
+  @@index([queueId, status])
+  @@index([customerId])
+  @@index([businessId])
+}
+
+// ---------------------------------------------------------------------------
+// Reservations (time-slot booking against bookable resources)
+// ---------------------------------------------------------------------------
+
+model Resource {
+  id           String   @id @default(cuid())
+  name         String // e.g. "Court 1"
+  description  String?
+  slotMinutes  Int      @default(60) // length of a bookable slot
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  openingHours OpeningHours[]
+  reservations Reservation[]
+
+  @@index([businessId])
+}
+
+// Weekly opening hours for a resource. dayOfWeek: 0 = Sunday .. 6 = Saturday.
+// Times stored as minutes-from-midnight to keep slot math simple and tz-free.
+model OpeningHours {
+  id          String @id @default(cuid())
+  dayOfWeek   Int
+  openMinute  Int // e.g. 08:00 -> 480
+  closeMinute Int // e.g. 20:00 -> 1200
+
+  resourceId String
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  @@unique([resourceId, dayOfWeek])
+  @@index([resourceId])
+}
+
+model Reservation {
+  id        String            @id @default(cuid())
+  startTime DateTime
+  endTime   DateTime
+  status    ReservationStatus @default(BOOKED)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  resourceId String
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  // Prevent double-booking the same resource start slot (active rows only is
+  // enforced in application logic; this guards exact duplicate start times).
+  @@unique([resourceId, startTime])
+  @@index([resourceId, startTime])
+  @@index([customerId])
+  @@index([businessId])
+}
