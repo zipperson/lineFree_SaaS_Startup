@@ -9,6 +9,17 @@ const adapter = new PrismaPg({
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
+  // Safety: if the DB already has businesses, only wipe+reseed when SEED_RESET=1.
+  // This prevents an accidental production data wipe if the seed re-runs on deploy.
+  const existing = await prisma.business.count();
+  if (existing > 0 && process.env.SEED_RESET !== '1') {
+    console.log(
+      `Database already has ${existing} business(es); skipping seed. ` +
+        'Set SEED_RESET=1 to force a clean re-seed.',
+    );
+    return;
+  }
+
   console.log('Seeding database...');
 
   // Clean slate (order matters for FKs; onDelete cascade also helps).

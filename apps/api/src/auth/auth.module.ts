@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { AuthController } from './auth.controller.js';
@@ -7,6 +7,7 @@ import { MockOtpService, OtpService } from './otp/otp.service.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
 import { RolesGuard } from './guards/roles.guard.js';
 
+@Global()
 @Module({
   imports: [
     PassportModule.register({ defaultStrategy: 'jwt' }),
@@ -25,6 +26,6 @@ import { RolesGuard } from './guards/roles.guard.js';
     // Bind the abstract OtpService to the mocked implementation.
     { provide: OtpService, useClass: MockOtpService },
   ],
-  exports: [AuthService, RolesGuard],
+  exports: [AuthService, RolesGuard, JwtModule, PassportModule],
 })
 export class AuthModule {}

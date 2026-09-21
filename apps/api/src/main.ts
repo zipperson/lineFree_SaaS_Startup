@@ -18,9 +18,12 @@ async function bootstrap() {
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);
-  app.enableCors({ origin: corsOrigins, credentials: true });
+  // "*" allows any origin (handy for the demo); otherwise use the allow-list.
+  const origin = corsOrigins.includes('*') ? true : corsOrigins;
+  app.enableCors({ origin, credentials: true });
 
   const port = Number(process.env.PORT ?? 3001);
-  await app.listen(port);
+  // Bind to 0.0.0.0 so container hosts (Railway) can route to the app.
+  await app.listen(port, '0.0.0.0');
 }
-await bootstrap();
+void bootstrap();

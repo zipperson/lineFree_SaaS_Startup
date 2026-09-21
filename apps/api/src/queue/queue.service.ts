@@ -1,0 +1,304 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { TicketStatus } from '../generated/prisma/enums.js';
+import { QUEUE_UPDATED, type QueueUpdatedEvent } from '../realtime/queue-events.js';
+import { NotificationService } from '../notification/notification.service.js';
+
+// Prisma transaction client type (subset we use). Kept loose to avoid depending
+// on the generated namespace shape across Prisma versions.
+type Tx = Parameters<Parameters<PrismaService['$transaction']>[0]>[0];
+
+@Injectable()
+export class QueueService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly events: EventEmitter2,
+    private readonly notifications: NotificationService,
+  ) {}
+
+  private emitQueueUpdated(queueId: string, ticketId?: string): void {
+    const payload: QueueUpdatedEvent = { queueId, ticketId };
+    this.events.emit(QUEUE_UPDATED, payload);
+  }
+
+  /**
+   * After the line advances, push "you're next" to whoever is now at position 1.
+   * Fire-and-forget: never let a push failure break the caller.
+   */
+  private async notifyNextInLine(queueId: string): Promise<void> {
+    const next = await this.prisma.ticket.findFirst({
+      where: { queueId, status: TicketStatus.WAITING, position: 1 },
+      select: { customerId: true, queue: { select: { name: true } } },
+    });
+    if (next) {
+      void this.notifications.notifyYoureNext(
+        next.customerId,
+        next.queue.name,
+      );
+    }
+  }
+
+  // --- Staff: list queues for their business --------------------------------
+  async listQueuesForBusiness(businessId: string) {
+    return this.prisma.queue.findMany({
+      where: { businessId },
+      orderBy: { createdAt: 'asc' },
+      include: {
+        service: { select: { id: true, name: true } },
+        _count: {
+          select: {
+            tickets: { where: { status: TicketStatus.WAITING } },
+          },
+        },
+      },
+    });
+  }
+
+  // --- Staff: full live view of a queue (waiting + called/serving) ----------
+  async getQueueDetail(queueId: string, businessId: string) {
+    const queue = await this.prisma.queue.findUnique({
+      where: { id: queueId },
+      include: { service: { select: { id: true, name: true } } },
+    });
+    if (!queue || queue.businessId !== businessId) {
+      throw new NotFoundException('Queue not found');
+    }
+
+    const tickets = await this.prisma.ticket.findMany({
+      where: {
+        queueId,
+        status: {
+          in: [
+            TicketStatus.WAITING,
+            TicketStatus.CALLED,
+            TicketStatus.SERVING,
+          ],
+        },
+      },
+      orderBy: [{ status: 'asc' }, { position: 'asc' }, { createdAt: 'asc' }],
+      include: {
+        customer: { select: { id: true, name: true, phone: true } },
+      },
+    });
+
+    return { queue, tickets };
+  }
+
+  // --- Customer: join a queue ------------------------------------------------
+  async joinQueue(queueId: string, customerId: string) {
+    const result = await this.prisma.$transaction(async (tx) => {
+      const queue = await tx.queue.findUnique({ where: { id: queueId } });
+      if (!queue || !queue.active) {
+        throw new NotFoundException('Queue not found or inactive');
+      }
+
+      // Prevent a customer holding two active tickets in the same queue.
+      const existing = await tx.ticket.findFirst({
+        where: {
+          queueId,
+          customerId,
+          status: {
+            in: [
+              TicketStatus.WAITING,
+              TicketStatus.CALLED,
+              TicketStatus.SERVING,
+            ],
+          },
+        },
+      });
+      if (existing) {
+        throw new BadRequestException(
+          'You already have an active ticket in this queue',
+        );
+      }
+
+      // Next human-facing number for this queue (monotonic across all tickets).
+      const last = await tx.ticket.findFirst({
+        where: { queueId },
+        orderBy: { number: 'desc' },
+        select: { number: true },
+      });
+      const number = (last?.number ?? 0) + 1;
+
+      // Position = current waiting count + 1.
+      const waitingCount = await tx.ticket.count({
+        where: { queueId, status: TicketStatus.WAITING },
+      });
+
+      const ticket = await tx.ticket.create({
+        data: {
+          queueId,
+          businessId: queue.businessId,
+          customerId,
+          number,
+          position: waitingCount + 1,
+          status: TicketStatus.WAITING,
+        },
+      });
+
+      return ticket;
+    });
+    // Emit after the transaction commits so subscribers see fresh state.
+    this.emitQueueUpdated(queueId);
+    return result;
+  }
+
+  // --- Customer: get own active tickets -------------------------------------
+  async getMyTickets(customerId: string) {
+    return this.prisma.ticket.findMany({
+      where: {
+        customerId,
+        status: {
+          in: [
+            TicketStatus.WAITING,
+            TicketStatus.CALLED,
+            TicketStatus.SERVING,
+          ],
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        queue: { select: { id: true, name: true } },
+        business: { select: { id: true, name: true } },
+      },
+    });
+  }
+
+  // --- Customer: cancel own ticket ------------------------------------------
+  async cancelTicket(ticketId: string, customerId: string) {
+    const { updated, queueId } = await this.prisma.$transaction(async (tx) => {
+      const ticket = await tx.ticket.findUnique({ where: { id: ticketId } });
+      if (!ticket) {
+        throw new NotFoundException('Ticket not found');
+      }
+      if (ticket.customerId !== customerId) {
+        throw new ForbiddenException('This is not your ticket');
+      }
+      if (
+        ticket.status === TicketStatus.DONE ||
+        ticket.status === TicketStatus.CANCELLED
+      ) {
+        throw new BadRequestException('Ticket is already closed');
+      }
+
+      const updated = await tx.ticket.update({
+        where: { id: ticketId },
+        data: { position: 0, status: TicketStatus.CANCELLED },
+      });
+
+      await this.recomputePositions(tx, ticket.queueId);
+      return { updated, queueId: ticket.queueId };
+    });
+    this.emitQueueUpdated(queueId, ticketId);
+    void this.notifyNextInLine(queueId);
+    return updated;
+  }
+
+  // --- Staff: call the next waiting ticket ----------------------------------
+  async callNext(queueId: string, businessId: string) {
+    const called = await this.prisma.$transaction(async (tx) => {
+      const queue = await tx.queue.findUnique({ where: { id: queueId } });
+      if (!queue || queue.businessId !== businessId) {
+        throw new NotFoundException('Queue not found');
+      }
+
+      const next = await tx.ticket.findFirst({
+        where: { queueId, status: TicketStatus.WAITING },
+        orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
+      });
+      if (!next) {
+        throw new BadRequestException('No one is waiting in this queue');
+      }
+
+      const called = await tx.ticket.update({
+        where: { id: next.id },
+        data: {
+          status: TicketStatus.CALLED,
+          position: 0,
+          calledAt: new Date(),
+        },
+        include: {
+          customer: { select: { id: true, name: true, phone: true } },
+          queue: { select: { name: true } },
+        },
+      });
+
+      await this.recomputePositions(tx, queueId);
+      return called;
+    });
+    this.emitQueueUpdated(queueId, called.id);
+    // Notify the called customer it's their turn, and whoever is now next.
+    void this.notifications.notifyYourTurn(called.customerId, called.queue.name);
+    void this.notifyNextInLine(queueId);
+    return called;
+  }
+
+  // --- Staff: mark a called ticket as being served --------------------------
+  async serveTicket(ticketId: string, businessId: string) {
+    const ticket = await this.prisma.ticket.findUnique({
+      where: { id: ticketId },
+    });
+    if (!ticket || ticket.businessId !== businessId) {
+      throw new NotFoundException('Ticket not found');
+    }
+    if (ticket.status !== TicketStatus.CALLED) {
+      throw new BadRequestException('Only a called ticket can be served');
+    }
+    const updated = await this.prisma.ticket.update({
+      where: { id: ticketId },
+      data: { status: TicketStatus.SERVING, servedAt: new Date() },
+    });
+    this.emitQueueUpdated(ticket.queueId, ticketId);
+    return updated;
+  }
+
+  // --- Staff: complete a ticket ---------------------------------------------
+  async completeTicket(ticketId: string, businessId: string) {
+    const ticket = await this.prisma.ticket.findUnique({
+      where: { id: ticketId },
+    });
+    if (!ticket || ticket.businessId !== businessId) {
+      throw new NotFoundException('Ticket not found');
+    }
+    if (
+      ticket.status !== TicketStatus.CALLED &&
+      ticket.status !== TicketStatus.SERVING
+    ) {
+      throw new BadRequestException(
+        'Only a called or serving ticket can be completed',
+      );
+    }
+    const updated = await this.prisma.ticket.update({
+      where: { id: ticketId },
+      data: { status: TicketStatus.DONE, position: 0, doneAt: new Date() },
+    });
+    this.emitQueueUpdated(ticket.queueId, ticketId);
+    return updated;
+  }
+
+  /**
+   * Renumber all WAITING tickets in a queue by creation order, 1..N.
+   * Called after any change that removes someone from the line.
+   */
+  private async recomputePositions(tx: Tx, queueId: string): Promise<void> {
+    const waiting = await tx.ticket.findMany({
+      where: { queueId, status: TicketStatus.WAITING },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true },
+    });
+    await Promise.all(
+      waiting.map((t, idx) =>
+        tx.ticket.update({
+          where: { id: t.id },
+          data: { position: idx + 1 },
+        }),
+      ),
+    );
+  }
+}

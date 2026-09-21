@@ -1,0 +1,122 @@
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { readFileSync } from 'node:fs';
+import { cert, initializeApp, type App } from 'firebase-admin/app';
+import { getMessaging } from 'firebase-admin/messaging';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+export interface PushMessage {
+  title: string;
+  body: string;
+  data?: Record<string, string>;
+}
+
+/**
+ * Sends FCM push notifications to customers.
+ *
+ * Firebase is OPTIONAL: if FCM_SERVICE_ACCOUNT_PATH is unset or invalid, the
+ * service runs in a disabled/no-op mode (logs only) so the rest of the app —
+ * and the demo — keeps working without a Firebase project.
+ */
+@Injectable()
+export class NotificationService implements OnModuleInit {
+  private readonly logger = new Logger(NotificationService.name);
+  private app: App | null = null;
+  private enabled = false;
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  onModuleInit(): void {
+    const path = process.env.FCM_SERVICE_ACCOUNT_PATH;
+    if (!path) {
+      this.logger.warn(
+        'FCM disabled: FCM_SERVICE_ACCOUNT_PATH not set. Push notifications will be logged only.',
+      );
+      return;
+    }
+    try {
+      const serviceAccount = JSON.parse(readFileSync(path, 'utf8'));
+      this.app = initializeApp({
+        credential: cert(serviceAccount),
+      });
+      this.enabled = true;
+      this.logger.log('FCM initialized.');
+    } catch (e) {
+      this.logger.error(
+        `FCM disabled: failed to initialize (${(e as Error).message}). Push will be logged only.`,
+      );
+    }
+  }
+
+  /** Store/refresh a customer's device token. */
+  async registerToken(customerId: string, token: string): Promise<void> {
+    await this.prisma.customer.update({
+      where: { id: customerId },
+      data: { fcmToken: token },
+    });
+  }
+
+  /** Send a push to a customer by id. No-ops safely if disabled / no token. */
+  async sendToCustomer(customerId: string, msg: PushMessage): Promise<boolean> {
+    const customer = await this.prisma.customer.findUnique({
+      where: { id: customerId },
+      select: { fcmToken: true },
+    });
+    const token = customer?.fcmToken;
+
+    if (!this.enabled || !this.app) {
+      this.logger.log(
+        `[FCM disabled] would send to ${customerId}: ${msg.title} - ${msg.body}`,
+      );
+      return false;
+    }
+    if (!token) {
+      this.logger.log(`No FCM token for customer ${customerId}; skipping push.`);
+      return false;
+    }
+
+    try {
+      await getMessaging(this.app).send({
+        token,
+        notification: { title: msg.title, body: msg.body },
+        data: msg.data,
+      });
+      return true;
+    } catch (e) {
+      // A bad/expired token shouldn't break the calling request.
+      this.logger.warn(
+        `FCM send failed for ${customerId}: ${(e as Error).message}`,
+      );
+      return false;
+    }
+  }
+
+  // --- Convenience wrappers for domain events ------------------------------
+
+  notifyYoureNext(customerId: string, queueName: string): Promise<boolean> {
+    return this.sendToCustomer(customerId, {
+      title: "You're next in line",
+      body: `You are next in the ${queueName} queue. Please get ready.`,
+      data: { type: 'YOURE_NEXT' },
+    });
+  }
+
+  notifyYourTurn(customerId: string, queueName: string): Promise<boolean> {
+    return this.sendToCustomer(customerId, {
+      title: "It's your turn",
+      body: `You have been called in the ${queueName} queue.`,
+      data: { type: 'YOUR_TURN' },
+    });
+  }
+
+  notifyReservationConfirmed(
+    customerId: string,
+    resourceName: string,
+    startTimeIso: string,
+  ): Promise<boolean> {
+    return this.sendToCustomer(customerId, {
+      title: 'Reservation confirmed',
+      body: `Your booking for ${resourceName} is confirmed.`,
+      data: { type: 'RESERVATION_CONFIRMED', startTime: startTimeIso },
+    });
+  }
+}

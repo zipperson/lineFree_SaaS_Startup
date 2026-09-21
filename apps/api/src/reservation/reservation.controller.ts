@@ -1,0 +1,87 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { ReservationService } from './reservation.service.js';
+import {
+  AvailableSlotsQueryDto,
+  CreateReservationDto,
+} from './dto/reservation.dto.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import {
+  CustomerOnly,
+  StaffOnly,
+} from '../auth/decorators/account-type.decorator.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import type { AuthUser } from '../auth/auth.types.js';
+import { isCustomer, isStaff } from '../auth/auth.types.js';
+
+@Controller()
+@UseGuards(JwtAuthGuard, RolesGuard)
+export class ReservationController {
+  constructor(private readonly reservations: ReservationService) {}
+
+  // ----- Readable by any authenticated account -----------------------------
+
+  // Staff: list own business resources. Also used by dashboard.
+  @StaffOnly()
+  @Get('resources')
+  listResources(@CurrentUser() user: AuthUser) {
+    if (!isStaff(user)) return [];
+    return this.reservations.listResourcesForBusiness(user.businessId);
+  }
+
+  // Any account: resource detail (customers need this to book).
+  @Get('resources/:id')
+  getResource(@Param('id') id: string) {
+    return this.reservations.getResource(id);
+  }
+
+  // Any account: available slots for a resource on a date.
+  @Get('resources/:id/slots')
+  slots(@Param('id') id: string, @Query() query: AvailableSlotsQueryDto) {
+    return this.reservations.getAvailableSlots(id, query.date);
+  }
+
+  // ----- Customer -----------------------------------------------------------
+
+  @CustomerOnly()
+  @Post('reservations')
+  create(@CurrentUser() user: AuthUser, @Body() dto: CreateReservationDto) {
+    if (!isCustomer(user)) return null;
+    return this.reservations.createReservation(
+      dto.resourceId,
+      dto.startTime,
+      user.sub,
+    );
+  }
+
+  @CustomerOnly()
+  @Get('my/reservations')
+  myReservations(@CurrentUser() user: AuthUser) {
+    if (!isCustomer(user)) return [];
+    return this.reservations.getMyReservations(user.sub);
+  }
+
+  @CustomerOnly()
+  @Post('reservations/:id/cancel')
+  cancel(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    if (!isCustomer(user)) return null;
+    return this.reservations.cancelReservation(id, user.sub);
+  }
+
+  // ----- Staff --------------------------------------------------------------
+
+  @StaffOnly()
+  @Get('business/reservations')
+  businessReservations(@CurrentUser() user: AuthUser) {
+    if (!isStaff(user)) return [];
+    return this.reservations.listReservationsForBusiness(user.businessId);
+  }
+}

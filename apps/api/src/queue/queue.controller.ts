@@ -1,0 +1,85 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { QueueService } from './queue.service.js';
+import { JoinQueueDto } from './dto/queue.dto.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import {
+  CustomerOnly,
+  StaffOnly,
+} from '../auth/decorators/account-type.decorator.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import type { AuthUser } from '../auth/auth.types.js';
+import { isCustomer, isStaff } from '../auth/auth.types.js';
+
+@Controller()
+@UseGuards(JwtAuthGuard, RolesGuard)
+export class QueueController {
+  constructor(private readonly queue: QueueService) {}
+
+  // ----- Staff endpoints (business-scoped) ---------------------------------
+
+  @StaffOnly()
+  @Get('queues')
+  listQueues(@CurrentUser() user: AuthUser) {
+    if (!isStaff(user)) return [];
+    return this.queue.listQueuesForBusiness(user.businessId);
+  }
+
+  @StaffOnly()
+  @Get('queues/:id')
+  queueDetail(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    if (!isStaff(user)) return null;
+    return this.queue.getQueueDetail(id, user.businessId);
+  }
+
+  @StaffOnly()
+  @Post('queues/:id/call-next')
+  callNext(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    if (!isStaff(user)) return null;
+    return this.queue.callNext(id, user.businessId);
+  }
+
+  @StaffOnly()
+  @Post('tickets/:id/serve')
+  serve(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    if (!isStaff(user)) return null;
+    return this.queue.serveTicket(id, user.businessId);
+  }
+
+  @StaffOnly()
+  @Post('tickets/:id/complete')
+  complete(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    if (!isStaff(user)) return null;
+    return this.queue.completeTicket(id, user.businessId);
+  }
+
+  // ----- Customer endpoints ------------------------------------------------
+
+  @CustomerOnly()
+  @Post('queue/join')
+  join(@CurrentUser() user: AuthUser, @Body() dto: JoinQueueDto) {
+    if (!isCustomer(user)) return null;
+    return this.queue.joinQueue(dto.queueId, user.sub);
+  }
+
+  @CustomerOnly()
+  @Get('my/tickets')
+  myTickets(@CurrentUser() user: AuthUser) {
+    if (!isCustomer(user)) return [];
+    return this.queue.getMyTickets(user.sub);
+  }
+
+  @CustomerOnly()
+  @Post('tickets/:id/cancel')
+  cancel(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    if (!isCustomer(user)) return null;
+    return this.queue.cancelTicket(id, user.sub);
+  }
+}
