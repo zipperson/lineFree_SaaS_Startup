@@ -1,0 +1,259 @@
+# Auth API Contract (frozen at B2)
+
+Base URL (local): `http://localhost:3001`
+
+All request/response bodies are JSON. Authenticated requests send the JWT as
+`Authorization: Bearer <accessToken>`.
+
+There are two account types, both authenticated by the same JWT scheme but with
+different login flows and token payloads:
+
+- **staff** — business owner/staff (web dashboard)
+- **customer** — mobile app users
+
+---
+
+## Business staff login
+
+`POST /auth/staff/login`
+
+Request:
+```json
+{ "email": "owner@clinic.test", "password": "password123" }
+```
+
+Response `201`:
+```json
+{
+  "accessToken": "<jwt>",
+  "account": {
+    "id": "cuid",
+    "type": "staff",
+    "name": "Dr. Elena Cruz",
+    "role": "OWNER",          // OWNER | STAFF
+    "businessId": "cuid",
+    "email": "owner@clinic.test"
+  }
+}
+```
+
+Errors: `401` invalid email or password.
+
+Seeded logins (password `password123`):
+`owner@clinic.test`, `staff@clinic.test` (Sunrise Medical Clinic) ·
+`owner@ace.test`, `staff@ace.test` (Ace Pickleball Courts).
+
+---
+
+## Customer OTP login (mocked)
+
+Step 1 — request a code:
+
+`POST /auth/customer/request-otp`
+```json
+{ "phone": "+639170000009" }
+```
+Response `201`: `{ "sent": true }`
+
+Step 2 — verify (signup on first verify):
+
+`POST /auth/customer/verify-otp`
+```json
+{ "phone": "+639170000009", "code": "123456", "name": "Optional Name" }
+```
+Response `201`:
+```json
+{
+  "accessToken": "<jwt>",
+  "account": {
+    "id": "cuid",
+    "type": "customer",
+    "name": "Optional Name",
+    "phone": "+639170000009"
+  }
+}
+```
+
+Errors: `401` invalid or expired code.
+
+MVP note: OTP is MOCKED. Any phone accepts the fixed code `123456`
+(configurable via `MOCK_OTP_CODE`). Phone format: 7–15 digits, optional leading `+`.
+
+---
+
+## Current account
+
+`GET /auth/me` (requires Bearer token)
+
+Returns the decoded JWT payload:
+- staff: `{ "sub", "type": "staff", "businessId", "role", "email" }`
+- customer: `{ "sub", "type": "customer", "phone" }`
+
+Errors: `401` missing/invalid/expired token.
+
+---
+
+## Authorization model (for later endpoints)
+
+- Any valid token: access with `JwtAuthGuard`.
+- Staff-only routes: guarded by account type `staff`.
+- Owner-only routes: guarded by role `OWNER`.
+- A `customer` token is rejected (`403`) on staff/role-restricted routes.
+
+Token lifetime: `JWT_EXPIRES_IN` (default `7d`).
+
+---
+
+# Queue & Ticket API (B3)
+
+All routes require a Bearer token. Staff routes require a `staff` account and are
+scoped to the caller's `businessId`; customer routes require a `customer` account
+and act on the caller's own tickets.
+
+Ticket status: `WAITING | CALLED | SERVING | DONE | CANCELLED`.
+Position: `>= 1` while WAITING (1 = next); `0` otherwise.
+
+## Staff
+
+- `GET /queues` — list the business's queues with waiting counts.
+- `GET /queues/:id` — queue detail + active tickets (waiting/called/serving) with customer info.
+- `POST /queues/:id/call-next` — call the next waiting ticket. `400` if none waiting.
+  Returns the ticket now `CALLED`.
+- `POST /tickets/:id/serve` — mark a `CALLED` ticket as `SERVING`. `400` otherwise.
+- `POST /tickets/:id/complete` — mark a `CALLED`/`SERVING` ticket `DONE`.
+
+## Customer
+
+- `POST /queue/join` — body `{ "queueId": "..." }`. Creates a WAITING ticket.
+  Response includes `{ id, number, position, status }`. `400` if already holding an
+  active ticket in that queue; `404` if queue missing/inactive.
+- `GET /my/tickets` — the customer's active tickets with queue + business info.
+- `POST /tickets/:id/cancel` — cancel own ticket (re-sequences the queue).
+  `403` if not the owner; `400` if already closed.
+
+Errors: `403` when an account type calls the wrong side's route.
+
+---
+
+# Reservation API (B4)
+
+Time-slot booking against a business's bookable resources. All routes require a
+Bearer token.
+
+Times are handled as UTC wall-clock for the MVP: a slot's `startTime`/`endTime`
+are ISO-8601 UTC instants derived from the resource's weekly `OpeningHours`
+(minutes-from-midnight) and `slotMinutes`. Clients display them as-is.
+
+Reservation status: `BOOKED | CANCELLED | COMPLETED`.
+
+## Readable by any authenticated account
+
+- `GET /resources/:id` — resource detail incl. opening hours + business.
+- `GET /resources/:id/slots?date=YYYY-MM-DD` — array of
+  `{ startTime, endTime, available }`. Empty if closed that day.
+
+## Staff
+
+- `GET /resources` — the business's active resources (with opening hours).
+- `GET /business/reservations` — the business's BOOKED reservations
+  (sorted by start), incl. resource + customer.
+
+## Customer
+
+- `POST /reservations` — body `{ "resourceId", "startTime": ISO }`. Creates a
+  BOOKED reservation. `400` if the time isn't a valid open/aligned slot or the
+  slot is already booked; `404` if resource missing.
+- `GET /my/reservations` — the customer's non-cancelled reservations
+  (incl. resource + business).
+- `POST /reservations/:id/cancel` — cancel own reservation (frees the slot).
+  `403` if not the owner; `400` if not active.
+
+Double-booking is prevented by a unique constraint on `(resourceId, startTime)`;
+concurrent bookings of the same slot result in exactly one success.
+
+---
+
+# Real-time WebSocket (B5)
+
+Socket.IO server on the same host/port as the API (`http://localhost:3001`,
+`ws://.../socket.io`). Connect with the JWT in the handshake auth:
+
+```js
+import { io } from 'socket.io-client';
+const socket = io(API_URL, { auth: { token: accessToken } });
+```
+
+Unauthenticated or invalid-token sockets receive an `unauthorized` event and are
+disconnected.
+
+## Client -> server messages
+
+- `subscribeQueue` `{ queueId }` — join the queue room. Acks `{ ok: true }` and
+  immediately emits a `queueState` snapshot to the caller.
+- `unsubscribeQueue` `{ queueId }` — leave the room. Acks `{ ok: true }`.
+
+## Server -> client events
+
+- `queueState` — emitted to a queue room whenever its tickets change
+  (join / cancel / call-next / serve / complete), and once on subscribe:
+  ```json
+  {
+    "queueId": "...",
+    "waitingCount": 3,
+    "tickets": [
+      { "id", "number", "position", "status", "customerId" }
+    ],
+    "at": "ISO timestamp"
+  }
+  ```
+  Tickets included are WAITING / CALLED / SERVING, ordered by status then position.
+- `unauthorized` — sent before disconnect when the token is missing/invalid.
+
+The dashboard subscribes to show live queue changes; the mobile app subscribes to
+watch a customer's position update in real time.
+
+---
+
+# Push Notifications (B6, FCM)
+
+Firebase Cloud Messaging is OPTIONAL. If `FCM_SERVICE_ACCOUNT_PATH` is unset the
+service runs in a disabled/no-op mode: pushes are logged, not sent, and nothing
+breaks. To enable, point that env var at a Firebase service-account JSON.
+
+## Customer endpoint
+
+- `POST /me/fcm-token` — body `{ "token": "<device fcm token>" }`. Stores the
+  token on the customer (call on login / token refresh). Staff get `403`.
+
+## Automatic triggers
+
+- "You're next" — pushed to whoever becomes position 1 after the line advances
+  (call-next or a cancel ahead of them).
+- "Your turn" — pushed to a customer when their ticket is CALLED.
+- "Reservation confirmed" — pushed to a customer when a booking succeeds.
+
+Push failures (bad/expired token, disabled config) never fail the triggering
+request.
+
+---
+
+# Analytics API (B7)
+
+Staff-only, scoped to the caller's business. All under `/analytics`.
+
+- `GET /analytics/live` — live operational counts:
+  ```json
+  {
+    "waitingNow": 3,        // WAITING tickets
+    "servingNow": 1,        // CALLED + SERVING
+    "servedToday": 12,      // DONE today (UTC)
+    "reservationsToday": 4  // BOOKED reservations starting today (UTC)
+  }
+  ```
+- `GET /analytics/served-per-day?days=7` — DONE tickets per day, a continuous
+  series (missing days filled with 0), oldest first:
+  `[{ "date": "YYYY-MM-DD", "count": n }, ...]`. `days` clamped 1..90.
+- `GET /analytics/peak-hours?days=7` — ticket volume by hour of day (UTC),
+  always 24 buckets: `[{ "hour": 0..23, "count": n }, ...]`. `days` clamped 1..90.
+
+A `customer` token gets `403`. Data is isolated per business.
