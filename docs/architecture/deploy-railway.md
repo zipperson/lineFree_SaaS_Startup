@@ -7,8 +7,8 @@ dashboard deploys separately to Vercel and points at the Railway API URL.
 This guide is written so you can do the account-specific, interactive steps
 yourself. The repo is already prepared:
 
-- `apps/api/railway.json` — build (`npm ci && npm run build`) and start
-  (`npm run start:prod`) commands + `/health` health check.
+- `apps/api/railway.json` — build (`npm run build`; Nixpacks handles the install)
+  and start (`npm run start:prod`) commands + `/health` health check.
 - `package.json` scripts: `build` runs `prisma generate && nest build`;
   `prestart:prod` runs `prisma migrate deploy` before the server starts;
   `release` runs migrate + seed.
