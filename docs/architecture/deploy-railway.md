@@ -84,3 +84,16 @@ curl https://<your-app>.up.railway.app/health
 - If you later enable FCM, upload the service-account JSON to the container and
   point `FCM_SERVICE_ACCOUNT_PATH` at it (or adapt the service to read the JSON
   from an env var).
+
+---
+
+## Live deployment (current)
+
+- Public API URL: `https://linefreesaasstartup-production.up.railway.app`
+- Health: `GET /health` -> `{"status":"ok","database":"up"}`
+- Verified live: staff login, seeded queues/courts, customer OTP login, and
+  WebSocket (WSS) connect + `subscribeQueue`.
+- Start command: `npm run start:prod` (runs `prisma migrate deploy` via
+  `prestart:prod`, then boots). Seeded once via `npm run release`, then reverted.
+- Dashboard (Vercel, D4) should set its API base URL to the URL above, and the
+  API's `CORS_ORIGINS` should be updated from `*` to the Vercel origin later.
