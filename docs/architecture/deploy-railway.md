@@ -36,11 +36,15 @@ yourself. The repo is already prepared:
    - Leave `FCM_SERVICE_ACCOUNT_PATH` unset (push stays in no-op mode).
    - Do NOT set `PORT` — Railway provides it.
 6. Deploy. The build runs migrations automatically via `prestart:prod`.
-7. **Seed once**: in the service, open a one-off shell / run command and execute
-   `npm run db:seed`. The seed is safe: it SKIPS if the database already has
-   businesses. To force a clean re-seed (wipes data), run it with `SEED_RESET=1`
-   set in the environment. (Alternatively, for the very first deploy only, set the
-   start command to `npm run release` once, then revert to `npm run start:prod`.)
+7. **Seed once**: the seed is safe — it SKIPS if the database already has
+   businesses (force a clean re-seed with `SEED_RESET=1`). Preferred: Railway CLI
+   from `apps/api`: `railway run npm run db:seed`.
+
+   If you instead seed by temporarily setting the **start command** to
+   `npm run release`: this runs migrate + seed and then EXITS (it does not start
+   the web server), so the app will return 502 until you change the start command
+   BACK to `npm run start:prod` and redeploy. `npm run start:prod` is the only
+   valid long-running start command.
 8. **Settings -> Networking -> Generate Domain** to get a public URL, e.g.
    `https://linefree-api-production.up.railway.app`.
 
