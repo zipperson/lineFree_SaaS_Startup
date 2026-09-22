@@ -1,0 +1,109 @@
+// Types mirror the LineFree API contract (docs/api/auth-contract.md).
+// This app owns its own copies (apps are independent).
+
+export type StaffRole = 'OWNER' | 'STAFF';
+
+export type TicketStatus =
+  | 'WAITING'
+  | 'CALLED'
+  | 'SERVING'
+  | 'DONE'
+  | 'CANCELLED';
+
+export type ReservationStatus = 'BOOKED' | 'CANCELLED' | 'COMPLETED';
+
+export interface StaffAccount {
+  id: string;
+  type: 'staff';
+  name: string | null;
+  role: StaffRole;
+  businessId: string;
+  email: string;
+}
+
+export interface AuthResult {
+  accessToken: string;
+  account: StaffAccount;
+}
+
+export interface QueueSummary {
+  id: string;
+  name: string;
+  active: boolean;
+  serviceId: string | null;
+  service: { id: string; name: string } | null;
+  _count: { tickets: number };
+}
+
+export interface TicketWithCustomer {
+  id: string;
+  number: number;
+  position: number;
+  status: TicketStatus;
+  createdAt: string;
+  customer: { id: string; name: string | null; phone: string };
+}
+
+export interface QueueDetail {
+  queue: {
+    id: string;
+    name: string;
+    active: boolean;
+    service: { id: string; name: string } | null;
+  };
+  tickets: TicketWithCustomer[];
+}
+
+export interface ResourceWithHours {
+  id: string;
+  name: string;
+  description: string | null;
+  slotMinutes: number;
+  openingHours: {
+    id: string;
+    dayOfWeek: number;
+    openMinute: number;
+    closeMinute: number;
+  }[];
+  business: { id: string; name: string };
+}
+
+export interface BusinessReservation {
+  id: string;
+  startTime: string;
+  endTime: string;
+  status: ReservationStatus;
+  resource: { id: string; name: string };
+  customer: { id: string; name: string | null; phone: string };
+}
+
+export interface LiveCounts {
+  waitingNow: number;
+  servingNow: number;
+  servedToday: number;
+  reservationsToday: number;
+}
+
+export interface DayCount {
+  date: string;
+  count: number;
+}
+
+export interface HourCount {
+  hour: number;
+  count: number;
+}
+
+// Live queue state pushed over the WebSocket.
+export interface QueueState {
+  queueId: string;
+  waitingCount: number;
+  tickets: {
+    id: string;
+    number: number;
+    position: number;
+    status: TicketStatus;
+    customerId: string;
+  }[];
+  at: string;
+}
