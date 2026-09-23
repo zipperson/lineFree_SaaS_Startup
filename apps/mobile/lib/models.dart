@@ -75,6 +75,7 @@ class Ticket {
   final int number;
   final int position;
   final String status;
+  final String? queueId;
   final String? queueName;
   final String? businessName;
 
@@ -83,6 +84,7 @@ class Ticket {
     required this.number,
     required this.position,
     required this.status,
+    this.queueId,
     this.queueName,
     this.businessName,
   });
@@ -92,6 +94,7 @@ class Ticket {
         number: (j['number'] ?? 0) as int,
         position: (j['position'] ?? 0) as int,
         status: j['status'] as String,
+        queueId: (j['queueId'] ?? j['queue']?['id']) as String?,
         queueName: (j['queue']?['name']) as String?,
         businessName: (j['business']?['name']) as String?,
       );
