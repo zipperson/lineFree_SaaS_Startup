@@ -257,3 +257,23 @@ Staff-only, scoped to the caller's business. All under `/analytics`.
   always 24 buckets: `[{ "hour": 0..23, "count": n }, ...]`. `days` clamped 1..90.
 
 A `customer` token gets `403`. Data is isolated per business.
+
+---
+
+# Browse API (for the mobile customer app)
+
+Any authenticated account (used by customers to discover what to join/book).
+
+- `GET /businesses` — all businesses with their active services, queues, and
+  bookable resources:
+  ```json
+  [{
+    "id", "name", "description", "address",
+    "services":  [{ "id", "name" }],
+    "queues":    [{ "id", "name" }],
+    "resources": [{ "id", "name", "slotMinutes" }]
+  }]
+  ```
+- `GET /businesses/:id` — same shape for a single business. `404` if missing.
+
+Requires a Bearer token (`401` otherwise).

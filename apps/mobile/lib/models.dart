@@ -1,0 +1,157 @@
+// Data models mirroring the LineFree API contract (docs/api/auth-contract.md).
+
+class CustomerAccount {
+  final String id;
+  final String? name;
+  final String phone;
+
+  CustomerAccount({required this.id, this.name, required this.phone});
+
+  factory CustomerAccount.fromJson(Map<String, dynamic> j) => CustomerAccount(
+        id: j['id'] as String,
+        name: j['name'] as String?,
+        phone: (j['phone'] ?? '') as String,
+      );
+}
+
+class Business {
+  final String id;
+  final String name;
+  final String? description;
+  final String? address;
+  final List<Service> services;
+  final List<QueueInfo> queues;
+  final List<ResourceInfo> resources;
+
+  Business({
+    required this.id,
+    required this.name,
+    this.description,
+    this.address,
+    this.services = const [],
+    this.queues = const [],
+    this.resources = const [],
+  });
+
+  factory Business.fromJson(Map<String, dynamic> j) => Business(
+        id: j['id'] as String,
+        name: j['name'] as String,
+        description: j['description'] as String?,
+        address: j['address'] as String?,
+        services: ((j['services'] as List?) ?? [])
+            .map((s) => Service.fromJson(s as Map<String, dynamic>))
+            .toList(),
+        queues: ((j['queues'] as List?) ?? [])
+            .map((q) => QueueInfo.fromJson(q as Map<String, dynamic>))
+            .toList(),
+        resources: ((j['resources'] as List?) ?? [])
+            .map((r) => ResourceInfo.fromJson(r as Map<String, dynamic>))
+            .toList(),
+      );
+}
+
+class Service {
+  final String id;
+  final String name;
+
+  Service({required this.id, required this.name});
+
+  factory Service.fromJson(Map<String, dynamic> j) =>
+      Service(id: j['id'] as String, name: j['name'] as String);
+}
+
+class QueueInfo {
+  final String id;
+  final String name;
+
+  QueueInfo({required this.id, required this.name});
+
+  factory QueueInfo.fromJson(Map<String, dynamic> j) =>
+      QueueInfo(id: j['id'] as String, name: j['name'] as String);
+}
+
+class Ticket {
+  final String id;
+  final int number;
+  final int position;
+  final String status;
+  final String? queueName;
+  final String? businessName;
+
+  Ticket({
+    required this.id,
+    required this.number,
+    required this.position,
+    required this.status,
+    this.queueName,
+    this.businessName,
+  });
+
+  factory Ticket.fromJson(Map<String, dynamic> j) => Ticket(
+        id: j['id'] as String,
+        number: (j['number'] ?? 0) as int,
+        position: (j['position'] ?? 0) as int,
+        status: j['status'] as String,
+        queueName: (j['queue']?['name']) as String?,
+        businessName: (j['business']?['name']) as String?,
+      );
+}
+
+class ResourceInfo {
+  final String id;
+  final String name;
+  final String? businessName;
+
+  ResourceInfo({required this.id, required this.name, this.businessName});
+
+  factory ResourceInfo.fromJson(Map<String, dynamic> j) => ResourceInfo(
+        id: j['id'] as String,
+        name: j['name'] as String,
+        businessName: (j['business']?['name']) as String?,
+      );
+}
+
+class Slot {
+  final DateTime startTime;
+  final DateTime endTime;
+  final bool available;
+
+  Slot({
+    required this.startTime,
+    required this.endTime,
+    required this.available,
+  });
+
+  factory Slot.fromJson(Map<String, dynamic> j) => Slot(
+        startTime: DateTime.parse(j['startTime'] as String),
+        endTime: DateTime.parse(j['endTime'] as String),
+        available: j['available'] as bool,
+      );
+}
+
+class Reservation {
+  final String id;
+  final DateTime startTime;
+  final DateTime endTime;
+  final String status;
+  final String? resourceName;
+  final String? businessName;
+
+  Reservation({
+    required this.id,
+    required this.startTime,
+    required this.endTime,
+    required this.status,
+    this.resourceName,
+    this.businessName,
+  });
+
+  factory Reservation.fromJson(Map<String, dynamic> j) => Reservation(
+        id: j['id'] as String,
+        startTime: DateTime.parse(j['startTime'] as String),
+        endTime: DateTime.parse(j['endTime'] as String),
+        status: j['status'] as String,
+        resourceName: (j['resource']?['name']) as String?,
+        businessName: (j['business']?['name']) as String?,
+      );
+}

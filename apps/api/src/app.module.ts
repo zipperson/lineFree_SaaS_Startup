@@ -11,6 +11,7 @@ import { ReservationModule } from './reservation/reservation.module.js';
 import { RealtimeModule } from './realtime/realtime.module.js';
 import { NotificationModule } from './notification/notification.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
+import { BrowseModule } from './browse/browse.module.js';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { AnalyticsModule } from './analytics/analytics.module.js';
     ReservationModule,
     RealtimeModule,
     AnalyticsModule,
+    BrowseModule,
   ],
   controllers: [AppController],
   providers: [AppService],
