@@ -1,7 +1,9 @@
 // Thin typed fetch client for the LineFree API.
 
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+// Strip any trailing slash so `${API_URL}/path` never produces a double slash.
+export const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
+).replace(/\/+$/, '');
 
 const TOKEN_KEY = 'lf_token';
 
