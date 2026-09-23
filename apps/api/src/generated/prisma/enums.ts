@@ -22,7 +22,8 @@ export const TicketStatus = {
   CALLED: 'CALLED',
   SERVING: 'SERVING',
   DONE: 'DONE',
-  CANCELLED: 'CANCELLED'
+  CANCELLED: 'CANCELLED',
+  NO_SHOW: 'NO_SHOW'
 } as const
 
 export type TicketStatus = (typeof TicketStatus)[keyof typeof TicketStatus]

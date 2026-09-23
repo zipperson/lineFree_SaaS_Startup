@@ -282,6 +282,67 @@ export class QueueService {
     return updated;
   }
 
+  // --- Staff: mark a called/serving ticket as a no-show ---------------------
+  async noShowTicket(ticketId: string, businessId: string) {
+    const ticket = await this.prisma.ticket.findUnique({
+      where: { id: ticketId },
+    });
+    if (!ticket || ticket.businessId !== businessId) {
+      throw new NotFoundException('Ticket not found');
+    }
+    if (
+      ticket.status !== TicketStatus.CALLED &&
+      ticket.status !== TicketStatus.SERVING
+    ) {
+      throw new BadRequestException(
+        'Only a called or serving ticket can be marked as no-show',
+      );
+    }
+    const updated = await this.prisma.ticket.update({
+      where: { id: ticketId },
+      data: { status: TicketStatus.NO_SHOW, position: 0, doneAt: new Date() },
+    });
+    this.emitQueueUpdated(ticket.queueId, ticketId);
+    void this.notifyNextInLine(ticket.queueId);
+    return updated;
+  }
+
+  // --- Staff: add a walk-in customer to a queue -----------------------------
+  async addWalkIn(
+    queueId: string,
+    businessId: string,
+    opts: { name?: string; phone?: string },
+  ) {
+    const queue = await this.prisma.queue.findUnique({
+      where: { id: queueId },
+    });
+    if (!queue || queue.businessId !== businessId) {
+      throw new NotFoundException('Queue not found');
+    }
+
+    // Resolve or create a customer. If a phone is given, reuse/create by phone;
+    // otherwise create an anonymous walk-in customer with a synthetic phone.
+    let customerId: string;
+    if (opts.phone && opts.phone.trim()) {
+      const phone = opts.phone.trim();
+      const customer = await this.prisma.customer.upsert({
+        where: { phone },
+        update: opts.name ? { name: opts.name } : {},
+        create: { phone, name: opts.name ?? null },
+      });
+      customerId = customer.id;
+    } else {
+      const synthetic = `walkin_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
+      const customer = await this.prisma.customer.create({
+        data: { phone: synthetic, name: opts.name ?? 'Walk-in' },
+      });
+      customerId = customer.id;
+    }
+
+    // Reuse the join logic (creates WAITING ticket + emits update).
+    return this.joinQueue(queueId, customerId);
+  }
+
   /**
    * Renumber all WAITING tickets in a queue by creation order, 1..N.
    * Called after any change that removes someone from the line.

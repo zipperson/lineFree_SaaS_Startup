@@ -7,7 +7,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { QueueService } from './queue.service.js';
-import { JoinQueueDto } from './dto/queue.dto.js';
+import { AddWalkInDto, JoinQueueDto } from './dto/queue.dto.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import {
   CustomerOnly,
@@ -58,6 +58,27 @@ export class QueueController {
   complete(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     if (!isStaff(user)) return null;
     return this.queue.completeTicket(id, user.businessId);
+  }
+
+  @StaffOnly()
+  @Post('tickets/:id/no-show')
+  noShow(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    if (!isStaff(user)) return null;
+    return this.queue.noShowTicket(id, user.businessId);
+  }
+
+  @StaffOnly()
+  @Post('queues/:id/add-walk-in')
+  addWalkIn(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: AddWalkInDto,
+  ) {
+    if (!isStaff(user)) return null;
+    return this.queue.addWalkIn(id, user.businessId, {
+      name: dto.name,
+      phone: dto.phone,
+    });
   }
 
   // ----- Customer endpoints ------------------------------------------------

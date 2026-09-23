@@ -26,6 +26,7 @@ enum TicketStatus {
   SERVING
   DONE
   CANCELLED
+  NO_SHOW
 }
 
 enum ReservationStatus {

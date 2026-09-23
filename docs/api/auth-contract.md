@@ -277,3 +277,14 @@ Any authenticated account (used by customers to discover what to join/book).
 - `GET /businesses/:id` — same shape for a single business. `404` if missing.
 
 Requires a Bearer token (`401` otherwise).
+
+---
+
+# Queue additions (dashboard redesign)
+
+Ticket status adds `NO_SHOW`. Staff-only:
+
+- `POST /tickets/:id/no-show` — a CALLED/SERVING ticket → `NO_SHOW`. `400` otherwise.
+- `POST /queues/:id/add-walk-in` — body `{ "name"?, "phone"? }`. Staff adds a
+  walk-in: with a phone it reuses/creates that customer; without, an anonymous
+  walk-in customer is created. Returns the new WAITING ticket.
