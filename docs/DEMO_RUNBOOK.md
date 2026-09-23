@@ -42,6 +42,12 @@ flutter run -d chrome --dart-define=API_URL=http://localhost:3001
 flutter run --dart-define=API_URL=http://10.0.2.2:3001
 ```
 
+to run it as a windowsapplication go to 
+```
+cd apps/mobile
+flutter run -d windows
+```
+
 ## The hero demo (2 screens side by side)
 
 Open the **dashboard** (log in as `owner@clinic.test`) and the **customer app** together.
