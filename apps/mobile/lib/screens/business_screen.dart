@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../api_client.dart';
 import '../auth_service.dart';
 import '../models.dart';
+import 'booking_screen.dart';
 import 'ticket_screen.dart';
 
 /// Business detail. Queues can be joined (M2); resources can be booked (M3).
@@ -18,9 +19,8 @@ class _BusinessScreenState extends State<BusinessScreen> {
   String? _joiningQueueId;
 
   void _openBooking(ResourceInfo resource) {
-    // Booking flow is implemented in M3. Placeholder for now.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Booking coming soon.')),
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => BookingScreen(resource: resource)),
     );
   }
 

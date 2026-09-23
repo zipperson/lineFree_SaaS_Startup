@@ -115,17 +115,20 @@ class ResourceInfo {
 }
 
 class Slot {
+  final String startTimeIso; // exact ISO to send back when booking
   final DateTime startTime;
   final DateTime endTime;
   final bool available;
 
   Slot({
+    required this.startTimeIso,
     required this.startTime,
     required this.endTime,
     required this.available,
   });
 
   factory Slot.fromJson(Map<String, dynamic> j) => Slot(
+        startTimeIso: j['startTime'] as String,
         startTime: DateTime.parse(j['startTime'] as String),
         endTime: DateTime.parse(j['endTime'] as String),
         available: j['available'] as bool,
