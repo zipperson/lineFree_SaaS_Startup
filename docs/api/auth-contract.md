@@ -144,29 +144,51 @@ Times are handled as UTC wall-clock for the MVP: a slot's `startTime`/`endTime`
 are ISO-8601 UTC instants derived from the resource's weekly `OpeningHours`
 (minutes-from-midnight) and `slotMinutes`. Clients display them as-is.
 
-Reservation status: `BOOKED | CANCELLED | COMPLETED`.
+Reservation status: `PENDING | BOOKED | CANCELLED | COMPLETED | DENIED`.
+
+### Approval flow (added in redesign T4)
+
+Customer bookings are created as **PENDING** and await staff approval. Staff
+**accept** (→ `BOOKED`, customer gets a "Reservation confirmed" push) or
+**deny** (→ `DENIED`, customer gets a "Reservation not accepted" push).
+A `PENDING` request holds the slot exactly like a `BOOKED` one, so the slot is
+unavailable to others until it's accepted, denied, or cancelled.
+
+Staff may also create a reservation directly for a walk-in/phone customer; those
+skip approval and are `BOOKED` immediately, with `customerId: null` and a
+`guestName`.
 
 ## Readable by any authenticated account
 
 - `GET /resources/:id` — resource detail incl. opening hours + business.
 - `GET /resources/:id/slots?date=YYYY-MM-DD` — array of
-  `{ startTime, endTime, available }`. Empty if closed that day.
+  `{ startTime, endTime, available }`. A slot is unavailable if a `PENDING` or
+  `BOOKED` reservation exists for it. Empty if closed that day.
 
 ## Staff
 
 - `GET /resources` — the business's active resources (with opening hours).
-- `GET /business/reservations` — the business's BOOKED reservations
-  (sorted by start), incl. resource + customer.
+- `GET /business/reservations` — the business's `PENDING` + `BOOKED`
+  reservations (sorted by start), incl. resource + customer.
+- `POST /business/reservations/:id/accept` — approve a pending reservation
+  (→ `BOOKED`, notifies customer). `400` if not pending; `403` if not your
+  business; `404` if missing.
+- `POST /business/reservations/:id/deny` — reject a pending reservation
+  (→ `DENIED`, notifies customer, frees the slot). Same error semantics.
+- `POST /business/reservations` — staff create for a walk-in/phone customer.
+  Body `{ "resourceId", "startTime": ISO, "customerName" }`. Creates a `BOOKED`
+  reservation with no linked account. `400` invalid/taken slot; `403` resource
+  not yours; `404` resource missing.
 
 ## Customer
 
 - `POST /reservations` — body `{ "resourceId", "startTime": ISO }`. Creates a
-  BOOKED reservation. `400` if the time isn't a valid open/aligned slot or the
-  slot is already booked; `404` if resource missing.
-- `GET /my/reservations` — the customer's non-cancelled reservations
-  (incl. resource + business).
-- `POST /reservations/:id/cancel` — cancel own reservation (frees the slot).
-  `403` if not the owner; `400` if not active.
+  **PENDING** reservation (awaits staff approval). `400` if the time isn't a
+  valid open/aligned slot or the slot is already held; `404` if resource missing.
+- `GET /my/reservations` — the customer's active/completed reservations
+  (excludes `CANCELLED` and `DENIED`), incl. resource + business.
+- `POST /reservations/:id/cancel` — cancel own reservation while `PENDING` or
+  `BOOKED` (frees the slot). `403` if not the owner; `400` if not active.
 
 Double-booking is prevented by a unique constraint on `(resourceId, startTime)`;
 concurrent bookings of the same slot result in exactly one success.
@@ -230,7 +252,8 @@ breaks. To enable, point that env var at a Firebase service-account JSON.
 - "You're next" — pushed to whoever becomes position 1 after the line advances
   (call-next or a cancel ahead of them).
 - "Your turn" — pushed to a customer when their ticket is CALLED.
-- "Reservation confirmed" — pushed to a customer when a booking succeeds.
+- "Reservation confirmed" — pushed to a customer when staff accepts a pending booking.
+- "Reservation not accepted" — pushed to a customer when staff denies a pending booking.
 
 Push failures (bad/expired token, disabled config) never fail the triggering
 request.

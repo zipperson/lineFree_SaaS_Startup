@@ -16,3 +16,17 @@ export class CreateReservationDto {
   @IsISO8601()
   startTime!: string;
 }
+
+export class CreateStaffReservationDto {
+  @IsString()
+  @IsNotEmpty()
+  resourceId!: string;
+
+  @IsISO8601()
+  startTime!: string;
+
+  // Name of the walk-in / phone customer (no account required).
+  @IsString()
+  @IsNotEmpty()
+  customerName!: string;
+}

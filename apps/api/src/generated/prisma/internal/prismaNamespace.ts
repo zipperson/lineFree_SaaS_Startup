@@ -1243,6 +1243,7 @@ export const ReservationScalarFieldEnum = {
   startTime: 'startTime',
   endTime: 'endTime',
   status: 'status',
+  guestName: 'guestName',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   resourceId: 'resourceId',

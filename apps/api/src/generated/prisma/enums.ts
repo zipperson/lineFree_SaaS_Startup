@@ -30,9 +30,11 @@ export type TicketStatus = (typeof TicketStatus)[keyof typeof TicketStatus]
 
 
 export const ReservationStatus = {
+  PENDING: 'PENDING',
   BOOKED: 'BOOKED',
   CANCELLED: 'CANCELLED',
-  COMPLETED: 'COMPLETED'
+  COMPLETED: 'COMPLETED',
+  DENIED: 'DENIED'
 } as const
 
 export type ReservationStatus = (typeof ReservationStatus)[keyof typeof ReservationStatus]

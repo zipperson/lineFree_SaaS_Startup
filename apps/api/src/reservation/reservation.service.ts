@@ -85,10 +85,13 @@ export class ReservationService {
     const dayStart = this.slotDate(date, 0);
     const dayEnd = this.slotDate(date, 24 * 60);
 
+    // A PENDING request holds the slot too, so both PENDING and BOOKED block it.
     const existing = await this.prisma.reservation.findMany({
       where: {
         resourceId,
-        status: ReservationStatus.BOOKED,
+        status: {
+          in: [ReservationStatus.PENDING, ReservationStatus.BOOKED],
+        },
         startTime: { gte: dayStart, lt: dayEnd },
       },
       select: { startTime: true },
@@ -154,6 +157,8 @@ export class ReservationService {
 
     // The @@unique([resourceId, startTime]) constraint guards against
     // double-booking races. We catch the unique violation and translate it.
+    // New customer bookings start as PENDING and await staff approval.
+    // The confirmation push is sent when staff accepts, not on create.
     try {
       const created = await this.prisma.reservation.create({
         data: {
@@ -162,37 +167,32 @@ export class ReservationService {
           customerId,
           startTime: start,
           endTime: end,
-          status: ReservationStatus.BOOKED,
+          status: ReservationStatus.PENDING,
         },
       });
-      void this.notifications.notifyReservationConfirmed(
-        customerId,
-        resource.name,
-        created.startTime.toISOString(),
-      );
       return created;
     } catch (e: unknown) {
       if (this.isUniqueViolation(e)) {
-        // If the existing row is cancelled, allow rebooking by updating it.
+        // A slot is only free to rebook when the prior row was cancelled or
+        // denied. PENDING and BOOKED both hold the slot.
         const existing = await this.prisma.reservation.findUnique({
           where: {
             resourceId_startTime: { resourceId, startTime: start },
           },
         });
-        if (existing && existing.status !== ReservationStatus.BOOKED) {
+        if (
+          existing &&
+          existing.status !== ReservationStatus.PENDING &&
+          existing.status !== ReservationStatus.BOOKED
+        ) {
           const rebooked = await this.prisma.reservation.update({
             where: { id: existing.id },
             data: {
               customerId,
               endTime: end,
-              status: ReservationStatus.BOOKED,
+              status: ReservationStatus.PENDING,
             },
           });
-          void this.notifications.notifyReservationConfirmed(
-            customerId,
-            resource.name,
-            rebooked.startTime.toISOString(),
-          );
           return rebooked;
         }
         throw new BadRequestException('That slot is already booked');
@@ -202,8 +202,14 @@ export class ReservationService {
   }
 
   async getMyReservations(customerId: string) {
+    // Show active (PENDING/BOOKED) and completed; hide cancelled and denied.
     return this.prisma.reservation.findMany({
-      where: { customerId, status: { not: ReservationStatus.CANCELLED } },
+      where: {
+        customerId,
+        status: {
+          notIn: [ReservationStatus.CANCELLED, ReservationStatus.DENIED],
+        },
+      },
       orderBy: { startTime: 'asc' },
       include: {
         resource: { select: { id: true, name: true } },
@@ -222,7 +228,11 @@ export class ReservationService {
     if (reservation.customerId !== customerId) {
       throw new ForbiddenException('This is not your reservation');
     }
-    if (reservation.status !== ReservationStatus.BOOKED) {
+    // A customer may cancel while still pending approval or after it's booked.
+    if (
+      reservation.status !== ReservationStatus.PENDING &&
+      reservation.status !== ReservationStatus.BOOKED
+    ) {
       throw new BadRequestException('Reservation is not active');
     }
     return this.prisma.reservation.update({
@@ -231,16 +241,159 @@ export class ReservationService {
     });
   }
 
-  // --- Staff: list a business's reservations (today/upcoming) --------------
+  // --- Staff: list a business's reservations (pending + booked) ------------
   async listReservationsForBusiness(businessId: string) {
     return this.prisma.reservation.findMany({
-      where: { businessId, status: ReservationStatus.BOOKED },
+      where: {
+        businessId,
+        status: { in: [ReservationStatus.PENDING, ReservationStatus.BOOKED] },
+      },
       orderBy: { startTime: 'asc' },
       include: {
         resource: { select: { id: true, name: true } },
         customer: { select: { id: true, name: true, phone: true } },
       },
     });
+  }
+
+  // --- Staff: accept a pending reservation ---------------------------------
+  async acceptReservation(reservationId: string, businessId: string) {
+    const reservation = await this.prisma.reservation.findUnique({
+      where: { id: reservationId },
+      include: { resource: { select: { name: true } } },
+    });
+    if (!reservation) {
+      throw new NotFoundException('Reservation not found');
+    }
+    if (reservation.businessId !== businessId) {
+      throw new ForbiddenException('This reservation is not for your business');
+    }
+    if (reservation.status !== ReservationStatus.PENDING) {
+      throw new BadRequestException('Reservation is not pending');
+    }
+    const accepted = await this.prisma.reservation.update({
+      where: { id: reservationId },
+      data: { status: ReservationStatus.BOOKED },
+    });
+    if (reservation.customerId) {
+      void this.notifications.notifyReservationConfirmed(
+        reservation.customerId,
+        reservation.resource.name,
+        accepted.startTime.toISOString(),
+      );
+    }
+    return accepted;
+  }
+
+  // --- Staff: deny a pending reservation -----------------------------------
+  async denyReservation(reservationId: string, businessId: string) {
+    const reservation = await this.prisma.reservation.findUnique({
+      where: { id: reservationId },
+      include: { resource: { select: { name: true } } },
+    });
+    if (!reservation) {
+      throw new NotFoundException('Reservation not found');
+    }
+    if (reservation.businessId !== businessId) {
+      throw new ForbiddenException('This reservation is not for your business');
+    }
+    if (reservation.status !== ReservationStatus.PENDING) {
+      throw new BadRequestException('Reservation is not pending');
+    }
+    const denied = await this.prisma.reservation.update({
+      where: { id: reservationId },
+      data: { status: ReservationStatus.DENIED },
+    });
+    if (reservation.customerId) {
+      void this.notifications.notifyReservationDenied(
+        reservation.customerId,
+        reservation.resource.name,
+        denied.startTime.toISOString(),
+      );
+    }
+    return denied;
+  }
+
+  // --- Staff: create a reservation directly (walk-in / phone booking) ------
+  // Staff-created reservations skip the approval flow and are BOOKED at once.
+  async createReservationAsStaff(
+    resourceId: string,
+    startTimeIso: string,
+    businessId: string,
+    customerName: string,
+  ) {
+    const resource = await this.prisma.resource.findUnique({
+      where: { id: resourceId },
+      include: { openingHours: true },
+    });
+    if (!resource || !resource.active) {
+      throw new NotFoundException('Resource not found');
+    }
+    if (resource.businessId !== businessId) {
+      throw new ForbiddenException('Resource is not for your business');
+    }
+
+    const start = new Date(startTimeIso);
+    if (Number.isNaN(start.getTime())) {
+      throw new BadRequestException('Invalid startTime');
+    }
+
+    const dow = start.getUTCDay();
+    const hours = resource.openingHours.find((h) => h.dayOfWeek === dow);
+    if (!hours) {
+      throw new BadRequestException('Resource is closed on that day');
+    }
+    const minuteOfDay = start.getUTCHours() * 60 + start.getUTCMinutes();
+    const alignedFromOpen =
+      (minuteOfDay - hours.openMinute) % resource.slotMinutes === 0;
+    if (
+      minuteOfDay < hours.openMinute ||
+      minuteOfDay + resource.slotMinutes > hours.closeMinute ||
+      !alignedFromOpen
+    ) {
+      throw new BadRequestException('Requested time is not a valid open slot');
+    }
+
+    const end = new Date(start.getTime() + resource.slotMinutes * 60_000);
+
+    try {
+      return await this.prisma.reservation.create({
+        data: {
+          resourceId,
+          businessId: resource.businessId,
+          customerId: null,
+          guestName: customerName,
+          startTime: start,
+          endTime: end,
+          status: ReservationStatus.BOOKED,
+        },
+      });
+    } catch (e: unknown) {
+      if (this.isUniqueViolation(e)) {
+        const existing = await this.prisma.reservation.findUnique({
+          where: {
+            resourceId_startTime: { resourceId, startTime: start },
+          },
+        });
+        if (
+          existing &&
+          existing.status !== ReservationStatus.PENDING &&
+          existing.status !== ReservationStatus.BOOKED
+        ) {
+          return this.prisma.reservation.update({
+            where: { id: existing.id },
+            data: {
+              customerId: null,
+              guestName: customerName,
+              endTime: end,
+              status: ReservationStatus.BOOKED,
+            },
+          });
+        }
+        throw new BadRequestException('That slot is already booked');
+      }
+      throw e;
+    }
   }
 
   private isUniqueViolation(e: unknown): boolean {

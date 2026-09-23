@@ -11,6 +11,7 @@ import { ReservationService } from './reservation.service.js';
 import {
   AvailableSlotsQueryDto,
   CreateReservationDto,
+  CreateStaffReservationDto,
 } from './dto/reservation.dto.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import {
@@ -83,5 +84,37 @@ export class ReservationController {
   businessReservations(@CurrentUser() user: AuthUser) {
     if (!isStaff(user)) return [];
     return this.reservations.listReservationsForBusiness(user.businessId);
+  }
+
+  // Staff: accept a pending reservation (-> BOOKED, notifies customer).
+  @StaffOnly()
+  @Post('business/reservations/:id/accept')
+  acceptReservation(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    if (!isStaff(user)) return null;
+    return this.reservations.acceptReservation(id, user.businessId);
+  }
+
+  // Staff: deny a pending reservation (-> DENIED, notifies customer).
+  @StaffOnly()
+  @Post('business/reservations/:id/deny')
+  denyReservation(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    if (!isStaff(user)) return null;
+    return this.reservations.denyReservation(id, user.businessId);
+  }
+
+  // Staff: create a reservation directly for a walk-in / phone customer.
+  @StaffOnly()
+  @Post('business/reservations')
+  createReservationAsStaff(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: CreateStaffReservationDto,
+  ) {
+    if (!isStaff(user)) return null;
+    return this.reservations.createReservationAsStaff(
+      dto.resourceId,
+      dto.startTime,
+      user.businessId,
+      dto.customerName,
+    );
   }
 }

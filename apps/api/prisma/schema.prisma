@@ -30,9 +30,11 @@ enum TicketStatus {
 }
 
 enum ReservationStatus {
+  PENDING
   BOOKED
   CANCELLED
   COMPLETED
+  DENIED
 }
 
 // ---------------------------------------------------------------------------
@@ -193,6 +195,8 @@ model Reservation {
   startTime DateTime
   endTime   DateTime
   status    ReservationStatus @default(BOOKED)
+  // Name for a staff-created (walk-in / phone) reservation with no customer account.
+  guestName String?
   createdAt DateTime          @default(now())
   updatedAt DateTime          @updatedAt
 
@@ -202,8 +206,9 @@ model Reservation {
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
-  customerId String
-  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  // Optional: staff-created reservations have no linked customer account.
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
   // Prevent double-booking the same resource start slot (active rows only is
   // enforced in application logic; this guards exact duplicate start times).

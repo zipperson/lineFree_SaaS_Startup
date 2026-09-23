@@ -119,4 +119,16 @@ export class NotificationService implements OnModuleInit {
       data: { type: 'RESERVATION_CONFIRMED', startTime: startTimeIso },
     });
   }
+
+  notifyReservationDenied(
+    customerId: string,
+    resourceName: string,
+    startTimeIso: string,
+  ): Promise<boolean> {
+    return this.sendToCustomer(customerId, {
+      title: 'Reservation not accepted',
+      body: `Your request for ${resourceName} could not be accepted. Please try another time.`,
+      data: { type: 'RESERVATION_DENIED', startTime: startTimeIso },
+    });
+  }
 }

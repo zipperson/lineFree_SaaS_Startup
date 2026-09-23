@@ -69,10 +69,15 @@ class _BookingScreenState extends State<BookingScreen> {
         'startTime': slot.startTimeIso,
       });
       if (!mounted) return;
+      // New bookings await staff approval before they're confirmed.
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Reservation confirmed')),
+        const SnackBar(
+          content: Text(
+            'Request sent. You\'ll be notified once the business confirms.',
+          ),
+        ),
       );
-      await _loadSlots(); // refresh: booked slot disappears
+      await _loadSlots(); // refresh: requested slot is now held
     } on ApiException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)

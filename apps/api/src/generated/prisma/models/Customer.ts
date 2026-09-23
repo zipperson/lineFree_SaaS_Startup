@@ -346,6 +346,11 @@ export type CustomerScalarRelationFilter = {
   isNot?: Prisma.CustomerWhereInput
 }
 
+export type CustomerNullableScalarRelationFilter = {
+  is?: Prisma.CustomerWhereInput | null
+  isNot?: Prisma.CustomerWhereInput | null
+}
+
 export type CustomerCreateNestedOneWithoutTicketsInput = {
   create?: Prisma.XOR<Prisma.CustomerCreateWithoutTicketsInput, Prisma.CustomerUncheckedCreateWithoutTicketsInput>
   connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutTicketsInput
@@ -366,10 +371,12 @@ export type CustomerCreateNestedOneWithoutReservationsInput = {
   connect?: Prisma.CustomerWhereUniqueInput
 }
 
-export type CustomerUpdateOneRequiredWithoutReservationsNestedInput = {
+export type CustomerUpdateOneWithoutReservationsNestedInput = {
   create?: Prisma.XOR<Prisma.CustomerCreateWithoutReservationsInput, Prisma.CustomerUncheckedCreateWithoutReservationsInput>
   connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutReservationsInput
   upsert?: Prisma.CustomerUpsertWithoutReservationsInput
+  disconnect?: Prisma.CustomerWhereInput | boolean
+  delete?: Prisma.CustomerWhereInput | boolean
   connect?: Prisma.CustomerWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutReservationsInput, Prisma.CustomerUpdateWithoutReservationsInput>, Prisma.CustomerUncheckedUpdateWithoutReservationsInput>
 }

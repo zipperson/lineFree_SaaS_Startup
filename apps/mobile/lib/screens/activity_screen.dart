@@ -218,16 +218,26 @@ class _ReservationsTabState extends State<_ReservationsTab>
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, i) {
                     final r = _reservations[i];
-                    final active = r.status == 'BOOKED';
+                    // PENDING requests await staff approval; BOOKED are
+                    // confirmed. Both can still be cancelled by the customer.
+                    final pending = r.status == 'PENDING';
+                    final cancellable =
+                        r.status == 'BOOKED' || r.status == 'PENDING';
+                    final statusLine =
+                        pending ? '\nAwaiting approval' : '';
                     return Card(
                       child: ListTile(
-                        leading: const Icon(Icons.event_available_outlined),
+                        leading: Icon(
+                          pending
+                              ? Icons.hourglass_top_outlined
+                              : Icons.event_available_outlined,
+                        ),
                         title: Text(r.resourceName ?? 'Reservation'),
                         subtitle: Text(
-                          '${r.businessName ?? ''}\n${fmt.format(r.startTime.toUtc())} (UTC)',
+                          '${r.businessName ?? ''}\n${fmt.format(r.startTime.toUtc())} (UTC)$statusLine',
                         ),
                         isThreeLine: true,
-                        trailing: active
+                        trailing: cancellable
                             ? (_cancellingId == r.id
                                 ? const SizedBox(
                                     width: 20,
