@@ -43,3 +43,19 @@ not subject to the browser CORS allow-list the same way, but keeping
 - Local dev still points at `http://localhost:3001` via `apps/web/.env.local`
   (gitignored). Vercel uses the `NEXT_PUBLIC_API_URL` you set in its dashboard.
 - Redeploys happen automatically on push to `main`.
+
+---
+
+## Live deployment (current)
+
+- Dashboard URL: `https://line-free-saa-s-startup.vercel.app`
+- Vercel project: root directory `apps/web`, env var
+  `NEXT_PUBLIC_API_URL=https://linefreesaasstartup-production.up.railway.app`
+  (plain/public variable, NOT a secret — NEXT_PUBLIC_ vars are inlined at build).
+- Verified: login works (owner@clinic.test / password123) against the Railway API.
+- CORS tightened on Railway: `CORS_ORIGINS=https://line-free-saa-s-startup.vercel.app,http://localhost:3000`.
+  Confirmed the Vercel origin is allowed and other origins are rejected.
+- Auto-redeploys on push to `main`.
+- Gotcha fixed: a trailing slash in NEXT_PUBLIC_API_URL caused `//auth/staff/login`
+  (Cannot POST). The API client now strips trailing slashes defensively; also keep
+  the env value without a trailing slash.
