@@ -10,10 +10,10 @@ export default function LoginPage() {
   const { account, loading, login } = useAuth();
   const [email, setEmail] = useState('owner@clinic.test');
   const [password, setPassword] = useState('password123');
+  const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // Already logged in -> go to dashboard.
   useEffect(() => {
     if (!loading && account) router.replace('/dashboard');
   }, [loading, account, router]);
@@ -26,50 +26,74 @@ export default function LoginPage() {
       await login(email, password);
       router.replace('/dashboard');
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : 'Login failed. Try again.',
-      );
+      setError(err instanceof ApiError ? err.message : 'Login failed. Try again.');
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="flex flex-1 items-center justify-center bg-zinc-50 dark:bg-black px-4">
-      <div className="w-full max-w-sm rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-8 shadow-sm">
-        <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-50">
-          LineFree
-        </h1>
-        <p className="mt-1 text-sm text-zinc-500">Business dashboard sign in</p>
+    <div className="flex min-h-screen flex-1 items-center justify-center bg-[var(--background)] px-4">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="flex flex-col items-center text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M4 4h7v7H4zM13 13h7v7h-7z" />
+              <path d="M13 4h7v7h-7z" opacity=".6" />
+            </svg>
+          </span>
+          <h1 className="mt-4 text-2xl font-bold text-slate-900">
+            Welcome back to LineFree
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Manage your walk-ins, appointments, and reservations effortlessly.
+          </p>
+        </div>
 
-        <form onSubmit={onSubmit} className="mt-6 space-y-4">
+        <form onSubmit={onSubmit} className="mt-8 space-y-5">
           <div>
-            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-              Email
+            <label className="block text-sm font-medium text-slate-700">
+              Business Email <span className="text-red-500">*</span>
             </label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="mt-1 w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+              placeholder="e.g. contact@nirvanasalon.com"
+              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-              Password
+            <label className="block text-sm font-medium text-slate-700">
+              Password <span className="text-red-500">*</span>
             </label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="mt-1 w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
             />
           </div>
 
+          <div className="flex items-center justify-between text-sm">
+            <label className="flex items-center gap-2 text-slate-600">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 text-[var(--accent)] focus:ring-[var(--accent)]"
+              />
+              Remember this computer
+            </label>
+            <a href="#" className="font-medium text-[var(--accent)] hover:underline">
+              Forgot Password?
+            </a>
+          </div>
+
           {error && (
-            <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+            <p className="text-sm text-red-600" role="alert">
               {error}
             </p>
           )}
@@ -77,13 +101,19 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-md bg-zinc-900 dark:bg-zinc-100 px-4 py-2 text-sm font-medium text-white dark:text-zinc-900 hover:opacity-90 disabled:opacity-50"
+            className="w-full rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
           >
-            {submitting ? 'Signing in…' : 'Sign in'}
+            {submitting ? 'Signing in…' : 'Sign In'}
           </button>
         </form>
 
-        <p className="mt-4 text-xs text-zinc-400">
+        <p className="mt-6 text-center text-sm text-slate-500">
+          Don&apos;t have a business account?{' '}
+          <a href="#" className="font-semibold text-emerald-600 hover:underline">
+            Create one now
+          </a>
+        </p>
+        <p className="mt-4 text-center text-xs text-slate-400">
           Demo: owner@clinic.test / password123
         </p>
       </div>

@@ -1,0 +1,198 @@
+'use client';
+
+import type { ReactNode } from 'react';
+
+/** Page header: bold title + subtitle on the left, actions (bell, business pill) on the right. */
+export function PageHeader({
+  title,
+  subtitle,
+  businessName,
+}: {
+  title: string;
+  subtitle?: string;
+  businessName?: string;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          {title}
+        </h1>
+        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+      </div>
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          aria-label="Notifications"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+        >
+          <BellIcon />
+        </button>
+        {businessName && (
+          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            {businessName}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** White rounded card container. */
+export function Card({
+  children,
+  className = '',
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-sm ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+type PillTone = 'waiting' | 'progress' | 'completed' | 'danger' | 'neutral' | 'info';
+
+const PILL_STYLES: Record<PillTone, string> = {
+  waiting: 'text-blue-600',
+  info: 'text-blue-600',
+  progress: 'bg-amber-100 text-amber-700',
+  completed: 'bg-emerald-100 text-emerald-700',
+  danger: 'bg-red-100 text-red-700',
+  neutral: 'bg-slate-100 text-slate-600',
+};
+
+/** Maps a ticket/reservation status to a styled pill. */
+export function StatusPill({ status }: { status: string }) {
+  const tone = statusToTone(status);
+  const label = prettyStatus(status);
+  // "waiting"/"info" render as plain colored text (no bg) to match Figma.
+  const plain = tone === 'waiting' || tone === 'info';
+  return (
+    <span
+      className={`inline-flex items-center rounded-full text-xs font-semibold ${
+        plain ? '' : 'px-2.5 py-0.5'
+      } ${PILL_STYLES[tone]}`}
+    >
+      {label}
+    </span>
+  );
+}
+
+function statusToTone(status: string): PillTone {
+  switch (status) {
+    case 'WAITING':
+      return 'waiting';
+    case 'CALLED':
+      return 'info';
+    case 'SERVING':
+      return 'progress';
+    case 'DONE':
+    case 'COMPLETED':
+    case 'BOOKED':
+      return 'completed';
+    case 'PENDING':
+      return 'progress';
+    case 'NO_SHOW':
+    case 'CANCELLED':
+    case 'DENIED':
+      return 'danger';
+    default:
+      return 'neutral';
+  }
+}
+
+function prettyStatus(status: string): string {
+  const map: Record<string, string> = {
+    WAITING: 'Waiting',
+    CALLED: 'Called',
+    SERVING: 'In-Progress',
+    DONE: 'Completed',
+    COMPLETED: 'Completed',
+    BOOKED: 'Confirmed',
+    PENDING: 'Pending',
+    NO_SHOW: 'No Show',
+    CANCELLED: 'Cancelled',
+    DENIED: 'Denied',
+  };
+  return map[status] ?? status;
+}
+
+/** Primary violet button. */
+export function PrimaryButton({
+  children,
+  onClick,
+  disabled,
+  type = 'button',
+  className = '',
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+  type?: 'button' | 'submit';
+  className?: string;
+}) {
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={`rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-40 ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Neutral/secondary outlined button. */
+export function GhostButton({
+  children,
+  onClick,
+  disabled,
+  tone = 'neutral',
+  className = '',
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+  tone?: 'neutral' | 'danger';
+  className?: string;
+}) {
+  const toneCls =
+    tone === 'danger'
+      ? 'border-red-200 text-red-600 hover:bg-red-50'
+      : 'border-slate-200 text-slate-700 hover:bg-slate-50';
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={`rounded-lg border bg-white px-3 py-1.5 text-sm font-medium transition disabled:opacity-40 ${toneCls} ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function BellIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+    </svg>
+  );
+}
