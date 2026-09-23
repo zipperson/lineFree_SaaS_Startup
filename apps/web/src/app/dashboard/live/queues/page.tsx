@@ -1,15 +1,366 @@
 'use client';
 
-import { PageHeader } from '@/components/ui';
+import { useCallback, useEffect, useState } from 'react';
+import { ApiError } from '@/lib/api';
+import {
+  addWalkIn,
+  callNext,
+  completeTicket,
+  getQueueDetail,
+  listQueues,
+  noShowTicket,
+  serveTicket,
+} from '@/lib/queue-api';
+import { useQueueSocket } from '@/lib/use-queue-socket';
+import { useBusinessName } from '@/lib/use-business';
+import {
+  Card,
+  GhostButton,
+  PageHeader,
+  PrimaryButton,
+  StatusPill,
+} from '@/components/ui';
+import type {
+  QueueDetail,
+  QueueSummary,
+  TicketWithCustomer,
+} from '@/lib/types';
+
+function minutesSince(iso: string): number {
+  if (!iso) return 0;
+  const diff = Date.now() - new Date(iso).getTime();
+  return Math.max(0, Math.floor(diff / 60000));
+}
 
 export default function LiveQueuesPage() {
+  const businessName = useBusinessName();
+  const [queues, setQueues] = useState<QueueSummary[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<QueueDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [showWalkIn, setShowWalkIn] = useState(false);
+
+  const { state } = useQueueSocket(selectedId);
+
+  useEffect(() => {
+    listQueues()
+      .then((qs) => {
+        setQueues(qs);
+        if (qs.length > 0) setSelectedId((cur) => cur ?? qs[0].id);
+      })
+      .catch((e) =>
+        setError(e instanceof ApiError ? e.message : 'Failed to load queues'),
+      );
+  }, []);
+
+  const loadDetail = useCallback((id: string) => {
+    getQueueDetail(id)
+      .then(setDetail)
+      .catch((e) =>
+        setError(e instanceof ApiError ? e.message : 'Failed to load queue'),
+      );
+  }, []);
+
+  useEffect(() => {
+    if (selectedId) {
+      setDetail(null);
+      loadDetail(selectedId);
+    }
+  }, [selectedId, loadDetail]);
+
+  // Re-fetch detail (for customer names) when the socket signals a change.
+  useEffect(() => {
+    if (state && selectedId) loadDetail(selectedId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state?.at]);
+
+  const tickets = detail?.tickets ?? [];
+  const waiting = tickets
+    .filter((t) => t.status === 'WAITING')
+    .sort((a, b) => a.position - b.position);
+  const active = tickets.filter(
+    (t) => t.status === 'CALLED' || t.status === 'SERVING',
+  );
+  const nextUp = waiting[0];
+  const avgWait =
+    waiting.length > 0
+      ? Math.round(
+          waiting.reduce((s, t) => s + minutesSince(t.createdAt), 0) /
+            waiting.length,
+        )
+      : 0;
+
+  async function act(fn: () => Promise<unknown>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+      if (selectedId) loadDetail(selectedId);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Action failed');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Live Queue Manager"
         subtitle="Manage walk-in tickets, monitor customer wait times, and call tickets in real-time."
+        businessName={businessName ?? undefined}
       />
-      <p className="text-sm text-slate-500">Coming next.</p>
+
+      {/* Queue selector (if more than one) */}
+      {queues.length > 1 && (
+        <div className="flex flex-wrap gap-2">
+          {queues.map((q) => (
+            <button
+              key={q.id}
+              onClick={() => setSelectedId(q.id)}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+                selectedId === q.id
+                  ? 'bg-[var(--accent)] text-white'
+                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              {q.name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {error && (
+        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+
+      {/* Hero row: Next up + stat cards */}
+      <div className="grid gap-4 md:grid-cols-[1fr_220px_220px]">
+        <Card className="flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Next up in line
+            </p>
+            {nextUp ? (
+              <>
+                <p className="mt-1 text-xl font-bold text-slate-900">
+                  Ticket #Q-{nextUp.number}
+                </p>
+                <p className="text-sm text-slate-500">
+                  {nextUp.customer.name || nextUp.customer.phone} ·{' '}
+                  {detail?.queue.service?.name ?? detail?.queue.name}
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-sm text-slate-500">No one waiting.</p>
+            )}
+          </div>
+          <PrimaryButton
+            disabled={busy || waiting.length === 0}
+            onClick={() => selectedId && act(() => callNext(selectedId))}
+            className="flex items-center gap-2"
+          >
+            Call Next Ticket
+          </PrimaryButton>
+        </Card>
+
+        <StatCard label="Waiting Now" value={`${waiting.length} customers`} />
+        <StatCard label="Avg. Wait Time" value={`${avgWait} minutes`} />
+      </div>
+
+      {/* Active tickets table */}
+      <Card>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-slate-900">
+            Active Tickets ({active.length + waiting.length})
+          </h2>
+          <PrimaryButton onClick={() => setShowWalkIn(true)}>
+            + Add Walk-In
+          </PrimaryButton>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <th className="pb-2">Ticket No.</th>
+                <th className="pb-2">Customer Name</th>
+                <th className="pb-2">Service Requested</th>
+                <th className="pb-2">Wait Time</th>
+                <th className="pb-2">Status</th>
+                <th className="pb-2 text-right">Quick Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...active, ...waiting].map((t) => (
+                <TicketRow
+                  key={t.id}
+                  ticket={t}
+                  serviceName={detail?.queue.service?.name ?? '—'}
+                  busy={busy}
+                  onCallNow={() => selectedId && act(() => callNext(selectedId))}
+                  onServe={() => act(() => serveTicket(t.id))}
+                  onComplete={() => act(() => completeTicket(t.id))}
+                  onNoShow={() => act(() => noShowTicket(t.id))}
+                />
+              ))}
+              {active.length + waiting.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-8 text-center text-slate-400">
+                    Queue is empty.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      {showWalkIn && selectedId && (
+        <AddWalkInModal
+          onClose={() => setShowWalkIn(false)}
+          onAdd={async (name, phone) => {
+            await act(() => addWalkIn(selectedId, { name, phone }));
+            setShowWalkIn(false);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function StatCard({ label, value }: { label: string; value: string }) {
+  return (
+    <Card>
+      <p className="text-sm text-slate-500">{label}</p>
+      <p className="mt-2 text-2xl font-bold text-slate-900">{value}</p>
+    </Card>
+  );
+}
+
+function TicketRow({
+  ticket,
+  serviceName,
+  busy,
+  onCallNow,
+  onServe,
+  onComplete,
+  onNoShow,
+}: {
+  ticket: TicketWithCustomer;
+  serviceName: string;
+  busy: boolean;
+  onCallNow: () => void;
+  onServe: () => void;
+  onComplete: () => void;
+  onNoShow: () => void;
+}) {
+  const isWaiting = ticket.status === 'WAITING';
+  const isCalled = ticket.status === 'CALLED';
+  const isServing = ticket.status === 'SERVING';
+  return (
+    <tr className="border-b border-slate-50">
+      <td className="py-3 font-semibold text-slate-900">#Q-{ticket.number}</td>
+      <td className="py-3 text-slate-700">
+        {ticket.customer.name || ticket.customer.phone}
+      </td>
+      <td className="py-3 text-slate-500">{serviceName}</td>
+      <td className="py-3 text-slate-500">{minutesSince(ticket.createdAt)} mins</td>
+      <td className="py-3">
+        <StatusPill status={ticket.status} />
+      </td>
+      <td className="py-3">
+        <div className="flex justify-end gap-2">
+          {isWaiting && (
+            <>
+              <GhostButton tone="danger" disabled={busy} onClick={onNoShow}>
+                Decline
+              </GhostButton>
+              <PrimaryButton disabled={busy} onClick={onCallNow}>
+                Call Now
+              </PrimaryButton>
+            </>
+          )}
+          {isCalled && (
+            <>
+              <GhostButton tone="danger" disabled={busy} onClick={onNoShow}>
+                No Show
+              </GhostButton>
+              <PrimaryButton disabled={busy} onClick={onServe}>
+                Serve
+              </PrimaryButton>
+            </>
+          )}
+          {isServing && (
+            <PrimaryButton disabled={busy} onClick={onComplete}>
+              Complete
+            </PrimaryButton>
+          )}
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+function AddWalkInModal({
+  onClose,
+  onAdd,
+}: {
+  onClose: () => void;
+  onAdd: (name?: string, phone?: string) => Promise<void>;
+}) {
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4">
+      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+        <h3 className="text-lg font-semibold text-slate-900">Add Walk-In</h3>
+        <p className="mt-1 text-sm text-slate-500">
+          Add a customer to the queue manually.
+        </p>
+        <div className="mt-4 space-y-3">
+          <div>
+            <label className="block text-sm font-medium text-slate-700">
+              Name
+            </label>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. John Doe"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700">
+              Phone (optional)
+            </label>
+            <input
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+63…"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
+            />
+          </div>
+        </div>
+        <div className="mt-6 flex justify-end gap-2">
+          <GhostButton onClick={onClose}>Cancel</GhostButton>
+          <PrimaryButton
+            disabled={saving}
+            onClick={async () => {
+              setSaving(true);
+              await onAdd(name || undefined, phone || undefined);
+              setSaving(false);
+            }}
+          >
+            {saving ? 'Adding…' : 'Add to Queue'}
+          </PrimaryButton>
+        </div>
+      </div>
     </div>
   );
 }

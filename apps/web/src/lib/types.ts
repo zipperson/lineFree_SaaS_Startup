@@ -8,9 +8,15 @@ export type TicketStatus =
   | 'CALLED'
   | 'SERVING'
   | 'DONE'
-  | 'CANCELLED';
+  | 'CANCELLED'
+  | 'NO_SHOW';
 
-export type ReservationStatus = 'BOOKED' | 'CANCELLED' | 'COMPLETED';
+export type ReservationStatus =
+  | 'PENDING'
+  | 'BOOKED'
+  | 'CANCELLED'
+  | 'COMPLETED'
+  | 'DENIED';
 
 export interface StaffAccount {
   id: string;

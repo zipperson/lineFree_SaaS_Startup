@@ -26,3 +26,19 @@ export function completeTicket(ticketId: string): Promise<TicketWithCustomer> {
     method: 'POST',
   });
 }
+
+export function noShowTicket(ticketId: string): Promise<TicketWithCustomer> {
+  return apiFetch<TicketWithCustomer>(`/tickets/${ticketId}/no-show`, {
+    method: 'POST',
+  });
+}
+
+export function addWalkIn(
+  queueId: string,
+  body: { name?: string; phone?: string },
+): Promise<TicketWithCustomer> {
+  return apiFetch<TicketWithCustomer>(`/queues/${queueId}/add-walk-in`, {
+    method: 'POST',
+    body,
+  });
+}
