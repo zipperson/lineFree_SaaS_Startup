@@ -28,10 +28,14 @@ export type AggregateResource = {
 
 export type ResourceAvgAggregateOutputType = {
   slotMinutes: number | null
+  capacity: number | null
+  price: number | null
 }
 
 export type ResourceSumAggregateOutputType = {
   slotMinutes: number | null
+  capacity: number | null
+  price: number | null
 }
 
 export type ResourceMinAggregateOutputType = {
@@ -39,6 +43,8 @@ export type ResourceMinAggregateOutputType = {
   name: string | null
   description: string | null
   slotMinutes: number | null
+  capacity: number | null
+  price: number | null
   active: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -50,6 +56,8 @@ export type ResourceMaxAggregateOutputType = {
   name: string | null
   description: string | null
   slotMinutes: number | null
+  capacity: number | null
+  price: number | null
   active: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -61,6 +69,8 @@ export type ResourceCountAggregateOutputType = {
   name: number
   description: number
   slotMinutes: number
+  capacity: number
+  price: number
   active: number
   createdAt: number
   updatedAt: number
@@ -71,10 +81,14 @@ export type ResourceCountAggregateOutputType = {
 
 export type ResourceAvgAggregateInputType = {
   slotMinutes?: true
+  capacity?: true
+  price?: true
 }
 
 export type ResourceSumAggregateInputType = {
   slotMinutes?: true
+  capacity?: true
+  price?: true
 }
 
 export type ResourceMinAggregateInputType = {
@@ -82,6 +96,8 @@ export type ResourceMinAggregateInputType = {
   name?: true
   description?: true
   slotMinutes?: true
+  capacity?: true
+  price?: true
   active?: true
   createdAt?: true
   updatedAt?: true
@@ -93,6 +109,8 @@ export type ResourceMaxAggregateInputType = {
   name?: true
   description?: true
   slotMinutes?: true
+  capacity?: true
+  price?: true
   active?: true
   createdAt?: true
   updatedAt?: true
@@ -104,6 +122,8 @@ export type ResourceCountAggregateInputType = {
   name?: true
   description?: true
   slotMinutes?: true
+  capacity?: true
+  price?: true
   active?: true
   createdAt?: true
   updatedAt?: true
@@ -202,6 +222,8 @@ export type ResourceGroupByOutputType = {
   name: string
   description: string | null
   slotMinutes: number
+  capacity: number
+  price: number
   active: boolean
   createdAt: Date
   updatedAt: Date
@@ -236,6 +258,8 @@ export type ResourceWhereInput = {
   name?: Prisma.StringFilter<"Resource"> | string
   description?: Prisma.StringNullableFilter<"Resource"> | string | null
   slotMinutes?: Prisma.IntFilter<"Resource"> | number
+  capacity?: Prisma.IntFilter<"Resource"> | number
+  price?: Prisma.IntFilter<"Resource"> | number
   active?: Prisma.BoolFilter<"Resource"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Resource"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Resource"> | Date | string
@@ -250,6 +274,8 @@ export type ResourceOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   slotMinutes?: Prisma.SortOrder
+  capacity?: Prisma.SortOrder
+  price?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -267,6 +293,8 @@ export type ResourceWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"Resource"> | string
   description?: Prisma.StringNullableFilter<"Resource"> | string | null
   slotMinutes?: Prisma.IntFilter<"Resource"> | number
+  capacity?: Prisma.IntFilter<"Resource"> | number
+  price?: Prisma.IntFilter<"Resource"> | number
   active?: Prisma.BoolFilter<"Resource"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Resource"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Resource"> | Date | string
@@ -281,6 +309,8 @@ export type ResourceOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   slotMinutes?: Prisma.SortOrder
+  capacity?: Prisma.SortOrder
+  price?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -300,6 +330,8 @@ export type ResourceScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Resource"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Resource"> | string | null
   slotMinutes?: Prisma.IntWithAggregatesFilter<"Resource"> | number
+  capacity?: Prisma.IntWithAggregatesFilter<"Resource"> | number
+  price?: Prisma.IntWithAggregatesFilter<"Resource"> | number
   active?: Prisma.BoolWithAggregatesFilter<"Resource"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Resource"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Resource"> | Date | string
@@ -311,6 +343,8 @@ export type ResourceCreateInput = {
   name: string
   description?: string | null
   slotMinutes?: number
+  capacity?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -324,6 +358,8 @@ export type ResourceUncheckedCreateInput = {
   name: string
   description?: string | null
   slotMinutes?: number
+  capacity?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -337,6 +373,8 @@ export type ResourceUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -350,6 +388,8 @@ export type ResourceUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -363,6 +403,8 @@ export type ResourceCreateManyInput = {
   name: string
   description?: string | null
   slotMinutes?: number
+  capacity?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -374,6 +416,8 @@ export type ResourceUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -384,6 +428,8 @@ export type ResourceUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -405,6 +451,8 @@ export type ResourceCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   slotMinutes?: Prisma.SortOrder
+  capacity?: Prisma.SortOrder
+  price?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -413,6 +461,8 @@ export type ResourceCountOrderByAggregateInput = {
 
 export type ResourceAvgOrderByAggregateInput = {
   slotMinutes?: Prisma.SortOrder
+  capacity?: Prisma.SortOrder
+  price?: Prisma.SortOrder
 }
 
 export type ResourceMaxOrderByAggregateInput = {
@@ -420,6 +470,8 @@ export type ResourceMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   slotMinutes?: Prisma.SortOrder
+  capacity?: Prisma.SortOrder
+  price?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -431,6 +483,8 @@ export type ResourceMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   slotMinutes?: Prisma.SortOrder
+  capacity?: Prisma.SortOrder
+  price?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -439,6 +493,8 @@ export type ResourceMinOrderByAggregateInput = {
 
 export type ResourceSumOrderByAggregateInput = {
   slotMinutes?: Prisma.SortOrder
+  capacity?: Prisma.SortOrder
+  price?: Prisma.SortOrder
 }
 
 export type ResourceScalarRelationFilter = {
@@ -521,6 +577,8 @@ export type ResourceCreateWithoutBusinessInput = {
   name: string
   description?: string | null
   slotMinutes?: number
+  capacity?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -533,6 +591,8 @@ export type ResourceUncheckedCreateWithoutBusinessInput = {
   name: string
   description?: string | null
   slotMinutes?: number
+  capacity?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -574,6 +634,8 @@ export type ResourceScalarWhereInput = {
   name?: Prisma.StringFilter<"Resource"> | string
   description?: Prisma.StringNullableFilter<"Resource"> | string | null
   slotMinutes?: Prisma.IntFilter<"Resource"> | number
+  capacity?: Prisma.IntFilter<"Resource"> | number
+  price?: Prisma.IntFilter<"Resource"> | number
   active?: Prisma.BoolFilter<"Resource"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Resource"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Resource"> | Date | string
@@ -585,6 +647,8 @@ export type ResourceCreateWithoutOpeningHoursInput = {
   name: string
   description?: string | null
   slotMinutes?: number
+  capacity?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -597,6 +661,8 @@ export type ResourceUncheckedCreateWithoutOpeningHoursInput = {
   name: string
   description?: string | null
   slotMinutes?: number
+  capacity?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -625,6 +691,8 @@ export type ResourceUpdateWithoutOpeningHoursInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -637,6 +705,8 @@ export type ResourceUncheckedUpdateWithoutOpeningHoursInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -649,6 +719,8 @@ export type ResourceCreateWithoutReservationsInput = {
   name: string
   description?: string | null
   slotMinutes?: number
+  capacity?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -661,6 +733,8 @@ export type ResourceUncheckedCreateWithoutReservationsInput = {
   name: string
   description?: string | null
   slotMinutes?: number
+  capacity?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -689,6 +763,8 @@ export type ResourceUpdateWithoutReservationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -701,6 +777,8 @@ export type ResourceUncheckedUpdateWithoutReservationsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -713,6 +791,8 @@ export type ResourceCreateManyBusinessInput = {
   name: string
   description?: string | null
   slotMinutes?: number
+  capacity?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -723,6 +803,8 @@ export type ResourceUpdateWithoutBusinessInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -735,6 +817,8 @@ export type ResourceUncheckedUpdateWithoutBusinessInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -747,6 +831,8 @@ export type ResourceUncheckedUpdateManyWithoutBusinessInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   slotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -797,6 +883,8 @@ export type ResourceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   name?: boolean
   description?: boolean
   slotMinutes?: boolean
+  capacity?: boolean
+  price?: boolean
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -812,6 +900,8 @@ export type ResourceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   name?: boolean
   description?: boolean
   slotMinutes?: boolean
+  capacity?: boolean
+  price?: boolean
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -824,6 +914,8 @@ export type ResourceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   name?: boolean
   description?: boolean
   slotMinutes?: boolean
+  capacity?: boolean
+  price?: boolean
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -836,13 +928,15 @@ export type ResourceSelectScalar = {
   name?: boolean
   description?: boolean
   slotMinutes?: boolean
+  capacity?: boolean
+  price?: boolean
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   businessId?: boolean
 }
 
-export type ResourceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "slotMinutes" | "active" | "createdAt" | "updatedAt" | "businessId", ExtArgs["result"]["resource"]>
+export type ResourceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "slotMinutes" | "capacity" | "price" | "active" | "createdAt" | "updatedAt" | "businessId", ExtArgs["result"]["resource"]>
 export type ResourceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   openingHours?: boolean | Prisma.Resource$openingHoursArgs<ExtArgs>
@@ -868,6 +962,8 @@ export type $ResourcePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     name: string
     description: string | null
     slotMinutes: number
+    capacity: number
+    price: number
     active: boolean
     createdAt: Date
     updatedAt: Date
@@ -1302,6 +1398,8 @@ export interface ResourceFieldRefs {
   readonly name: Prisma.FieldRef<"Resource", 'String'>
   readonly description: Prisma.FieldRef<"Resource", 'String'>
   readonly slotMinutes: Prisma.FieldRef<"Resource", 'Int'>
+  readonly capacity: Prisma.FieldRef<"Resource", 'Int'>
+  readonly price: Prisma.FieldRef<"Resource", 'Int'>
   readonly active: Prisma.FieldRef<"Resource", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Resource", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Resource", 'DateTime'>

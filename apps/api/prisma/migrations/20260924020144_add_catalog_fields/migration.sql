@@ -1,0 +1,7 @@
+-- AlterTable
+ALTER TABLE "Resource" ADD COLUMN     "capacity" INTEGER NOT NULL DEFAULT 1,
+ADD COLUMN     "price" INTEGER NOT NULL DEFAULT 0;
+
+-- AlterTable
+ALTER TABLE "Service" ADD COLUMN     "durationMinutes" INTEGER NOT NULL DEFAULT 15,
+ADD COLUMN     "price" INTEGER NOT NULL DEFAULT 0;

@@ -12,6 +12,7 @@ import { RealtimeModule } from './realtime/realtime.module.js';
 import { NotificationModule } from './notification/notification.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
 import { BrowseModule } from './browse/browse.module.js';
+import { CatalogModule } from './catalog/catalog.module.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { BrowseModule } from './browse/browse.module.js';
     RealtimeModule,
     AnalyticsModule,
     BrowseModule,
+    CatalogModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -90,12 +90,17 @@ model Customer {
 
 // A service offered by a business (what a customer queues for / books against).
 model Service {
-  id          String   @id @default(cuid())
-  name        String
-  description String?
-  active      Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String   @id @default(cuid())
+  name            String
+  description     String?
+  // Estimated service length in minutes (shown in the Services Manager).
+  durationMinutes Int      @default(15)
+  // Price in the smallest currency unit is avoided; stored as a decimal-ish
+  // integer of PHP pesos for the MVP (0 = free / not set).
+  price           Int      @default(0)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
@@ -162,6 +167,10 @@ model Resource {
   name         String // e.g. "Court 1"
   description  String?
   slotMinutes  Int      @default(60) // length of a bookable slot
+  // How many of this resource can be booked per slot (Figma "available count").
+  capacity     Int      @default(1)
+  // Price per slot in PHP pesos for the MVP (0 = free / not set).
+  price        Int      @default(0)
   active       Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

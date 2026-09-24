@@ -311,3 +311,37 @@ Ticket status adds `NO_SHOW`. Staff-only:
 - `POST /queues/:id/add-walk-in` — body `{ "name"?, "phone"? }`. Staff adds a
   walk-in: with a phone it reuses/creates that customer; without, an anonymous
   walk-in customer is created. Returns the new WAITING ticket.
+
+---
+
+# Catalog API (dashboard redesign — Services Manager)
+
+Staff-only CRUD for a business's services and bookable resources. All routes
+under `/catalog`, scoped to the caller's business. A `customer` token gets
+`403`. Deletes are **soft** (`active: false`) so historical tickets and
+reservations keep referencing the row; list endpoints only return active rows.
+
+New fields: `Service.durationMinutes` (default 15), `Service.price` (PHP pesos,
+default 0); `Resource.capacity` (bookable count per slot, default 1),
+`Resource.price` (per slot, default 0).
+
+## Services
+
+- `GET /catalog/services` — active services (name, description, durationMinutes,
+  price), sorted by name.
+- `POST /catalog/services` — body `{ name, description?, durationMinutes?, price? }`.
+- `PATCH /catalog/services/:id` — partial update of the same fields. `403` if
+  not your business; `404` if missing.
+- `DELETE /catalog/services/:id` — soft delete. Same error semantics.
+
+## Resources
+
+- `GET /catalog/resources` — active resources incl. `openingHours` (sorted by
+  day).
+- `POST /catalog/resources` — body
+  `{ name, description?, slotMinutes?, capacity?, price?, openingHours? }`.
+  `openingHours` is an array of `{ dayOfWeek (0-6), openMinute, closeMinute }`;
+  one row per day is kept and ranges with `closeMinute <= openMinute` are dropped.
+- `PATCH /catalog/resources/:id` — partial update. If `openingHours` is present
+  it **replaces** the resource's entire weekly schedule. `403`/`404` as above.
+- `DELETE /catalog/resources/:id` — soft delete.

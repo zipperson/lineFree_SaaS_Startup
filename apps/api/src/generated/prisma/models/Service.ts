@@ -20,14 +20,28 @@ export type ServiceModel = runtime.Types.Result.DefaultSelection<Prisma.$Service
 
 export type AggregateService = {
   _count: ServiceCountAggregateOutputType | null
+  _avg: ServiceAvgAggregateOutputType | null
+  _sum: ServiceSumAggregateOutputType | null
   _min: ServiceMinAggregateOutputType | null
   _max: ServiceMaxAggregateOutputType | null
+}
+
+export type ServiceAvgAggregateOutputType = {
+  durationMinutes: number | null
+  price: number | null
+}
+
+export type ServiceSumAggregateOutputType = {
+  durationMinutes: number | null
+  price: number | null
 }
 
 export type ServiceMinAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
+  durationMinutes: number | null
+  price: number | null
   active: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -38,6 +52,8 @@ export type ServiceMaxAggregateOutputType = {
   id: string | null
   name: string | null
   description: string | null
+  durationMinutes: number | null
+  price: number | null
   active: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -48,6 +64,8 @@ export type ServiceCountAggregateOutputType = {
   id: number
   name: number
   description: number
+  durationMinutes: number
+  price: number
   active: number
   createdAt: number
   updatedAt: number
@@ -56,10 +74,22 @@ export type ServiceCountAggregateOutputType = {
 }
 
 
+export type ServiceAvgAggregateInputType = {
+  durationMinutes?: true
+  price?: true
+}
+
+export type ServiceSumAggregateInputType = {
+  durationMinutes?: true
+  price?: true
+}
+
 export type ServiceMinAggregateInputType = {
   id?: true
   name?: true
   description?: true
+  durationMinutes?: true
+  price?: true
   active?: true
   createdAt?: true
   updatedAt?: true
@@ -70,6 +100,8 @@ export type ServiceMaxAggregateInputType = {
   id?: true
   name?: true
   description?: true
+  durationMinutes?: true
+  price?: true
   active?: true
   createdAt?: true
   updatedAt?: true
@@ -80,6 +112,8 @@ export type ServiceCountAggregateInputType = {
   id?: true
   name?: true
   description?: true
+  durationMinutes?: true
+  price?: true
   active?: true
   createdAt?: true
   updatedAt?: true
@@ -125,6 +159,18 @@ export type ServiceAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: ServiceAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: ServiceSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: ServiceMinAggregateInputType
@@ -155,6 +201,8 @@ export type ServiceGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: ServiceCountAggregateInputType | true
+  _avg?: ServiceAvgAggregateInputType
+  _sum?: ServiceSumAggregateInputType
   _min?: ServiceMinAggregateInputType
   _max?: ServiceMaxAggregateInputType
 }
@@ -163,11 +211,15 @@ export type ServiceGroupByOutputType = {
   id: string
   name: string
   description: string | null
+  durationMinutes: number
+  price: number
   active: boolean
   createdAt: Date
   updatedAt: Date
   businessId: string
   _count: ServiceCountAggregateOutputType | null
+  _avg: ServiceAvgAggregateOutputType | null
+  _sum: ServiceSumAggregateOutputType | null
   _min: ServiceMinAggregateOutputType | null
   _max: ServiceMaxAggregateOutputType | null
 }
@@ -194,6 +246,8 @@ export type ServiceWhereInput = {
   id?: Prisma.StringFilter<"Service"> | string
   name?: Prisma.StringFilter<"Service"> | string
   description?: Prisma.StringNullableFilter<"Service"> | string | null
+  durationMinutes?: Prisma.IntFilter<"Service"> | number
+  price?: Prisma.IntFilter<"Service"> | number
   active?: Prisma.BoolFilter<"Service"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Service"> | Date | string
@@ -206,6 +260,8 @@ export type ServiceOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
+  price?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -221,6 +277,8 @@ export type ServiceWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ServiceWhereInput | Prisma.ServiceWhereInput[]
   name?: Prisma.StringFilter<"Service"> | string
   description?: Prisma.StringNullableFilter<"Service"> | string | null
+  durationMinutes?: Prisma.IntFilter<"Service"> | number
+  price?: Prisma.IntFilter<"Service"> | number
   active?: Prisma.BoolFilter<"Service"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Service"> | Date | string
@@ -233,13 +291,17 @@ export type ServiceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
+  price?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
   _count?: Prisma.ServiceCountOrderByAggregateInput
+  _avg?: Prisma.ServiceAvgOrderByAggregateInput
   _max?: Prisma.ServiceMaxOrderByAggregateInput
   _min?: Prisma.ServiceMinOrderByAggregateInput
+  _sum?: Prisma.ServiceSumOrderByAggregateInput
 }
 
 export type ServiceScalarWhereWithAggregatesInput = {
@@ -249,6 +311,8 @@ export type ServiceScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Service"> | string
   name?: Prisma.StringWithAggregatesFilter<"Service"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Service"> | string | null
+  durationMinutes?: Prisma.IntWithAggregatesFilter<"Service"> | number
+  price?: Prisma.IntWithAggregatesFilter<"Service"> | number
   active?: Prisma.BoolWithAggregatesFilter<"Service"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Service"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Service"> | Date | string
@@ -259,6 +323,8 @@ export type ServiceCreateInput = {
   id?: string
   name: string
   description?: string | null
+  durationMinutes?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -270,6 +336,8 @@ export type ServiceUncheckedCreateInput = {
   id?: string
   name: string
   description?: string | null
+  durationMinutes?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -281,6 +349,8 @@ export type ServiceUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -292,6 +362,8 @@ export type ServiceUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -303,6 +375,8 @@ export type ServiceCreateManyInput = {
   id?: string
   name: string
   description?: string | null
+  durationMinutes?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -313,6 +387,8 @@ export type ServiceUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -322,6 +398,8 @@ export type ServiceUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -342,16 +420,25 @@ export type ServiceCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
+  price?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
 }
 
+export type ServiceAvgOrderByAggregateInput = {
+  durationMinutes?: Prisma.SortOrder
+  price?: Prisma.SortOrder
+}
+
 export type ServiceMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
+  price?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -362,10 +449,17 @@ export type ServiceMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
+  price?: Prisma.SortOrder
   active?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+}
+
+export type ServiceSumOrderByAggregateInput = {
+  durationMinutes?: Prisma.SortOrder
+  price?: Prisma.SortOrder
 }
 
 export type ServiceNullableScalarRelationFilter = {
@@ -415,6 +509,14 @@ export type ServiceUncheckedUpdateManyWithoutBusinessNestedInput = {
   deleteMany?: Prisma.ServiceScalarWhereInput | Prisma.ServiceScalarWhereInput[]
 }
 
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
@@ -439,6 +541,8 @@ export type ServiceCreateWithoutBusinessInput = {
   id?: string
   name: string
   description?: string | null
+  durationMinutes?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -449,6 +553,8 @@ export type ServiceUncheckedCreateWithoutBusinessInput = {
   id?: string
   name: string
   description?: string | null
+  durationMinutes?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -488,6 +594,8 @@ export type ServiceScalarWhereInput = {
   id?: Prisma.StringFilter<"Service"> | string
   name?: Prisma.StringFilter<"Service"> | string
   description?: Prisma.StringNullableFilter<"Service"> | string | null
+  durationMinutes?: Prisma.IntFilter<"Service"> | number
+  price?: Prisma.IntFilter<"Service"> | number
   active?: Prisma.BoolFilter<"Service"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Service"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Service"> | Date | string
@@ -498,6 +606,8 @@ export type ServiceCreateWithoutQueuesInput = {
   id?: string
   name: string
   description?: string | null
+  durationMinutes?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -508,6 +618,8 @@ export type ServiceUncheckedCreateWithoutQueuesInput = {
   id?: string
   name: string
   description?: string | null
+  durationMinutes?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -534,6 +646,8 @@ export type ServiceUpdateWithoutQueuesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -544,6 +658,8 @@ export type ServiceUncheckedUpdateWithoutQueuesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -554,6 +670,8 @@ export type ServiceCreateManyBusinessInput = {
   id?: string
   name: string
   description?: string | null
+  durationMinutes?: number
+  price?: number
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -563,6 +681,8 @@ export type ServiceUpdateWithoutBusinessInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -573,6 +693,8 @@ export type ServiceUncheckedUpdateWithoutBusinessInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -583,6 +705,8 @@ export type ServiceUncheckedUpdateManyWithoutBusinessInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -623,6 +747,8 @@ export type ServiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   id?: boolean
   name?: boolean
   description?: boolean
+  durationMinutes?: boolean
+  price?: boolean
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -636,6 +762,8 @@ export type ServiceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   name?: boolean
   description?: boolean
+  durationMinutes?: boolean
+  price?: boolean
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -647,6 +775,8 @@ export type ServiceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   name?: boolean
   description?: boolean
+  durationMinutes?: boolean
+  price?: boolean
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -658,13 +788,15 @@ export type ServiceSelectScalar = {
   id?: boolean
   name?: boolean
   description?: boolean
+  durationMinutes?: boolean
+  price?: boolean
   active?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   businessId?: boolean
 }
 
-export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "active" | "createdAt" | "updatedAt" | "businessId", ExtArgs["result"]["service"]>
+export type ServiceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "durationMinutes" | "price" | "active" | "createdAt" | "updatedAt" | "businessId", ExtArgs["result"]["service"]>
 export type ServiceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   queues?: boolean | Prisma.Service$queuesArgs<ExtArgs>
@@ -687,6 +819,8 @@ export type $ServicePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     id: string
     name: string
     description: string | null
+    durationMinutes: number
+    price: number
     active: boolean
     createdAt: Date
     updatedAt: Date
@@ -1119,6 +1253,8 @@ export interface ServiceFieldRefs {
   readonly id: Prisma.FieldRef<"Service", 'String'>
   readonly name: Prisma.FieldRef<"Service", 'String'>
   readonly description: Prisma.FieldRef<"Service", 'String'>
+  readonly durationMinutes: Prisma.FieldRef<"Service", 'Int'>
+  readonly price: Prisma.FieldRef<"Service", 'Int'>
   readonly active: Prisma.FieldRef<"Service", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Service", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Service", 'DateTime'>
