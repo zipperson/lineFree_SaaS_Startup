@@ -179,6 +179,75 @@ export function GhostButton({
   );
 }
 
+/** Small icon button for row actions (edit / delete). */
+export function IconButton({
+  label,
+  onClick,
+  disabled,
+  tone = 'neutral',
+  children,
+}: {
+  label: string;
+  onClick?: () => void;
+  disabled?: boolean;
+  tone?: 'neutral' | 'danger';
+  children: ReactNode;
+}) {
+  const toneCls =
+    tone === 'danger'
+      ? 'text-red-500 hover:bg-red-50'
+      : 'text-slate-500 hover:bg-slate-100';
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      disabled={disabled}
+      className={`flex h-8 w-8 items-center justify-center rounded-lg transition disabled:opacity-40 ${toneCls}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function PencilIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+      <path d="m15 5 4 4" />
+    </svg>
+  );
+}
+
+export function TrashIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3 6h18" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      <path d="M10 11v6M14 11v6" />
+    </svg>
+  );
+}
+
 function BellIcon() {
   return (
     <svg

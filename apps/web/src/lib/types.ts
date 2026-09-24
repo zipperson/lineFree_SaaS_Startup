@@ -91,6 +91,33 @@ export interface AvailableSlot {
   available: boolean;
 }
 
+export interface Service {
+  id: string;
+  name: string;
+  description: string | null;
+  durationMinutes: number;
+  price: number;
+  active: boolean;
+}
+
+export interface OpeningHoursRow {
+  id?: string;
+  dayOfWeek: number;
+  openMinute: number;
+  closeMinute: number;
+}
+
+export interface CatalogResource {
+  id: string;
+  name: string;
+  description: string | null;
+  slotMinutes: number;
+  capacity: number;
+  price: number;
+  active: boolean;
+  openingHours: OpeningHoursRow[];
+}
+
 export interface LiveCounts {
   waitingNow: number;
   servingNow: number;
