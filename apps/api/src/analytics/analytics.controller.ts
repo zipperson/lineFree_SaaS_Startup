@@ -45,4 +45,14 @@ export class AnalyticsController {
     const clamped = Math.min(Math.max(days, 1), 90);
     return this.analytics.getPeakHours(user.businessId, clamped);
   }
+
+  @Get('summary')
+  summary(
+    @CurrentUser() user: AuthUser,
+    @Query('days', new DefaultValuePipe(7), ParseIntPipe) days: number,
+  ) {
+    if (!isStaff(user)) return null;
+    const clamped = Math.min(Math.max(days, 1), 90);
+    return this.analytics.getSummary(user.businessId, clamped);
+  }
 }

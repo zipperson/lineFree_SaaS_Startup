@@ -4,6 +4,7 @@ import type {
   DayCount,
   HourCount,
   LiveCounts,
+  StatsSummary,
 } from './types';
 
 export function getLiveCounts(): Promise<LiveCounts> {
@@ -20,4 +21,8 @@ export function getPeakHours(days = 7): Promise<HourCount[]> {
 
 export function getBusinessReservations(): Promise<BusinessReservation[]> {
   return apiFetch<BusinessReservation[]>('/business/reservations');
+}
+
+export function getStatsSummary(days = 7): Promise<StatsSummary> {
+  return apiFetch<StatsSummary>(`/analytics/summary?days=${days}`);
 }

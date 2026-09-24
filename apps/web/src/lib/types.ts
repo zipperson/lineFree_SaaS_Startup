@@ -135,6 +135,23 @@ export interface HourCount {
   count: number;
 }
 
+export interface ServiceBreakdownRow {
+  serviceId: string | null;
+  name: string;
+  count: number;
+}
+
+export interface StatsSummary {
+  days: number;
+  servedCount: number;
+  noShowCount: number;
+  cancelledCount: number;
+  totalResolved: number;
+  completionRate: number; // 0..1
+  avgWaitMinutes: number;
+  serviceBreakdown: ServiceBreakdownRow[];
+}
+
 // Live queue state pushed over the WebSocket.
 export interface QueueState {
   queueId: string;

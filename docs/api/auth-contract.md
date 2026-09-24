@@ -345,3 +345,28 @@ default 0); `Resource.capacity` (bookable count per slot, default 1),
 - `PATCH /catalog/resources/:id` — partial update. If `openingHours` is present
   it **replaces** the resource's entire weekly schedule. `403`/`404` as above.
 - `DELETE /catalog/resources/:id` — soft delete.
+
+---
+
+# Analytics summary (dashboard redesign — Daily Statistics)
+
+Staff-only, business-scoped. `days` clamped 1..90 (default 7, inclusive of today).
+
+- `GET /analytics/summary?days=7` — aggregate performance for the window:
+  ```json
+  {
+    "days": 7,
+    "servedCount": 12,        // DONE tickets
+    "noShowCount": 2,         // NO_SHOW tickets
+    "cancelledCount": 1,      // CANCELLED tickets
+    "totalResolved": 15,      // served + noShow + cancelled
+    "completionRate": 0.8,    // served / totalResolved (0 if none)
+    "avgWaitMinutes": 6,      // avg (calledAt - createdAt) over served tickets
+    "serviceBreakdown": [     // DONE tickets grouped by the queue's service
+      { "serviceId": "cuid|null", "name": "Consultation", "count": 9 }
+    ]
+  }
+  ```
+
+The Daily Statistics page combines this with `GET /analytics/peak-hours` for the
+Busiest Hours chart. All values are real; there are no fabricated deltas.

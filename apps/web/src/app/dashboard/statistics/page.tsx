@@ -1,15 +1,259 @@
 'use client';
 
-import { PageHeader } from '@/components/ui';
+import { useEffect, useState } from 'react';
+import { ApiError } from '@/lib/api';
+import {
+  getPeakHours,
+  getStatsSummary,
+} from '@/lib/dashboard-api';
+import { useBusinessName } from '@/lib/use-business';
+import { Card, PageHeader } from '@/components/ui';
+import type { HourCount, StatsSummary } from '@/lib/types';
+
+const RANGES = [
+  { label: 'Today', days: 1 },
+  { label: '7 days', days: 7 },
+  { label: '30 days', days: 30 },
+];
 
 export default function StatisticsPage() {
+  const businessName = useBusinessName();
+  const [days, setDays] = useState(7);
+  const [summary, setSummary] = useState<StatsSummary | null>(null);
+  const [hours, setHours] = useState<HourCount[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setError(null);
+    Promise.all([getStatsSummary(days), getPeakHours(days)])
+      .then(([s, h]) => {
+        setSummary(s);
+        setHours(h);
+      })
+      .catch((e) =>
+        setError(e instanceof ApiError ? e.message : 'Failed to load stats'),
+      );
+  }, [days]);
+
+  const completionPct = summary
+    ? Math.round(summary.completionRate * 100)
+    : 0;
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Daily Statistics Dashboard"
-        subtitle="Analyze live walk-ins, busiest hours, and service performance."
+        title="Daily Statistics"
+        subtitle="Analyze walk-ins, busiest hours, and service performance."
+        businessName={businessName ?? undefined}
       />
-      <p className="text-sm text-slate-500">Coming next.</p>
+
+      {/* Range selector */}
+      <div className="flex gap-2">
+        {RANGES.map((r) => (
+          <button
+            key={r.days}
+            onClick={() => setDays(r.days)}
+            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+              days === r.days
+                ? 'bg-[var(--accent)] text-white'
+                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            {r.label}
+          </button>
+        ))}
+      </div>
+
+      {error && (
+        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+
+      {/* Stat cards */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          label="Customers Served"
+          value={summary ? String(summary.servedCount) : '—'}
+        />
+        <StatCard
+          label="Avg. Wait Time"
+          value={summary ? `${summary.avgWaitMinutes} min` : '—'}
+        />
+        <StatCard
+          label="No-Show Count"
+          value={summary ? String(summary.noShowCount) : '—'}
+        />
+        <StatCard
+          label="Completion Rate"
+          value={summary ? `${completionPct}%` : '—'}
+        />
+      </div>
+
+      {/* Busiest hours */}
+      <Card>
+        <h2 className="mb-4 text-lg font-semibold text-slate-900">
+          Busiest Hours
+        </h2>
+        <HoursChart hours={hours} />
+      </Card>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Service breakdown */}
+        <Card>
+          <h2 className="mb-4 text-lg font-semibold text-slate-900">
+            Service Breakdown
+          </h2>
+          <ServiceBreakdown summary={summary} />
+        </Card>
+
+        {/* Outcome summary */}
+        <Card>
+          <h2 className="mb-4 text-lg font-semibold text-slate-900">
+            Outcome Summary
+          </h2>
+          <OutcomeSummary summary={summary} />
+        </Card>
+      </div>
     </div>
   );
+}
+
+function StatCard({ label, value }: { label: string; value: string }) {
+  return (
+    <Card>
+      <p className="text-sm text-slate-500">{label}</p>
+      <p className="mt-2 text-3xl font-bold text-slate-900">{value}</p>
+    </Card>
+  );
+}
+
+function HoursChart({ hours }: { hours: HourCount[] }) {
+  const max = Math.max(1, ...hours.map((h) => h.count));
+  const hasData = hours.some((h) => h.count > 0);
+  // Show a compact label every 3 hours to avoid clutter.
+  return (
+    <div>
+      <div className="flex h-44 items-end gap-[3px]">
+        {hours.map((h) => (
+          <div
+            key={h.hour}
+            className="flex flex-1 flex-col items-center justify-end"
+            title={`${formatHour(h.hour)}: ${h.count}`}
+          >
+            <div
+              className="w-full rounded-t bg-[var(--accent)]"
+              style={{ height: `${(h.count / max) * 100}%`, minHeight: h.count > 0 ? '4px' : '0' }}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex gap-[3px]">
+        {hours.map((h) => (
+          <div
+            key={h.hour}
+            className="flex-1 text-center text-[9px] text-slate-400"
+          >
+            {h.hour % 3 === 0 ? formatHour(h.hour) : ''}
+          </div>
+        ))}
+      </div>
+      {!hasData && (
+        <p className="mt-2 text-center text-xs text-slate-400">
+          No ticket activity in this range.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ServiceBreakdown({ summary }: { summary: StatsSummary | null }) {
+  if (!summary || summary.serviceBreakdown.length === 0) {
+    return (
+      <p className="text-sm text-slate-400">No served tickets in this range.</p>
+    );
+  }
+  const total = summary.serviceBreakdown.reduce((s, r) => s + r.count, 0);
+  return (
+    <div className="space-y-3">
+      {summary.serviceBreakdown.map((r) => {
+        const pct = total > 0 ? Math.round((r.count / total) * 100) : 0;
+        return (
+          <div key={r.serviceId ?? r.name}>
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-slate-700">{r.name}</span>
+              <span className="text-slate-400">
+                {r.count} · {pct}%
+              </span>
+            </div>
+            <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-[var(--accent)]"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function OutcomeSummary({ summary }: { summary: StatsSummary | null }) {
+  if (!summary || summary.totalResolved === 0) {
+    return (
+      <p className="text-sm text-slate-400">
+        No completed, no-show, or cancelled tickets in this range.
+      </p>
+    );
+  }
+  const rows = [
+    { label: 'Completed', count: summary.servedCount, color: 'bg-emerald-500' },
+    { label: 'No-Show', count: summary.noShowCount, color: 'bg-red-400' },
+    { label: 'Cancelled', count: summary.cancelledCount, color: 'bg-slate-400' },
+  ];
+  const total = summary.totalResolved;
+  return (
+    <div className="space-y-4">
+      {/* Stacked bar */}
+      <div className="flex h-4 w-full overflow-hidden rounded-full bg-slate-100">
+        {rows.map(
+          (r) =>
+            r.count > 0 && (
+              <div
+                key={r.label}
+                className={r.color}
+                style={{ width: `${(r.count / total) * 100}%` }}
+                title={`${r.label}: ${r.count}`}
+              />
+            ),
+        )}
+      </div>
+      <div className="space-y-2">
+        {rows.map((r) => {
+          const pct = Math.round((r.count / total) * 100);
+          return (
+            <div
+              key={r.label}
+              className="flex items-center justify-between text-sm"
+            >
+              <span className="flex items-center gap-2 text-slate-700">
+                <span className={`h-2.5 w-2.5 rounded-full ${r.color}`} />
+                {r.label}
+              </span>
+              <span className="text-slate-400">
+                {r.count} · {pct}%
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function formatHour(hour: number): string {
+  const ampm = hour >= 12 ? 'p' : 'a';
+  const h = hour % 12 === 0 ? 12 : hour % 12;
+  return `${h}${ampm}`;
 }
