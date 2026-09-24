@@ -95,8 +95,10 @@ function statusToTone(status: string): PillTone {
     case 'DONE':
     case 'COMPLETED':
     case 'BOOKED':
+    case 'RESOLVED':
       return 'completed';
     case 'PENDING':
+    case 'OPEN':
       return 'progress';
     case 'NO_SHOW':
     case 'CANCELLED':
@@ -119,6 +121,8 @@ function prettyStatus(status: string): string {
     NO_SHOW: 'No Show',
     CANCELLED: 'Cancelled',
     DENIED: 'Denied',
+    OPEN: 'Open',
+    RESOLVED: 'Resolved',
   };
   return map[status] ?? status;
 }

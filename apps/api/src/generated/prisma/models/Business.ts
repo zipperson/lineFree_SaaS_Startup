@@ -212,6 +212,7 @@ export type BusinessWhereInput = {
   resources?: Prisma.ResourceListRelationFilter
   tickets?: Prisma.TicketListRelationFilter
   reservations?: Prisma.ReservationListRelationFilter
+  complaints?: Prisma.ComplaintListRelationFilter
 }
 
 export type BusinessOrderByWithRelationInput = {
@@ -229,6 +230,7 @@ export type BusinessOrderByWithRelationInput = {
   resources?: Prisma.ResourceOrderByRelationAggregateInput
   tickets?: Prisma.TicketOrderByRelationAggregateInput
   reservations?: Prisma.ReservationOrderByRelationAggregateInput
+  complaints?: Prisma.ComplaintOrderByRelationAggregateInput
 }
 
 export type BusinessWhereUniqueInput = Prisma.AtLeast<{
@@ -249,6 +251,7 @@ export type BusinessWhereUniqueInput = Prisma.AtLeast<{
   resources?: Prisma.ResourceListRelationFilter
   tickets?: Prisma.TicketListRelationFilter
   reservations?: Prisma.ReservationListRelationFilter
+  complaints?: Prisma.ComplaintListRelationFilter
 }, "id">
 
 export type BusinessOrderByWithAggregationInput = {
@@ -294,6 +297,7 @@ export type BusinessCreateInput = {
   resources?: Prisma.ResourceCreateNestedManyWithoutBusinessInput
   tickets?: Prisma.TicketCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateInput = {
@@ -311,6 +315,7 @@ export type BusinessUncheckedCreateInput = {
   resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutBusinessInput
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUpdateInput = {
@@ -328,6 +333,7 @@ export type BusinessUpdateInput = {
   resources?: Prisma.ResourceUpdateManyWithoutBusinessNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateInput = {
@@ -345,6 +351,7 @@ export type BusinessUncheckedUpdateInput = {
   resources?: Prisma.ResourceUncheckedUpdateManyWithoutBusinessNestedInput
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateManyInput = {
@@ -514,6 +521,20 @@ export type BusinessUpdateOneRequiredWithoutReservationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessUpdateToOneWithWhereWithoutReservationsInput, Prisma.BusinessUpdateWithoutReservationsInput>, Prisma.BusinessUncheckedUpdateWithoutReservationsInput>
 }
 
+export type BusinessCreateNestedOneWithoutComplaintsInput = {
+  create?: Prisma.XOR<Prisma.BusinessCreateWithoutComplaintsInput, Prisma.BusinessUncheckedCreateWithoutComplaintsInput>
+  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutComplaintsInput
+  connect?: Prisma.BusinessWhereUniqueInput
+}
+
+export type BusinessUpdateOneRequiredWithoutComplaintsNestedInput = {
+  create?: Prisma.XOR<Prisma.BusinessCreateWithoutComplaintsInput, Prisma.BusinessUncheckedCreateWithoutComplaintsInput>
+  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutComplaintsInput
+  upsert?: Prisma.BusinessUpsertWithoutComplaintsInput
+  connect?: Prisma.BusinessWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessUpdateToOneWithWhereWithoutComplaintsInput, Prisma.BusinessUpdateWithoutComplaintsInput>, Prisma.BusinessUncheckedUpdateWithoutComplaintsInput>
+}
+
 export type BusinessCreateWithoutStaffInput = {
   id?: string
   name: string
@@ -528,6 +549,7 @@ export type BusinessCreateWithoutStaffInput = {
   resources?: Prisma.ResourceCreateNestedManyWithoutBusinessInput
   tickets?: Prisma.TicketCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutStaffInput = {
@@ -544,6 +566,7 @@ export type BusinessUncheckedCreateWithoutStaffInput = {
   resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutBusinessInput
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutStaffInput = {
@@ -576,6 +599,7 @@ export type BusinessUpdateWithoutStaffInput = {
   resources?: Prisma.ResourceUpdateManyWithoutBusinessNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutStaffInput = {
@@ -592,6 +616,7 @@ export type BusinessUncheckedUpdateWithoutStaffInput = {
   resources?: Prisma.ResourceUncheckedUpdateManyWithoutBusinessNestedInput
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutServicesInput = {
@@ -608,6 +633,7 @@ export type BusinessCreateWithoutServicesInput = {
   resources?: Prisma.ResourceCreateNestedManyWithoutBusinessInput
   tickets?: Prisma.TicketCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutServicesInput = {
@@ -624,6 +650,7 @@ export type BusinessUncheckedCreateWithoutServicesInput = {
   resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutBusinessInput
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutServicesInput = {
@@ -656,6 +683,7 @@ export type BusinessUpdateWithoutServicesInput = {
   resources?: Prisma.ResourceUpdateManyWithoutBusinessNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutServicesInput = {
@@ -672,6 +700,7 @@ export type BusinessUncheckedUpdateWithoutServicesInput = {
   resources?: Prisma.ResourceUncheckedUpdateManyWithoutBusinessNestedInput
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutQueuesInput = {
@@ -688,6 +717,7 @@ export type BusinessCreateWithoutQueuesInput = {
   resources?: Prisma.ResourceCreateNestedManyWithoutBusinessInput
   tickets?: Prisma.TicketCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutQueuesInput = {
@@ -704,6 +734,7 @@ export type BusinessUncheckedCreateWithoutQueuesInput = {
   resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutBusinessInput
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutQueuesInput = {
@@ -736,6 +767,7 @@ export type BusinessUpdateWithoutQueuesInput = {
   resources?: Prisma.ResourceUpdateManyWithoutBusinessNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutQueuesInput = {
@@ -752,6 +784,7 @@ export type BusinessUncheckedUpdateWithoutQueuesInput = {
   resources?: Prisma.ResourceUncheckedUpdateManyWithoutBusinessNestedInput
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutTicketsInput = {
@@ -768,6 +801,7 @@ export type BusinessCreateWithoutTicketsInput = {
   queues?: Prisma.QueueCreateNestedManyWithoutBusinessInput
   resources?: Prisma.ResourceCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutTicketsInput = {
@@ -784,6 +818,7 @@ export type BusinessUncheckedCreateWithoutTicketsInput = {
   queues?: Prisma.QueueUncheckedCreateNestedManyWithoutBusinessInput
   resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutTicketsInput = {
@@ -816,6 +851,7 @@ export type BusinessUpdateWithoutTicketsInput = {
   queues?: Prisma.QueueUpdateManyWithoutBusinessNestedInput
   resources?: Prisma.ResourceUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutTicketsInput = {
@@ -832,6 +868,7 @@ export type BusinessUncheckedUpdateWithoutTicketsInput = {
   queues?: Prisma.QueueUncheckedUpdateManyWithoutBusinessNestedInput
   resources?: Prisma.ResourceUncheckedUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutResourcesInput = {
@@ -848,6 +885,7 @@ export type BusinessCreateWithoutResourcesInput = {
   queues?: Prisma.QueueCreateNestedManyWithoutBusinessInput
   tickets?: Prisma.TicketCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutResourcesInput = {
@@ -864,6 +902,7 @@ export type BusinessUncheckedCreateWithoutResourcesInput = {
   queues?: Prisma.QueueUncheckedCreateNestedManyWithoutBusinessInput
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutResourcesInput = {
@@ -896,6 +935,7 @@ export type BusinessUpdateWithoutResourcesInput = {
   queues?: Prisma.QueueUpdateManyWithoutBusinessNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutResourcesInput = {
@@ -912,6 +952,7 @@ export type BusinessUncheckedUpdateWithoutResourcesInput = {
   queues?: Prisma.QueueUncheckedUpdateManyWithoutBusinessNestedInput
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutReservationsInput = {
@@ -928,6 +969,7 @@ export type BusinessCreateWithoutReservationsInput = {
   queues?: Prisma.QueueCreateNestedManyWithoutBusinessInput
   resources?: Prisma.ResourceCreateNestedManyWithoutBusinessInput
   tickets?: Prisma.TicketCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutReservationsInput = {
@@ -944,6 +986,7 @@ export type BusinessUncheckedCreateWithoutReservationsInput = {
   queues?: Prisma.QueueUncheckedCreateNestedManyWithoutBusinessInput
   resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutBusinessInput
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutReservationsInput = {
@@ -976,6 +1019,7 @@ export type BusinessUpdateWithoutReservationsInput = {
   queues?: Prisma.QueueUpdateManyWithoutBusinessNestedInput
   resources?: Prisma.ResourceUpdateManyWithoutBusinessNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutReservationsInput = {
@@ -992,6 +1036,91 @@ export type BusinessUncheckedUpdateWithoutReservationsInput = {
   queues?: Prisma.QueueUncheckedUpdateManyWithoutBusinessNestedInput
   resources?: Prisma.ResourceUncheckedUpdateManyWithoutBusinessNestedInput
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
+}
+
+export type BusinessCreateWithoutComplaintsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  address?: string | null
+  phone?: string | null
+  logoUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  staff?: Prisma.StaffCreateNestedManyWithoutBusinessInput
+  services?: Prisma.ServiceCreateNestedManyWithoutBusinessInput
+  queues?: Prisma.QueueCreateNestedManyWithoutBusinessInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutBusinessInput
+  tickets?: Prisma.TicketCreateNestedManyWithoutBusinessInput
+  reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
+}
+
+export type BusinessUncheckedCreateWithoutComplaintsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  address?: string | null
+  phone?: string | null
+  logoUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  staff?: Prisma.StaffUncheckedCreateNestedManyWithoutBusinessInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutBusinessInput
+  queues?: Prisma.QueueUncheckedCreateNestedManyWithoutBusinessInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutBusinessInput
+  tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutBusinessInput
+  reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
+}
+
+export type BusinessCreateOrConnectWithoutComplaintsInput = {
+  where: Prisma.BusinessWhereUniqueInput
+  create: Prisma.XOR<Prisma.BusinessCreateWithoutComplaintsInput, Prisma.BusinessUncheckedCreateWithoutComplaintsInput>
+}
+
+export type BusinessUpsertWithoutComplaintsInput = {
+  update: Prisma.XOR<Prisma.BusinessUpdateWithoutComplaintsInput, Prisma.BusinessUncheckedUpdateWithoutComplaintsInput>
+  create: Prisma.XOR<Prisma.BusinessCreateWithoutComplaintsInput, Prisma.BusinessUncheckedCreateWithoutComplaintsInput>
+  where?: Prisma.BusinessWhereInput
+}
+
+export type BusinessUpdateToOneWithWhereWithoutComplaintsInput = {
+  where?: Prisma.BusinessWhereInput
+  data: Prisma.XOR<Prisma.BusinessUpdateWithoutComplaintsInput, Prisma.BusinessUncheckedUpdateWithoutComplaintsInput>
+}
+
+export type BusinessUpdateWithoutComplaintsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  staff?: Prisma.StaffUpdateManyWithoutBusinessNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutBusinessNestedInput
+  queues?: Prisma.QueueUpdateManyWithoutBusinessNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutBusinessNestedInput
+  tickets?: Prisma.TicketUpdateManyWithoutBusinessNestedInput
+  reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
+}
+
+export type BusinessUncheckedUpdateWithoutComplaintsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  staff?: Prisma.StaffUncheckedUpdateManyWithoutBusinessNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutBusinessNestedInput
+  queues?: Prisma.QueueUncheckedUpdateManyWithoutBusinessNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutBusinessNestedInput
+  tickets?: Prisma.TicketUncheckedUpdateManyWithoutBusinessNestedInput
+  reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 
@@ -1006,6 +1135,7 @@ export type BusinessCountOutputType = {
   resources: number
   tickets: number
   reservations: number
+  complaints: number
 }
 
 export type BusinessCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1015,6 +1145,7 @@ export type BusinessCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   resources?: boolean | BusinessCountOutputTypeCountResourcesArgs
   tickets?: boolean | BusinessCountOutputTypeCountTicketsArgs
   reservations?: boolean | BusinessCountOutputTypeCountReservationsArgs
+  complaints?: boolean | BusinessCountOutputTypeCountComplaintsArgs
 }
 
 /**
@@ -1069,6 +1200,13 @@ export type BusinessCountOutputTypeCountReservationsArgs<ExtArgs extends runtime
   where?: Prisma.ReservationWhereInput
 }
 
+/**
+ * BusinessCountOutputType without action
+ */
+export type BusinessCountOutputTypeCountComplaintsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ComplaintWhereInput
+}
+
 
 export type BusinessSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1085,6 +1223,7 @@ export type BusinessSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   resources?: boolean | Prisma.Business$resourcesArgs<ExtArgs>
   tickets?: boolean | Prisma.Business$ticketsArgs<ExtArgs>
   reservations?: boolean | Prisma.Business$reservationsArgs<ExtArgs>
+  complaints?: boolean | Prisma.Business$complaintsArgs<ExtArgs>
   _count?: boolean | Prisma.BusinessCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["business"]>
 
@@ -1129,6 +1268,7 @@ export type BusinessInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   resources?: boolean | Prisma.Business$resourcesArgs<ExtArgs>
   tickets?: boolean | Prisma.Business$ticketsArgs<ExtArgs>
   reservations?: boolean | Prisma.Business$reservationsArgs<ExtArgs>
+  complaints?: boolean | Prisma.Business$complaintsArgs<ExtArgs>
   _count?: boolean | Prisma.BusinessCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BusinessIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1143,6 +1283,7 @@ export type $BusinessPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     resources: Prisma.$ResourcePayload<ExtArgs>[]
     tickets: Prisma.$TicketPayload<ExtArgs>[]
     reservations: Prisma.$ReservationPayload<ExtArgs>[]
+    complaints: Prisma.$ComplaintPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1553,6 +1694,7 @@ export interface Prisma__BusinessClient<T, Null = never, ExtArgs extends runtime
   resources<T extends Prisma.Business$resourcesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$resourcesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResourcePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tickets<T extends Prisma.Business$ticketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$ticketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reservations<T extends Prisma.Business$reservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$reservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  complaints<T extends Prisma.Business$complaintsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$complaintsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ComplaintPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2124,6 +2266,30 @@ export type Business$reservationsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.ReservationScalarFieldEnum | Prisma.ReservationScalarFieldEnum[]
+}
+
+/**
+ * Business.complaints
+ */
+export type Business$complaintsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Complaint
+   */
+  select?: Prisma.ComplaintSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Complaint
+   */
+  omit?: Prisma.ComplaintOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ComplaintInclude<ExtArgs> | null
+  where?: Prisma.ComplaintWhereInput
+  orderBy?: Prisma.ComplaintOrderByWithRelationInput | Prisma.ComplaintOrderByWithRelationInput[]
+  cursor?: Prisma.ComplaintWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ComplaintScalarFieldEnum | Prisma.ComplaintScalarFieldEnum[]
 }
 
 /**

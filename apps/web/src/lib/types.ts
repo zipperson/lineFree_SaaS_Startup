@@ -91,6 +91,18 @@ export interface AvailableSlot {
   available: boolean;
 }
 
+export type ComplaintStatus = 'OPEN' | 'RESOLVED';
+
+export interface Complaint {
+  id: string;
+  subject: string;
+  message: string;
+  status: ComplaintStatus;
+  createdAt: string;
+  resolvedAt: string | null;
+  customer: { id: string; name: string | null; phone: string } | null;
+}
+
 export interface BusinessProfile {
   id: string;
   name: string;

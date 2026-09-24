@@ -1,18 +1,148 @@
 'use client';
 
-import { PageHeader } from '@/components/ui';
+import { useEffect, useState } from 'react';
+import { ApiError } from '@/lib/api';
 import { useOwnerGuard } from '@/lib/use-owner-guard';
+import {
+  listBusinessComplaints,
+  resolveComplaint,
+} from '@/lib/complaint-api';
+import { useBusinessName } from '@/lib/use-business';
+import {
+  Card,
+  PageHeader,
+  PrimaryButton,
+  StatusPill,
+} from '@/components/ui';
+import type { Complaint } from '@/lib/types';
+
+function fmtDate(iso: string): string {
+  return new Date(iso).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
+function customerLabel(c: Complaint): string {
+  if (!c.customer) return 'Anonymous';
+  return c.customer.name || c.customer.phone;
+}
 
 export default function ComplaintsPage() {
   const isOwner = useOwnerGuard();
+  const businessName = useBusinessName();
+  const [complaints, setComplaints] = useState<Complaint[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  function load() {
+    listBusinessComplaints()
+      .then(setComplaints)
+      .catch((e) =>
+        setError(
+          e instanceof ApiError ? e.message : 'Failed to load complaints',
+        ),
+      );
+  }
+
+  useEffect(() => {
+    if (isOwner) load();
+  }, [isOwner]);
+
   if (!isOwner) return null;
+
+  async function resolve(c: Complaint) {
+    setBusyId(c.id);
+    setError(null);
+    try {
+      await resolveComplaint(c.id);
+      load();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Failed to resolve');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  const open = complaints.filter((c) => c.status === 'OPEN');
+  const resolved = complaints.filter((c) => c.status === 'RESOLVED');
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Customer Complaints"
-        subtitle="Review and resolve complaints submitted by customers."
+        title="Complaints"
+        subtitle="Review and resolve feedback submitted by your customers."
+        businessName={businessName ?? undefined}
       />
-      <p className="text-sm text-slate-500">Coming next.</p>
+
+      {error && (
+        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard label="Open" value={String(open.length)} />
+        <StatCard label="Resolved" value={String(resolved.length)} />
+        <StatCard label="Total" value={String(complaints.length)} />
+      </div>
+
+      <Card>
+        <h2 className="mb-4 text-lg font-semibold text-slate-900">
+          All Complaints ({complaints.length})
+        </h2>
+        {complaints.length === 0 ? (
+          <p className="py-8 text-center text-slate-400">
+            No complaints yet.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {complaints.map((c) => (
+              <div
+                key={c.id}
+                className="rounded-xl border border-slate-100 p-4"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-semibold text-slate-900">
+                        {c.subject}
+                      </h3>
+                      <StatusPill status={c.status} />
+                    </div>
+                    <p className="mt-1 text-sm text-slate-600">{c.message}</p>
+                    <p className="mt-2 text-xs text-slate-400">
+                      {customerLabel(c)} · {fmtDate(c.createdAt)}
+                      {c.resolvedAt
+                        ? ` · resolved ${fmtDate(c.resolvedAt)}`
+                        : ''}
+                    </p>
+                  </div>
+                  {c.status === 'OPEN' && (
+                    <PrimaryButton
+                      disabled={busyId === c.id}
+                      onClick={() => resolve(c)}
+                    >
+                      {busyId === c.id ? 'Resolving…' : 'Mark Resolved'}
+                    </PrimaryButton>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
     </div>
+  );
+}
+
+function StatCard({ label, value }: { label: string; value: string }) {
+  return (
+    <Card>
+      <p className="text-sm text-slate-500">{label}</p>
+      <p className="mt-2 text-2xl font-bold text-slate-900">{value}</p>
+    </Card>
   );
 }

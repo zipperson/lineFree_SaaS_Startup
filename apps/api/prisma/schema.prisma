@@ -37,6 +37,11 @@ enum ReservationStatus {
   DENIED
 }
 
+enum ComplaintStatus {
+  OPEN
+  RESOLVED
+}
+
 // ---------------------------------------------------------------------------
 // Tenancy: a Business owns everything below it.
 // Businesses are seeded manually for the MVP.
@@ -59,6 +64,7 @@ model Business {
   resources    Resource[]
   tickets      Ticket[]
   reservations Reservation[]
+  complaints   Complaint[]
 }
 
 // Business-side users (owner or staff). Separate from Customer accounts.
@@ -88,6 +94,7 @@ model Customer {
 
   tickets      Ticket[]
   reservations Reservation[]
+  complaints   Complaint[]
 }
 
 // A service offered by a business (what a customer queues for / books against).
@@ -227,4 +234,27 @@ model Reservation {
   @@index([resourceId, startTime])
   @@index([customerId])
   @@index([businessId])
+}
+
+// ---------------------------------------------------------------------------
+// Complaints / feedback submitted by customers against a business.
+// ---------------------------------------------------------------------------
+
+model Complaint {
+  id         String          @id @default(cuid())
+  subject    String
+  message    String
+  status     ComplaintStatus @default(OPEN)
+  createdAt  DateTime        @default(now())
+  resolvedAt DateTime?
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  // Optional: keep the complaint if the customer account is removed.
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@index([businessId, status])
+  @@index([customerId])
 }

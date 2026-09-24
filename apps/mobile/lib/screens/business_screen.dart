@@ -104,7 +104,133 @@ class _BusinessScreenState extends State<BusinessScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 16),
           ],
+          const Divider(),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _openComplaint,
+            icon: const Icon(Icons.flag_outlined),
+            label: const Text('Report an issue'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openComplaint() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _ComplaintSheet(business: widget.business),
+    );
+  }
+}
+
+/// A bottom sheet form to submit a complaint against the business.
+class _ComplaintSheet extends StatefulWidget {
+  final Business business;
+  const _ComplaintSheet({required this.business});
+
+  @override
+  State<_ComplaintSheet> createState() => _ComplaintSheetState();
+}
+
+class _ComplaintSheetState extends State<_ComplaintSheet> {
+  final _subject = TextEditingController();
+  final _message = TextEditingController();
+  bool _sending = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _subject.dispose();
+    _message.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final subject = _subject.text.trim();
+    final message = _message.text.trim();
+    if (subject.isEmpty || message.isEmpty) {
+      setState(() => _error = 'Please add a subject and a message.');
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    try {
+      await context.read<AuthService>().api.post('/complaints', {
+        'businessId': widget.business.id,
+        'subject': subject,
+        'message': message,
+      });
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Thanks — your feedback was sent.')),
+      );
+    } on ApiException catch (e) {
+      setState(() {
+        _error = e.message;
+        _sending = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Report an issue',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'About ${widget.business.name}',
+            style: const TextStyle(color: Colors.grey),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _subject,
+            decoration: const InputDecoration(
+              labelText: 'Subject',
+              border: OutlineInputBorder(),
+            ),
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _message,
+            decoration: const InputDecoration(
+              labelText: 'What went wrong?',
+              border: OutlineInputBorder(),
+            ),
+            minLines: 3,
+            maxLines: 6,
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(_error!, style: const TextStyle(color: Colors.red)),
+          ],
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _sending ? null : _submit,
+            child: _sending
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Text('Send feedback'),
+          ),
         ],
       ),
     );

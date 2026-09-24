@@ -387,3 +387,28 @@ upload infrastructure).
 Operating hours are edited per bookable resource through the existing
 `PATCH /catalog/resources/:id` with an `openingHours` array (see Catalog API).
 The Business Profile page uses that endpoint for its weekly hours editor.
+
+---
+
+# Complaints API (dashboard redesign)
+
+Customers submit complaints/feedback against a business; owners review and
+resolve them. New `Complaint` model with `ComplaintStatus` = `OPEN | RESOLVED`.
+
+## Customer
+
+- `POST /complaints` — body `{ businessId, subject, message }`. Creates an
+  `OPEN` complaint linked to the customer. `400` if the business doesn't exist.
+- `GET /my/complaints` — the customer's complaints (newest first), incl. the
+  business name.
+
+## Owner (`@Roles('OWNER')` — staff without the owner role get `403`)
+
+- `GET /business/complaints` — all complaints for the owner's business
+  (OPEN first, then newest), incl. the submitting customer.
+- `POST /business/complaints/:id/resolve` — mark `RESOLVED` and stamp
+  `resolvedAt`. `400` if already resolved; `403` if the complaint belongs to
+  another business; `404` if missing.
+
+If a customer account is deleted, its complaints are kept with `customerId` set
+to null (shown as "Anonymous").

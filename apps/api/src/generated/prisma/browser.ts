@@ -62,3 +62,8 @@ export type OpeningHours = Prisma.OpeningHoursModel
  * 
  */
 export type Reservation = Prisma.ReservationModel
+/**
+ * Model Complaint
+ * 
+ */
+export type Complaint = Prisma.ComplaintModel
