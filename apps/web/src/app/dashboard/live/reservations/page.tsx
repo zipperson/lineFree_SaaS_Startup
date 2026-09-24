@@ -1,15 +1,478 @@
 'use client';
 
-import { PageHeader } from '@/components/ui';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ApiError } from '@/lib/api';
+import {
+  acceptReservation,
+  createStaffReservation,
+  denyReservation,
+  getResourceSlots,
+  listBusinessReservations,
+  listResources,
+} from '@/lib/reservation-api';
+import { useBusinessName } from '@/lib/use-business';
+import {
+  Card,
+  GhostButton,
+  PageHeader,
+  PrimaryButton,
+  StatusPill,
+} from '@/components/ui';
+import type {
+  AvailableSlot,
+  BusinessReservation,
+  ResourceWithHours,
+} from '@/lib/types';
+
+function fmtTime(iso: string): string {
+  // Times are UTC wall-clock per the API contract; render as-is.
+  const d = new Date(iso);
+  const h = d.getUTCHours();
+  const m = d.getUTCMinutes();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return `${hh}:${m.toString().padStart(2, '0')} ${ampm}`;
+}
+
+function fmtDate(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, {
+    timeZone: 'UTC',
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+function customerLabel(r: BusinessReservation): string {
+  if (r.customer) return r.customer.name || r.customer.phone;
+  return r.guestName || 'Walk-in';
+}
 
 export default function LiveReservationsPage() {
+  const businessName = useBusinessName();
+  const [reservations, setReservations] = useState<BusinessReservation[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [showAdd, setShowAdd] = useState(false);
+
+  const load = useCallback(() => {
+    listBusinessReservations()
+      .then(setReservations)
+      .catch((e) =>
+        setError(
+          e instanceof ApiError ? e.message : 'Failed to load reservations',
+        ),
+      );
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const pending = useMemo(
+    () =>
+      reservations
+        .filter((r) => r.status === 'PENDING')
+        .sort((a, b) => a.startTime.localeCompare(b.startTime)),
+    [reservations],
+  );
+  const booked = useMemo(
+    () =>
+      reservations
+        .filter((r) => r.status === 'BOOKED')
+        .sort((a, b) => a.startTime.localeCompare(b.startTime)),
+    [reservations],
+  );
+
+  // Remaining (upcoming confirmed) reservations per resource.
+  const remainingByResource = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const r of booked) {
+      map.set(r.resource.name, (map.get(r.resource.name) ?? 0) + 1);
+    }
+    return [...map.entries()];
+  }, [booked]);
+
+  const nextUp = pending[0];
+
+  async function act(fn: () => Promise<unknown>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+      load();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Action failed');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Live Reservation Manager"
-        subtitle="Manage reservations, see active reservations, see late reservations"
+        subtitle="Review incoming booking requests, accept or reject them, and track confirmed reservations."
+        businessName={businessName ?? undefined}
       />
-      <p className="text-sm text-slate-500">Coming next.</p>
+
+      {error && (
+        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+
+      {/* Hero: incoming request + stat cards */}
+      <div className="grid gap-4 md:grid-cols-[1fr_220px_220px]">
+        <Card className="flex items-center justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              Incoming request
+            </p>
+            {nextUp ? (
+              <>
+                <p className="mt-1 text-xl font-bold text-slate-900">
+                  {customerLabel(nextUp)}
+                </p>
+                <p className="text-sm text-slate-500">
+                  {nextUp.resource.name} · {fmtDate(nextUp.startTime)}{' '}
+                  {fmtTime(nextUp.startTime)}
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-sm text-slate-500">
+                No pending requests.
+              </p>
+            )}
+          </div>
+          {nextUp && (
+            <div className="flex gap-2">
+              <GhostButton
+                tone="danger"
+                disabled={busy}
+                onClick={() => act(() => denyReservation(nextUp.id))}
+              >
+                Reject
+              </GhostButton>
+              <PrimaryButton
+                disabled={busy}
+                onClick={() => act(() => acceptReservation(nextUp.id))}
+              >
+                Accept
+              </PrimaryButton>
+            </div>
+          )}
+        </Card>
+
+        <StatCard label="Pending Requests" value={`${pending.length}`} />
+        <StatCard label="Confirmed Upcoming" value={`${booked.length}`} />
+      </div>
+
+      {/* Incoming requests (pending) */}
+      <Card>
+        <h2 className="mb-4 text-lg font-semibold text-slate-900">
+          Incoming Requests ({pending.length})
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <th className="pb-2">Reservation</th>
+                <th className="pb-2">Customer</th>
+                <th className="pb-2">Resource</th>
+                <th className="pb-2">Date &amp; Time</th>
+                <th className="pb-2">Status</th>
+                <th className="pb-2 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pending.map((r, i) => (
+                <tr key={r.id} className="border-b border-slate-50">
+                  <td className="py-3 font-semibold text-slate-900">
+                    #R-{i + 1}
+                  </td>
+                  <td className="py-3 text-slate-700">{customerLabel(r)}</td>
+                  <td className="py-3 text-slate-500">{r.resource.name}</td>
+                  <td className="py-3 text-slate-500">
+                    {fmtDate(r.startTime)} {fmtTime(r.startTime)}
+                  </td>
+                  <td className="py-3">
+                    <StatusPill status={r.status} />
+                  </td>
+                  <td className="py-3">
+                    <div className="flex justify-end gap-2">
+                      <GhostButton
+                        tone="danger"
+                        disabled={busy}
+                        onClick={() => act(() => denyReservation(r.id))}
+                      >
+                        Reject
+                      </GhostButton>
+                      <PrimaryButton
+                        disabled={busy}
+                        onClick={() => act(() => acceptReservation(r.id))}
+                      >
+                        Accept
+                      </PrimaryButton>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {pending.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-8 text-center text-slate-400">
+                    No pending requests.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      {/* Remaining by resource */}
+      {remainingByResource.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {remainingByResource.map(([name, count]) => (
+            <Card key={name}>
+              <p className="text-sm text-slate-500">{name}</p>
+              <p className="mt-2 text-2xl font-bold text-slate-900">
+                {count} <span className="text-sm font-normal text-slate-400">confirmed</span>
+              </p>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Confirmed reservations */}
+      <Card>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-slate-900">
+            Confirmed Reservations ({booked.length})
+          </h2>
+          <PrimaryButton onClick={() => setShowAdd(true)}>
+            + Add Reservation
+          </PrimaryButton>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <th className="pb-2">Customer</th>
+                <th className="pb-2">Resource</th>
+                <th className="pb-2">Date &amp; Time</th>
+                <th className="pb-2">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {booked.map((r) => (
+                <tr key={r.id} className="border-b border-slate-50">
+                  <td className="py-3 font-medium text-slate-700">
+                    {customerLabel(r)}
+                  </td>
+                  <td className="py-3 text-slate-500">{r.resource.name}</td>
+                  <td className="py-3 text-slate-500">
+                    {fmtDate(r.startTime)} {fmtTime(r.startTime)}
+                  </td>
+                  <td className="py-3">
+                    <StatusPill status={r.status} />
+                  </td>
+                </tr>
+              ))}
+              {booked.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="py-8 text-center text-slate-400">
+                    No confirmed reservations.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      {showAdd && (
+        <AddReservationModal
+          onClose={() => setShowAdd(false)}
+          onDone={() => {
+            setShowAdd(false);
+            load();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function StatCard({ label, value }: { label: string; value: string }) {
+  return (
+    <Card>
+      <p className="text-sm text-slate-500">{label}</p>
+      <p className="mt-2 text-2xl font-bold text-slate-900">{value}</p>
+    </Card>
+  );
+}
+
+function todayUtc(): string {
+  const now = new Date();
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  )
+    .toISOString()
+    .slice(0, 10);
+}
+
+function AddReservationModal({
+  onClose,
+  onDone,
+}: {
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const [resources, setResources] = useState<ResourceWithHours[]>([]);
+  const [resourceId, setResourceId] = useState('');
+  const [date, setDate] = useState(todayUtc());
+  const [slots, setSlots] = useState<AvailableSlot[]>([]);
+  const [startTime, setStartTime] = useState('');
+  const [customerName, setCustomerName] = useState('');
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    listResources()
+      .then((rs) => {
+        setResources(rs);
+        if (rs.length > 0) setResourceId(rs[0].id);
+      })
+      .catch((e) =>
+        setError(e instanceof ApiError ? e.message : 'Failed to load resources'),
+      );
+  }, []);
+
+  useEffect(() => {
+    if (!resourceId || !date) return;
+    setLoadingSlots(true);
+    setStartTime('');
+    getResourceSlots(resourceId, date)
+      .then((s) => setSlots(s.filter((x) => x.available)))
+      .catch((e) =>
+        setError(e instanceof ApiError ? e.message : 'Failed to load slots'),
+      )
+      .finally(() => setLoadingSlots(false));
+  }, [resourceId, date]);
+
+  const canSave = resourceId && startTime && customerName.trim().length > 0;
+
+  async function save() {
+    setSaving(true);
+    setError(null);
+    try {
+      await createStaffReservation({
+        resourceId,
+        startTime,
+        customerName: customerName.trim(),
+      });
+      onDone();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Failed to create');
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+        <h3 className="text-lg font-semibold text-slate-900">Add Reservation</h3>
+        <p className="mt-1 text-sm text-slate-500">
+          Book a slot directly for a walk-in or phone customer. This is
+          confirmed immediately.
+        </p>
+
+        {error && (
+          <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
+        <div className="mt-4 space-y-3">
+          <div>
+            <label className="block text-sm font-medium text-slate-700">
+              Customer Name
+            </label>
+            <input
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="e.g. Juan Cruz"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700">
+              Resource
+            </label>
+            <select
+              value={resourceId}
+              onChange={(e) => setResourceId(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
+            >
+              {resources.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700">
+              Date
+            </label>
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700">
+              Available Slot
+            </label>
+            {loadingSlots ? (
+              <p className="mt-1 text-sm text-slate-400">Loading slots…</p>
+            ) : slots.length === 0 ? (
+              <p className="mt-1 text-sm text-slate-400">
+                No open slots for this day.
+              </p>
+            ) : (
+              <div className="mt-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto">
+                {slots.map((s) => (
+                  <button
+                    key={s.startTime}
+                    type="button"
+                    onClick={() => setStartTime(s.startTime)}
+                    className={`rounded-lg border px-3 py-1.5 text-sm ${
+                      startTime === s.startTime
+                        ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    {fmtTime(s.startTime)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-6 flex justify-end gap-2">
+          <GhostButton onClick={onClose}>Cancel</GhostButton>
+          <PrimaryButton disabled={!canSave || saving} onClick={save}>
+            {saving ? 'Booking…' : 'Book Reservation'}
+          </PrimaryButton>
+        </div>
+      </div>
     </div>
   );
 }

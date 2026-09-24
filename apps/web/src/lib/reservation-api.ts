@@ -1,0 +1,46 @@
+import { apiFetch } from './api';
+import type {
+  AvailableSlot,
+  BusinessReservation,
+  ResourceWithHours,
+} from './types';
+
+export function listResources(): Promise<ResourceWithHours[]> {
+  return apiFetch<ResourceWithHours[]>('/resources');
+}
+
+export function getResourceSlots(
+  resourceId: string,
+  date: string,
+): Promise<AvailableSlot[]> {
+  return apiFetch<AvailableSlot[]>(
+    `/resources/${resourceId}/slots?date=${date}`,
+  );
+}
+
+export function listBusinessReservations(): Promise<BusinessReservation[]> {
+  return apiFetch<BusinessReservation[]>('/business/reservations');
+}
+
+export function acceptReservation(id: string): Promise<BusinessReservation> {
+  return apiFetch<BusinessReservation>(`/business/reservations/${id}/accept`, {
+    method: 'POST',
+  });
+}
+
+export function denyReservation(id: string): Promise<BusinessReservation> {
+  return apiFetch<BusinessReservation>(`/business/reservations/${id}/deny`, {
+    method: 'POST',
+  });
+}
+
+export function createStaffReservation(body: {
+  resourceId: string;
+  startTime: string;
+  customerName: string;
+}): Promise<BusinessReservation> {
+  return apiFetch<BusinessReservation>('/business/reservations', {
+    method: 'POST',
+    body,
+  });
+}

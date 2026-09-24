@@ -79,8 +79,16 @@ export interface BusinessReservation {
   startTime: string;
   endTime: string;
   status: ReservationStatus;
+  guestName: string | null;
   resource: { id: string; name: string };
-  customer: { id: string; name: string | null; phone: string };
+  // Null for staff-created (walk-in / phone) reservations.
+  customer: { id: string; name: string | null; phone: string } | null;
+}
+
+export interface AvailableSlot {
+  startTime: string;
+  endTime: string;
+  available: boolean;
 }
 
 export interface LiveCounts {
