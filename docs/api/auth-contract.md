@@ -370,3 +370,20 @@ Staff-only, business-scoped. `days` clamped 1..90 (default 7, inclusive of today
 
 The Daily Statistics page combines this with `GET /analytics/peak-hours` for the
 Busiest Hours chart. All values are real; there are no fabricated deltas.
+
+---
+
+# Business Profile API (dashboard redesign — owner)
+
+The `Business` model gains an optional `logoUrl` (a URL string; there is no file
+upload infrastructure).
+
+- `GET /business/profile` — staff (any role) read their business info:
+  `{ id, name, description, address, phone, logoUrl }`.
+- `PATCH /business/profile` — **OWNER only** (`403` for staff). Partial update of
+  `{ name?, description?, address?, phone?, logoUrl? }`; omitted fields are left
+  unchanged. Returns the updated profile.
+
+Operating hours are edited per bookable resource through the existing
+`PATCH /catalog/resources/:id` with an `openingHours` array (see Catalog API).
+The Business Profile page uses that endpoint for its weekly hours editor.

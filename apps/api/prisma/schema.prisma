@@ -48,6 +48,8 @@ model Business {
   description String?
   address     String?
   phone       String?
+  // Optional logo image URL (no upload infra; a URL is stored as-is).
+  logoUrl     String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

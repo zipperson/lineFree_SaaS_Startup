@@ -13,6 +13,7 @@ import { NotificationModule } from './notification/notification.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
 import { BrowseModule } from './browse/browse.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
+import { BusinessModule } from './business/business.module.js';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { CatalogModule } from './catalog/catalog.module.js';
     AnalyticsModule,
     BrowseModule,
     CatalogModule,
+    BusinessModule,
   ],
   controllers: [AppController],
   providers: [AppService],

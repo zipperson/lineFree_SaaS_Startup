@@ -1136,6 +1136,7 @@ export const BusinessScalarFieldEnum = {
   description: 'description',
   address: 'address',
   phone: 'phone',
+  logoUrl: 'logoUrl',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

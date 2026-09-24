@@ -91,6 +91,15 @@ export interface AvailableSlot {
   available: boolean;
 }
 
+export interface BusinessProfile {
+  id: string;
+  name: string;
+  description: string | null;
+  address: string | null;
+  phone: string | null;
+  logoUrl: string | null;
+}
+
 export interface Service {
   id: string;
   name: string;
