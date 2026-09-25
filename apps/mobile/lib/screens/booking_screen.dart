@@ -61,12 +61,59 @@ class _BookingScreenState extends State<BookingScreen> {
     }
   }
 
-  Future<void> _book(Slot slot) async {
+  // Prompt for optional notes, then book the slot.
+  Future<void> _confirmBooking(Slot slot) async {
+    final notesController = TextEditingController();
+    final fmt = DateFormat('EEE, MMM d · h:mm a');
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Confirm reservation'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${widget.resource.name}\n${fmt.format(slot.startTime.toUtc())} (UTC)',
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: notesController,
+              decoration: const InputDecoration(
+                labelText: 'Notes (optional)',
+                hintText: 'Any special requests?',
+                border: OutlineInputBorder(),
+              ),
+              minLines: 2,
+              maxLines: 4,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Send request'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await _book(slot, notesController.text.trim());
+    }
+    notesController.dispose();
+  }
+
+  Future<void> _book(Slot slot, String notes) async {
     setState(() => _bookingIso = slot.startTimeIso);
     try {
       await context.read<AuthService>().api.post('/reservations', {
         'resourceId': widget.resource.id,
         'startTime': slot.startTimeIso,
+        if (notes.isNotEmpty) 'notes': notes,
       });
       if (!mounted) return;
       // New bookings await staff approval before they're confirmed.
@@ -157,7 +204,7 @@ class _BookingScreenState extends State<BookingScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.add_circle_outline),
-            onTap: _bookingIso == null ? () => _book(s) : null,
+            onTap: _bookingIso == null ? () => _confirmBooking(s) : null,
           ),
         );
       },

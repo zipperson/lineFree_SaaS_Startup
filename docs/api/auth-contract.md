@@ -412,3 +412,32 @@ resolve them. New `Complaint` model with `ComplaintStatus` = `OPEN | RESOLVED`.
 
 If a customer account is deleted, its complaints are kept with `customerId` set
 to null (shown as "Anonymous").
+
+---
+
+# Refinements (post-milestone)
+
+**Ticket service** — a ticket can reference the `Service` it's for. `Ticket.serviceId`
+is optional; `GET /queues/:id` includes `ticket.service { id, name }`.
+- `POST /queue/join` — body now accepts optional `serviceId` (validated against
+  the queue's business).
+- `POST /queues/:id/add-walk-in` — body now accepts optional `serviceId`.
+
+**Reservation notes** — `Reservation.notes` (optional free text).
+- `POST /reservations` — body now accepts optional `notes`.
+- `GET /business/reservations` includes `notes`.
+
+**Staff cancel a reservation** — `POST /business/reservations/:id/cancel`
+(staff): a `PENDING` or `BOOKED` reservation → `CANCELLED`, freeing the slot.
+When a `BOOKED` one is cancelled, the customer is notified.
+
+**Resource duration** — the resource's `slotMinutes` is the reservation
+duration; per-resource `openingHours` are edited in the Reservations Manager
+(via `PATCH /catalog/resources/:id`). A resource with no opening hours yields
+no bookable slots.
+
+**Business operating hours** — new `BusinessHours` model (weekly, per day).
+- `GET /business/profile` includes `hours: [{ dayOfWeek, openMinute, closeMinute }]`.
+- `PATCH /business/hours` — **OWNER only**. Body `{ hours: [...] }` replaces the
+  whole weekly schedule (one row per day; ranges with `closeMinute <= openMinute`
+  are dropped). Staff without the owner role get `403`.

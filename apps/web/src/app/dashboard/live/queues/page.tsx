@@ -13,6 +13,7 @@ import {
 } from '@/lib/queue-api';
 import { useQueueSocket } from '@/lib/use-queue-socket';
 import { useBusinessName } from '@/lib/use-business';
+import { listServices } from '@/lib/catalog-api';
 import {
   Card,
   GhostButton,
@@ -23,6 +24,7 @@ import {
 import type {
   QueueDetail,
   QueueSummary,
+  Service,
   TicketWithCustomer,
 } from '@/lib/types';
 
@@ -40,8 +42,17 @@ export default function LiveQueuesPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showWalkIn, setShowWalkIn] = useState(false);
+  const [services, setServices] = useState<Service[]>([]);
 
   const { state } = useQueueSocket(selectedId);
+
+  useEffect(() => {
+    listServices()
+      .then(setServices)
+      .catch(() => {
+        /* services are optional for the walk-in form */
+      });
+  }, []);
 
   useEffect(() => {
     listQueues()
@@ -199,7 +210,9 @@ export default function LiveQueuesPage() {
                 <TicketRow
                   key={t.id}
                   ticket={t}
-                  serviceName={detail?.queue.service?.name ?? '—'}
+                  serviceName={
+                    t.service?.name ?? detail?.queue.service?.name ?? '—'
+                  }
                   busy={busy}
                   onCallNow={() => selectedId && act(() => callNext(selectedId))}
                   onServe={() => act(() => serveTicket(t.id))}
@@ -221,9 +234,10 @@ export default function LiveQueuesPage() {
 
       {showWalkIn && selectedId && (
         <AddWalkInModal
+          services={services}
           onClose={() => setShowWalkIn(false)}
-          onAdd={async (name, phone) => {
-            await act(() => addWalkIn(selectedId, { name, phone }));
+          onAdd={async (name, phone, serviceId) => {
+            await act(() => addWalkIn(selectedId, { name, phone, serviceId }));
             setShowWalkIn(false);
           }}
         />
@@ -306,14 +320,21 @@ function TicketRow({
 }
 
 function AddWalkInModal({
+  services,
   onClose,
   onAdd,
 }: {
+  services: Service[];
   onClose: () => void;
-  onAdd: (name?: string, phone?: string) => Promise<void>;
+  onAdd: (
+    name?: string,
+    phone?: string,
+    serviceId?: string,
+  ) => Promise<void>;
 }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [serviceId, setServiceId] = useState('');
   const [saving, setSaving] = useState(false);
 
   return (
@@ -337,6 +358,23 @@ function AddWalkInModal({
           </div>
           <div>
             <label className="block text-sm font-medium text-slate-700">
+              Service Requested (optional)
+            </label>
+            <select
+              value={serviceId}
+              onChange={(e) => setServiceId(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
+            >
+              <option value="">No specific service</option>
+              {services.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700">
               Phone (optional)
             </label>
             <input
@@ -353,7 +391,11 @@ function AddWalkInModal({
             disabled={saving}
             onClick={async () => {
               setSaving(true);
-              await onAdd(name || undefined, phone || undefined);
+              await onAdd(
+                name || undefined,
+                phone || undefined,
+                serviceId || undefined,
+              );
               setSaving(false);
             }}
           >

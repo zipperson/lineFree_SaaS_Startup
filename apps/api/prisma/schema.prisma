@@ -65,6 +65,22 @@ model Business {
   tickets      Ticket[]
   reservations Reservation[]
   complaints   Complaint[]
+  hours        BusinessHours[]
+}
+
+// Weekly operating hours for the business as a whole (shown in Business Profile).
+// dayOfWeek: 0 = Sunday .. 6 = Saturday. Times as minutes-from-midnight.
+model BusinessHours {
+  id          String @id @default(cuid())
+  dayOfWeek   Int
+  openMinute  Int
+  closeMinute Int
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, dayOfWeek])
+  @@index([businessId])
 }
 
 // Business-side users (owner or staff). Separate from Customer accounts.
@@ -114,7 +130,8 @@ model Service {
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
-  queues Queue[]
+  queues  Queue[]  @relation("QueueService")
+  tickets Ticket[] @relation("TicketService")
 
   @@index([businessId])
 }
@@ -134,7 +151,7 @@ model Queue {
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
   serviceId String?
-  service   Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  service   Service? @relation("QueueService", fields: [serviceId], references: [id], onDelete: SetNull)
 
   tickets Ticket[]
 
@@ -160,6 +177,11 @@ model Ticket {
 
   customerId String
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  // Which service the customer is queueing for (optional; a queue may serve
+  // several services and the customer/staff picks one).
+  serviceId String?
+  service   Service? @relation("TicketService", fields: [serviceId], references: [id], onDelete: SetNull)
 
   @@unique([queueId, number])
   @@index([queueId, status])
@@ -215,6 +237,8 @@ model Reservation {
   status    ReservationStatus @default(BOOKED)
   // Name for a staff-created (walk-in / phone) reservation with no customer account.
   guestName String?
+  // Optional free-text notes from the customer (e.g. special requests).
+  notes     String?
   createdAt DateTime          @default(now())
   updatedAt DateTime          @updatedAt
 

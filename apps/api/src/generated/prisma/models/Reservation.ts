@@ -30,6 +30,7 @@ export type ReservationMinAggregateOutputType = {
   endTime: Date | null
   status: $Enums.ReservationStatus | null
   guestName: string | null
+  notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
   resourceId: string | null
@@ -43,6 +44,7 @@ export type ReservationMaxAggregateOutputType = {
   endTime: Date | null
   status: $Enums.ReservationStatus | null
   guestName: string | null
+  notes: string | null
   createdAt: Date | null
   updatedAt: Date | null
   resourceId: string | null
@@ -56,6 +58,7 @@ export type ReservationCountAggregateOutputType = {
   endTime: number
   status: number
   guestName: number
+  notes: number
   createdAt: number
   updatedAt: number
   resourceId: number
@@ -71,6 +74,7 @@ export type ReservationMinAggregateInputType = {
   endTime?: true
   status?: true
   guestName?: true
+  notes?: true
   createdAt?: true
   updatedAt?: true
   resourceId?: true
@@ -84,6 +88,7 @@ export type ReservationMaxAggregateInputType = {
   endTime?: true
   status?: true
   guestName?: true
+  notes?: true
   createdAt?: true
   updatedAt?: true
   resourceId?: true
@@ -97,6 +102,7 @@ export type ReservationCountAggregateInputType = {
   endTime?: true
   status?: true
   guestName?: true
+  notes?: true
   createdAt?: true
   updatedAt?: true
   resourceId?: true
@@ -183,6 +189,7 @@ export type ReservationGroupByOutputType = {
   endTime: Date
   status: $Enums.ReservationStatus
   guestName: string | null
+  notes: string | null
   createdAt: Date
   updatedAt: Date
   resourceId: string
@@ -217,6 +224,7 @@ export type ReservationWhereInput = {
   endTime?: Prisma.DateTimeFilter<"Reservation"> | Date | string
   status?: Prisma.EnumReservationStatusFilter<"Reservation"> | $Enums.ReservationStatus
   guestName?: Prisma.StringNullableFilter<"Reservation"> | string | null
+  notes?: Prisma.StringNullableFilter<"Reservation"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Reservation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Reservation"> | Date | string
   resourceId?: Prisma.StringFilter<"Reservation"> | string
@@ -233,6 +241,7 @@ export type ReservationOrderByWithRelationInput = {
   endTime?: Prisma.SortOrder
   status?: Prisma.SortOrder
   guestName?: Prisma.SortOrderInput | Prisma.SortOrder
+  notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   resourceId?: Prisma.SortOrder
@@ -253,6 +262,7 @@ export type ReservationWhereUniqueInput = Prisma.AtLeast<{
   endTime?: Prisma.DateTimeFilter<"Reservation"> | Date | string
   status?: Prisma.EnumReservationStatusFilter<"Reservation"> | $Enums.ReservationStatus
   guestName?: Prisma.StringNullableFilter<"Reservation"> | string | null
+  notes?: Prisma.StringNullableFilter<"Reservation"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Reservation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Reservation"> | Date | string
   resourceId?: Prisma.StringFilter<"Reservation"> | string
@@ -269,6 +279,7 @@ export type ReservationOrderByWithAggregationInput = {
   endTime?: Prisma.SortOrder
   status?: Prisma.SortOrder
   guestName?: Prisma.SortOrderInput | Prisma.SortOrder
+  notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   resourceId?: Prisma.SortOrder
@@ -288,6 +299,7 @@ export type ReservationScalarWhereWithAggregatesInput = {
   endTime?: Prisma.DateTimeWithAggregatesFilter<"Reservation"> | Date | string
   status?: Prisma.EnumReservationStatusWithAggregatesFilter<"Reservation"> | $Enums.ReservationStatus
   guestName?: Prisma.StringNullableWithAggregatesFilter<"Reservation"> | string | null
+  notes?: Prisma.StringNullableWithAggregatesFilter<"Reservation"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Reservation"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Reservation"> | Date | string
   resourceId?: Prisma.StringWithAggregatesFilter<"Reservation"> | string
@@ -301,6 +313,7 @@ export type ReservationCreateInput = {
   endTime: Date | string
   status?: $Enums.ReservationStatus
   guestName?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   resource: Prisma.ResourceCreateNestedOneWithoutReservationsInput
@@ -314,6 +327,7 @@ export type ReservationUncheckedCreateInput = {
   endTime: Date | string
   status?: $Enums.ReservationStatus
   guestName?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   resourceId: string
@@ -327,6 +341,7 @@ export type ReservationUpdateInput = {
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
   guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resource?: Prisma.ResourceUpdateOneRequiredWithoutReservationsNestedInput
@@ -340,6 +355,7 @@ export type ReservationUncheckedUpdateInput = {
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
   guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -353,6 +369,7 @@ export type ReservationCreateManyInput = {
   endTime: Date | string
   status?: $Enums.ReservationStatus
   guestName?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   resourceId: string
@@ -366,6 +383,7 @@ export type ReservationUpdateManyMutationInput = {
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
   guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -376,6 +394,7 @@ export type ReservationUncheckedUpdateManyInput = {
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
   guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -404,6 +423,7 @@ export type ReservationCountOrderByAggregateInput = {
   endTime?: Prisma.SortOrder
   status?: Prisma.SortOrder
   guestName?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   resourceId?: Prisma.SortOrder
@@ -417,6 +437,7 @@ export type ReservationMaxOrderByAggregateInput = {
   endTime?: Prisma.SortOrder
   status?: Prisma.SortOrder
   guestName?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   resourceId?: Prisma.SortOrder
@@ -430,6 +451,7 @@ export type ReservationMinOrderByAggregateInput = {
   endTime?: Prisma.SortOrder
   status?: Prisma.SortOrder
   guestName?: Prisma.SortOrder
+  notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   resourceId?: Prisma.SortOrder
@@ -573,6 +595,7 @@ export type ReservationCreateWithoutBusinessInput = {
   endTime: Date | string
   status?: $Enums.ReservationStatus
   guestName?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   resource: Prisma.ResourceCreateNestedOneWithoutReservationsInput
@@ -585,6 +608,7 @@ export type ReservationUncheckedCreateWithoutBusinessInput = {
   endTime: Date | string
   status?: $Enums.ReservationStatus
   guestName?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   resourceId: string
@@ -626,6 +650,7 @@ export type ReservationScalarWhereInput = {
   endTime?: Prisma.DateTimeFilter<"Reservation"> | Date | string
   status?: Prisma.EnumReservationStatusFilter<"Reservation"> | $Enums.ReservationStatus
   guestName?: Prisma.StringNullableFilter<"Reservation"> | string | null
+  notes?: Prisma.StringNullableFilter<"Reservation"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Reservation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Reservation"> | Date | string
   resourceId?: Prisma.StringFilter<"Reservation"> | string
@@ -639,6 +664,7 @@ export type ReservationCreateWithoutCustomerInput = {
   endTime: Date | string
   status?: $Enums.ReservationStatus
   guestName?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   resource: Prisma.ResourceCreateNestedOneWithoutReservationsInput
@@ -651,6 +677,7 @@ export type ReservationUncheckedCreateWithoutCustomerInput = {
   endTime: Date | string
   status?: $Enums.ReservationStatus
   guestName?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   resourceId: string
@@ -689,6 +716,7 @@ export type ReservationCreateWithoutResourceInput = {
   endTime: Date | string
   status?: $Enums.ReservationStatus
   guestName?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   business: Prisma.BusinessCreateNestedOneWithoutReservationsInput
@@ -701,6 +729,7 @@ export type ReservationUncheckedCreateWithoutResourceInput = {
   endTime: Date | string
   status?: $Enums.ReservationStatus
   guestName?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   businessId: string
@@ -739,6 +768,7 @@ export type ReservationCreateManyBusinessInput = {
   endTime: Date | string
   status?: $Enums.ReservationStatus
   guestName?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   resourceId: string
@@ -751,6 +781,7 @@ export type ReservationUpdateWithoutBusinessInput = {
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
   guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resource?: Prisma.ResourceUpdateOneRequiredWithoutReservationsNestedInput
@@ -763,6 +794,7 @@ export type ReservationUncheckedUpdateWithoutBusinessInput = {
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
   guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -775,6 +807,7 @@ export type ReservationUncheckedUpdateManyWithoutBusinessInput = {
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
   guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -787,6 +820,7 @@ export type ReservationCreateManyCustomerInput = {
   endTime: Date | string
   status?: $Enums.ReservationStatus
   guestName?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   resourceId: string
@@ -799,6 +833,7 @@ export type ReservationUpdateWithoutCustomerInput = {
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
   guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resource?: Prisma.ResourceUpdateOneRequiredWithoutReservationsNestedInput
@@ -811,6 +846,7 @@ export type ReservationUncheckedUpdateWithoutCustomerInput = {
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
   guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -823,6 +859,7 @@ export type ReservationUncheckedUpdateManyWithoutCustomerInput = {
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
   guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -835,6 +872,7 @@ export type ReservationCreateManyResourceInput = {
   endTime: Date | string
   status?: $Enums.ReservationStatus
   guestName?: string | null
+  notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   businessId: string
@@ -847,6 +885,7 @@ export type ReservationUpdateWithoutResourceInput = {
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
   guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   business?: Prisma.BusinessUpdateOneRequiredWithoutReservationsNestedInput
@@ -859,6 +898,7 @@ export type ReservationUncheckedUpdateWithoutResourceInput = {
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
   guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -871,6 +911,7 @@ export type ReservationUncheckedUpdateManyWithoutResourceInput = {
   endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
   guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -885,6 +926,7 @@ export type ReservationSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   endTime?: boolean
   status?: boolean
   guestName?: boolean
+  notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   resourceId?: boolean
@@ -901,6 +943,7 @@ export type ReservationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   endTime?: boolean
   status?: boolean
   guestName?: boolean
+  notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   resourceId?: boolean
@@ -917,6 +960,7 @@ export type ReservationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   endTime?: boolean
   status?: boolean
   guestName?: boolean
+  notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   resourceId?: boolean
@@ -933,6 +977,7 @@ export type ReservationSelectScalar = {
   endTime?: boolean
   status?: boolean
   guestName?: boolean
+  notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   resourceId?: boolean
@@ -940,7 +985,7 @@ export type ReservationSelectScalar = {
   customerId?: boolean
 }
 
-export type ReservationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "startTime" | "endTime" | "status" | "guestName" | "createdAt" | "updatedAt" | "resourceId" | "businessId" | "customerId", ExtArgs["result"]["reservation"]>
+export type ReservationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "startTime" | "endTime" | "status" | "guestName" | "notes" | "createdAt" | "updatedAt" | "resourceId" | "businessId" | "customerId", ExtArgs["result"]["reservation"]>
 export type ReservationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   resource?: boolean | Prisma.ResourceDefaultArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
@@ -970,6 +1015,7 @@ export type $ReservationPayload<ExtArgs extends runtime.Types.Extensions.Interna
     endTime: Date
     status: $Enums.ReservationStatus
     guestName: string | null
+    notes: string | null
     createdAt: Date
     updatedAt: Date
     resourceId: string
@@ -1406,6 +1452,7 @@ export interface ReservationFieldRefs {
   readonly endTime: Prisma.FieldRef<"Reservation", 'DateTime'>
   readonly status: Prisma.FieldRef<"Reservation", 'ReservationStatus'>
   readonly guestName: Prisma.FieldRef<"Reservation", 'String'>
+  readonly notes: Prisma.FieldRef<"Reservation", 'String'>
   readonly createdAt: Prisma.FieldRef<"Reservation", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Reservation", 'DateTime'>
   readonly resourceId: Prisma.FieldRef<"Reservation", 'String'>

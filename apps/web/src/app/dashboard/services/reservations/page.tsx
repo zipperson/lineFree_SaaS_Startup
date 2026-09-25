@@ -18,23 +18,74 @@ import {
   PrimaryButton,
   TrashIcon,
 } from '@/components/ui';
-import type { CatalogResource } from '@/lib/types';
+import type { CatalogResource, OpeningHoursRow } from '@/lib/types';
+
+const DAY_NAMES = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
 
 interface FormState {
   name: string;
   capacity: string;
-  slotMinutes: string;
+  durationMinutes: string;
   price: string;
   description: string;
+}
+
+interface DayRow {
+  open: boolean;
+  openTime: string;
+  closeTime: string;
 }
 
 const EMPTY: FormState = {
   name: '',
   capacity: '1',
-  slotMinutes: '60',
+  durationMinutes: '60',
   price: '0',
   description: '',
 };
+
+// Default weekly hours: closed everywhere (staff opens the days they operate).
+function emptyDayRows(): DayRow[] {
+  return DAY_NAMES.map(() => ({
+    open: false,
+    openTime: '09:00',
+    closeTime: '17:00',
+  }));
+}
+
+function minutesToTime(min: number): string {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+function timeToMinutes(t: string): number {
+  const [h, m] = t.split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+
+function buildDayRows(hours: OpeningHoursRow[]): DayRow[] {
+  const byDay = new Map<number, OpeningHoursRow>();
+  for (const h of hours) byDay.set(h.dayOfWeek, h);
+  return DAY_NAMES.map((_, day) => {
+    const h = byDay.get(day);
+    return h
+      ? {
+          open: true,
+          openTime: minutesToTime(h.openMinute),
+          closeTime: minutesToTime(h.closeMinute),
+        }
+      : { open: false, openTime: '09:00', closeTime: '17:00' };
+  });
+}
 
 function fmtPrice(price: number): string {
   return price > 0 ? `₱${price.toLocaleString()}` : 'Free';
@@ -44,6 +95,7 @@ export default function ReservationsManagerPage() {
   const businessName = useBusinessName();
   const [resources, setResources] = useState<CatalogResource[]>([]);
   const [form, setForm] = useState<FormState>(EMPTY);
+  const [dayRows, setDayRows] = useState<DayRow[]>(emptyDayRows());
   const [editingId, setEditingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -64,6 +116,7 @@ export default function ReservationsManagerPage() {
 
   function resetForm() {
     setForm(EMPTY);
+    setDayRows(emptyDayRows());
     setEditingId(null);
   }
 
@@ -72,10 +125,34 @@ export default function ReservationsManagerPage() {
     setForm({
       name: r.name,
       capacity: String(r.capacity),
-      slotMinutes: String(r.slotMinutes),
+      durationMinutes: String(r.slotMinutes),
       price: String(r.price),
       description: r.description ?? '',
     });
+    setDayRows(buildDayRows(r.openingHours));
+  }
+
+  function setRow(day: number, patch: Partial<DayRow>) {
+    setDayRows((rows) =>
+      rows.map((r, i) => (i === day ? { ...r, ...patch } : r)),
+    );
+  }
+
+  // Build the openingHours payload from the day rows (validates ranges).
+  function buildHours(): OpeningHoursRow[] | null {
+    const hours: OpeningHoursRow[] = [];
+    for (let day = 0; day < dayRows.length; day++) {
+      const row = dayRows[day];
+      if (!row.open) continue;
+      const openMinute = timeToMinutes(row.openTime);
+      const closeMinute = timeToMinutes(row.closeTime);
+      if (closeMinute <= openMinute) {
+        setError(`${DAY_NAMES[day]}: closing time must be after opening time.`);
+        return null;
+      }
+      hours.push({ dayOfWeek: day, openMinute, closeMinute });
+    }
+    return hours;
   }
 
   async function submit() {
@@ -83,14 +160,17 @@ export default function ReservationsManagerPage() {
       setError('Reservation name is required');
       return;
     }
+    const openingHours = buildHours();
+    if (openingHours === null) return; // validation error set
     setBusy(true);
     setError(null);
     const payload = {
       name: form.name.trim(),
       description: form.description.trim() || undefined,
       capacity: Number(form.capacity) || 1,
-      slotMinutes: Number(form.slotMinutes) || 60,
+      slotMinutes: Number(form.durationMinutes) || 60,
       price: Number(form.price) || 0,
+      openingHours,
     };
     try {
       if (editingId) {
@@ -136,7 +216,7 @@ export default function ReservationsManagerPage() {
         </p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         {/* Add / edit form */}
         <Card>
           <h2 className="text-lg font-semibold text-slate-900">
@@ -163,13 +243,14 @@ export default function ReservationsManagerPage() {
                   className={inputCls}
                 />
               </Field>
-              <Field label="Slot (min)">
+              <Field label="Duration (min)">
                 <input
                   type="number"
                   min={5}
-                  value={form.slotMinutes}
+                  step={5}
+                  value={form.durationMinutes}
                   onChange={(e) =>
-                    setForm({ ...form, slotMinutes: e.target.value })
+                    setForm({ ...form, durationMinutes: e.target.value })
                   }
                   className={inputCls}
                 />
@@ -190,11 +271,63 @@ export default function ReservationsManagerPage() {
                 onChange={(e) =>
                   setForm({ ...form, description: e.target.value })
                 }
-                rows={3}
+                rows={2}
                 placeholder="Short description (optional)"
                 className={inputCls}
               />
             </Field>
+
+            {/* Operating hours for this bookable resource */}
+            <div>
+              <label className="block text-sm font-medium text-slate-700">
+                Operating Hours
+              </label>
+              <p className="mb-2 text-xs text-slate-400">
+                Customers can only book within these times.
+              </p>
+              <div className="space-y-1.5">
+                {dayRows.map((row, day) => (
+                  <div key={day} className="flex items-center gap-2">
+                    <label className="flex w-28 items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={row.open}
+                        onChange={(e) =>
+                          setRow(day, { open: e.target.checked })
+                        }
+                        className="h-4 w-4 rounded border-slate-300 text-[var(--accent)]"
+                      />
+                      <span className="text-sm text-slate-700">
+                        {DAY_NAMES[day].slice(0, 3)}
+                      </span>
+                    </label>
+                    {row.open ? (
+                      <div className="flex items-center gap-1 text-sm">
+                        <input
+                          type="time"
+                          value={row.openTime}
+                          onChange={(e) =>
+                            setRow(day, { openTime: e.target.value })
+                          }
+                          className="rounded-lg border border-slate-300 px-2 py-1 outline-none focus:border-[var(--accent)]"
+                        />
+                        <span className="text-slate-400">–</span>
+                        <input
+                          type="time"
+                          value={row.closeTime}
+                          onChange={(e) =>
+                            setRow(day, { closeTime: e.target.value })
+                          }
+                          className="rounded-lg border border-slate-300 px-2 py-1 outline-none focus:border-[var(--accent)]"
+                        />
+                      </div>
+                    ) : (
+                      <span className="text-sm text-slate-400">Closed</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
           <div className="mt-4 flex gap-2">
             <PrimaryButton disabled={busy} onClick={submit}>
@@ -206,11 +339,6 @@ export default function ReservationsManagerPage() {
               </GhostButton>
             )}
           </div>
-          {editingId && (
-            <p className="mt-3 text-xs text-slate-400">
-              Operating hours for this resource are managed in Business Profile.
-            </p>
-          )}
         </Card>
 
         {/* Existing resources */}
@@ -224,7 +352,7 @@ export default function ReservationsManagerPage() {
                 <tr className="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">
                   <th className="pb-2">Name</th>
                   <th className="pb-2">Available</th>
-                  <th className="pb-2">Slot</th>
+                  <th className="pb-2">Duration</th>
                   <th className="pb-2">Price</th>
                   <th className="pb-2 text-right">Actions</th>
                 </tr>
@@ -237,6 +365,11 @@ export default function ReservationsManagerPage() {
                       {r.description && (
                         <p className="text-xs text-slate-400">
                           {r.description}
+                        </p>
+                      )}
+                      {r.openingHours.length === 0 && (
+                        <p className="text-xs text-amber-600">
+                          No operating hours set — not bookable yet.
                         </p>
                       )}
                     </td>

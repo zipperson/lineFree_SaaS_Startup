@@ -5,18 +5,11 @@ import { ApiError } from '@/lib/api';
 import { useOwnerGuard } from '@/lib/use-owner-guard';
 import {
   getBusinessProfile,
+  updateBusinessHours,
   updateBusinessProfile,
 } from '@/lib/business-api';
-import {
-  listCatalogResources,
-  updateResource,
-} from '@/lib/catalog-api';
 import { Card, GhostButton, PageHeader, PrimaryButton } from '@/components/ui';
-import type {
-  BusinessProfile,
-  CatalogResource,
-  OpeningHoursRow,
-} from '@/lib/types';
+import type { BusinessProfile } from '@/lib/types';
 
 const DAY_NAMES = [
   'Sunday',
@@ -54,8 +47,10 @@ function timeToMinutes(t: string): number {
   return (h || 0) * 60 + (m || 0);
 }
 
-function buildDayRows(hours: OpeningHoursRow[]): DayRow[] {
-  const byDay = new Map<number, OpeningHoursRow>();
+function buildDayRows(
+  hours: { dayOfWeek: number; openMinute: number; closeMinute: number }[],
+): DayRow[] {
+  const byDay = new Map<number, (typeof hours)[number]>();
   for (const h of hours) byDay.set(h.dayOfWeek, h);
   return DAY_NAMES.map((_, day) => {
     const h = byDay.get(day);
@@ -73,55 +68,36 @@ export default function BusinessProfilePage() {
   const isOwner = useOwnerGuard();
   const [profile, setProfile] = useState<BusinessProfile | null>(null);
   const [info, setInfo] = useState<InfoForm | null>(null);
-  const [resources, setResources] = useState<CatalogResource[]>([]);
-  const [selectedResourceId, setSelectedResourceId] = useState('');
   const [dayRows, setDayRows] = useState<DayRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [savingInfo, setSavingInfo] = useState(false);
   const [savingHours, setSavingHours] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
+  function applyProfile(p: BusinessProfile) {
+    setProfile(p);
+    setInfo({
+      name: p.name ?? '',
+      description: p.description ?? '',
+      address: p.address ?? '',
+      phone: p.phone ?? '',
+      logoUrl: p.logoUrl ?? '',
+    });
+    setDayRows(buildDayRows(p.hours ?? []));
+  }
+
   function loadProfile() {
     getBusinessProfile()
-      .then((p) => {
-        setProfile(p);
-        setInfo({
-          name: p.name ?? '',
-          description: p.description ?? '',
-          address: p.address ?? '',
-          phone: p.phone ?? '',
-          logoUrl: p.logoUrl ?? '',
-        });
-      })
+      .then(applyProfile)
       .catch((e) =>
         setError(e instanceof ApiError ? e.message : 'Failed to load profile'),
       );
   }
 
-  function loadResources() {
-    listCatalogResources()
-      .then((rs) => {
-        setResources(rs);
-        if (rs.length > 0) {
-          setSelectedResourceId((cur) => cur || rs[0].id);
-        }
-      })
-      .catch(() => {
-        /* resources are optional for this page */
-      });
-  }
-
   useEffect(() => {
     if (!isOwner) return;
     loadProfile();
-    loadResources();
   }, [isOwner]);
-
-  // When the selected resource changes, populate the day rows.
-  useEffect(() => {
-    const r = resources.find((x) => x.id === selectedResourceId);
-    if (r) setDayRows(buildDayRows(r.openingHours));
-  }, [selectedResourceId, resources]);
 
   if (!isOwner || !info) return null;
 
@@ -165,33 +141,26 @@ export default function BusinessProfilePage() {
   }
 
   async function saveHours() {
-    if (!selectedResourceId) return;
     // Validate open days have close > open.
-    const openingHours: OpeningHoursRow[] = [];
+    const hours: { dayOfWeek: number; openMinute: number; closeMinute: number }[] =
+      [];
     for (let day = 0; day < dayRows.length; day++) {
       const row = dayRows[day];
       if (!row.open) continue;
       const openMinute = timeToMinutes(row.openTime);
       const closeMinute = timeToMinutes(row.closeTime);
       if (closeMinute <= openMinute) {
-        setError(
-          `${DAY_NAMES[day]}: closing time must be after opening time.`,
-        );
+        setError(`${DAY_NAMES[day]}: closing time must be after opening time.`);
         return;
       }
-      openingHours.push({ dayOfWeek: day, openMinute, closeMinute });
+      hours.push({ dayOfWeek: day, openMinute, closeMinute });
     }
     setSavingHours(true);
     setError(null);
     setNotice(null);
     try {
-      const updated = await updateResource(selectedResourceId, {
-        openingHours,
-      });
-      // Refresh the resource in local state.
-      setResources((rs) =>
-        rs.map((r) => (r.id === updated.id ? updated : r)),
-      );
+      const updated = await updateBusinessHours(hours);
+      applyProfile(updated);
       setNotice('Operating hours saved.');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Failed to save hours');
@@ -304,90 +273,61 @@ export default function BusinessProfilePage() {
         </div>
       </Card>
 
-      {/* Operating hours (per bookable resource) */}
+      {/* Business operating hours */}
       <Card>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-slate-900">
-            Operating Hours
-          </h2>
-          {resources.length > 0 && (
-            <select
-              value={selectedResourceId}
-              onChange={(e) => setSelectedResourceId(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-[var(--accent)]"
+        <h2 className="text-lg font-semibold text-slate-900">
+          Operating Hours
+        </h2>
+        <p className="mt-1 text-xs text-slate-400">
+          Your business&apos;s weekly hours, shown to customers. Per-resource
+          booking hours are set in the Reservations Manager.
+        </p>
+        <div className="mt-4 space-y-2">
+          {dayRows.map((row, day) => (
+            <div
+              key={day}
+              className="flex flex-wrap items-center gap-3 border-b border-slate-50 py-2"
             >
-              {resources.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.name}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
-
-        {resources.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-400">
-            No bookable resources yet. Add one in the Reservations Manager to
-            set operating hours.
-          </p>
-        ) : (
-          <>
-            <p className="mt-1 text-xs text-slate-400">
-              Weekly hours for the selected resource. Customers can only book
-              within these times.
-            </p>
-            <div className="mt-4 space-y-2">
-              {dayRows.map((row, day) => (
-                <div
-                  key={day}
-                  className="flex flex-wrap items-center gap-3 border-b border-slate-50 py-2"
-                >
-                  <label className="flex w-40 items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={row.open}
-                      onChange={(e) =>
-                        setRow(day, { open: e.target.checked })
-                      }
-                      className="h-4 w-4 rounded border-slate-300 text-[var(--accent)]"
-                    />
-                    <span className="text-sm font-medium text-slate-700">
-                      {DAY_NAMES[day]}
-                    </span>
-                  </label>
-                  {row.open ? (
-                    <div className="flex items-center gap-2 text-sm">
-                      <input
-                        type="time"
-                        value={row.openTime}
-                        onChange={(e) =>
-                          setRow(day, { openTime: e.target.value })
-                        }
-                        className="rounded-lg border border-slate-300 px-2 py-1 outline-none focus:border-[var(--accent)]"
-                      />
-                      <span className="text-slate-400">to</span>
-                      <input
-                        type="time"
-                        value={row.closeTime}
-                        onChange={(e) =>
-                          setRow(day, { closeTime: e.target.value })
-                        }
-                        className="rounded-lg border border-slate-300 px-2 py-1 outline-none focus:border-[var(--accent)]"
-                      />
-                    </div>
-                  ) : (
-                    <span className="text-sm text-slate-400">Closed</span>
-                  )}
+              <label className="flex w-40 items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={row.open}
+                  onChange={(e) => setRow(day, { open: e.target.checked })}
+                  className="h-4 w-4 rounded border-slate-300 text-[var(--accent)]"
+                />
+                <span className="text-sm font-medium text-slate-700">
+                  {DAY_NAMES[day]}
+                </span>
+              </label>
+              {row.open ? (
+                <div className="flex items-center gap-2 text-sm">
+                  <input
+                    type="time"
+                    value={row.openTime}
+                    onChange={(e) => setRow(day, { openTime: e.target.value })}
+                    className="rounded-lg border border-slate-300 px-2 py-1 outline-none focus:border-[var(--accent)]"
+                  />
+                  <span className="text-slate-400">to</span>
+                  <input
+                    type="time"
+                    value={row.closeTime}
+                    onChange={(e) =>
+                      setRow(day, { closeTime: e.target.value })
+                    }
+                    className="rounded-lg border border-slate-300 px-2 py-1 outline-none focus:border-[var(--accent)]"
+                  />
                 </div>
-              ))}
+              ) : (
+                <span className="text-sm text-slate-400">Closed</span>
+              )}
             </div>
-            <div className="mt-4 flex justify-end">
-              <PrimaryButton onClick={saveHours} disabled={savingHours}>
-                {savingHours ? 'Saving…' : 'Save Hours'}
-              </PrimaryButton>
-            </div>
-          </>
-        )}
+          ))}
+        </div>
+        <div className="mt-4 flex justify-end">
+          <PrimaryButton onClick={saveHours} disabled={savingHours}>
+            {savingHours ? 'Saving…' : 'Save Hours'}
+          </PrimaryButton>
+        </div>
       </Card>
     </div>
   );

@@ -35,7 +35,7 @@ export function noShowTicket(ticketId: string): Promise<TicketWithCustomer> {
 
 export function addWalkIn(
   queueId: string,
-  body: { name?: string; phone?: string },
+  body: { name?: string; phone?: string; serviceId?: string },
 ): Promise<TicketWithCustomer> {
   return apiFetch<TicketWithCustomer>(`/queues/${queueId}/add-walk-in`, {
     method: 'POST',

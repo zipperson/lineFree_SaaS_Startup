@@ -1,3 +1,16 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Types mirror the LineFree API contract (docs/api/auth-contract.md).
 // This app owns its own copies (apps are independent).
 
@@ -48,6 +61,7 @@ export interface TicketWithCustomer {
   status: TicketStatus;
   createdAt: string;
   customer: { id: string; name: string | null; phone: string };
+  service?: { id: string; name: string } | null;
 }
 
 export interface QueueDetail {
@@ -80,6 +94,7 @@ export interface BusinessReservation {
   endTime: string;
   status: ReservationStatus;
   guestName: string | null;
+  notes: string | null;
   resource: { id: string; name: string };
   // Null for staff-created (walk-in / phone) reservations.
   customer: { id: string; name: string | null; phone: string } | null;
@@ -110,6 +125,7 @@ export interface BusinessProfile {
   address: string | null;
   phone: string | null;
   logoUrl: string | null;
+  hours: { dayOfWeek: number; openMinute: number; closeMinute: number }[];
 }
 
 export interface Service {

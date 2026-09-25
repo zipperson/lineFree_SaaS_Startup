@@ -34,6 +34,12 @@ export function denyReservation(id: string): Promise<BusinessReservation> {
   });
 }
 
+export function cancelReservation(id: string): Promise<BusinessReservation> {
+  return apiFetch<BusinessReservation>(`/business/reservations/${id}/cancel`, {
+    method: 'POST',
+  });
+}
+
 export function createStaffReservation(body: {
   resourceId: string;
   startTime: string;

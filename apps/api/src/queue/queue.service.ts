@@ -84,6 +84,7 @@ export class QueueService {
       orderBy: [{ status: 'asc' }, { position: 'asc' }, { createdAt: 'asc' }],
       include: {
         customer: { select: { id: true, name: true, phone: true } },
+        service: { select: { id: true, name: true } },
       },
     });
 
@@ -91,11 +92,22 @@ export class QueueService {
   }
 
   // --- Customer: join a queue ------------------------------------------------
-  async joinQueue(queueId: string, customerId: string) {
+  async joinQueue(queueId: string, customerId: string, serviceId?: string) {
     const result = await this.prisma.$transaction(async (tx) => {
       const queue = await tx.queue.findUnique({ where: { id: queueId } });
       if (!queue || !queue.active) {
         throw new NotFoundException('Queue not found or inactive');
+      }
+
+      // If a service was chosen, ensure it belongs to the same business.
+      if (serviceId) {
+        const service = await tx.service.findUnique({
+          where: { id: serviceId },
+          select: { businessId: true },
+        });
+        if (!service || service.businessId !== queue.businessId) {
+          throw new BadRequestException('Invalid service for this business');
+        }
       }
 
       // Prevent a customer holding two active tickets in the same queue.
@@ -139,6 +151,7 @@ export class QueueService {
           number,
           position: waitingCount + 1,
           status: TicketStatus.WAITING,
+          serviceId: serviceId ?? queue.serviceId ?? null,
         },
       });
 
@@ -311,7 +324,7 @@ export class QueueService {
   async addWalkIn(
     queueId: string,
     businessId: string,
-    opts: { name?: string; phone?: string },
+    opts: { name?: string; phone?: string; serviceId?: string },
   ) {
     const queue = await this.prisma.queue.findUnique({
       where: { id: queueId },
@@ -340,7 +353,7 @@ export class QueueService {
     }
 
     // Reuse the join logic (creates WAITING ticket + emits update).
-    return this.joinQueue(queueId, customerId);
+    return this.joinQueue(queueId, customerId, opts.serviceId);
   }
 
   /**

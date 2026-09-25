@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Business: 'Business',
+  BusinessHours: 'BusinessHours',
   Staff: 'Staff',
   Customer: 'Customer',
   Service: 'Service',
@@ -91,6 +92,17 @@ export const BusinessScalarFieldEnum = {
 } as const
 
 export type BusinessScalarFieldEnum = (typeof BusinessScalarFieldEnum)[keyof typeof BusinessScalarFieldEnum]
+
+
+export const BusinessHoursScalarFieldEnum = {
+  id: 'id',
+  dayOfWeek: 'dayOfWeek',
+  openMinute: 'openMinute',
+  closeMinute: 'closeMinute',
+  businessId: 'businessId'
+} as const
+
+export type BusinessHoursScalarFieldEnum = (typeof BusinessHoursScalarFieldEnum)[keyof typeof BusinessHoursScalarFieldEnum]
 
 
 export const StaffScalarFieldEnum = {
@@ -159,7 +171,8 @@ export const TicketScalarFieldEnum = {
   doneAt: 'doneAt',
   queueId: 'queueId',
   businessId: 'businessId',
-  customerId: 'customerId'
+  customerId: 'customerId',
+  serviceId: 'serviceId'
 } as const
 
 export type TicketScalarFieldEnum = (typeof TicketScalarFieldEnum)[keyof typeof TicketScalarFieldEnum]
@@ -198,6 +211,7 @@ export const ReservationScalarFieldEnum = {
   endTime: 'endTime',
   status: 'status',
   guestName: 'guestName',
+  notes: 'notes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   resourceId: 'resourceId',

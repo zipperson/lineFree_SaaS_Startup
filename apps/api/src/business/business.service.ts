@@ -16,10 +16,37 @@ export class BusinessService {
         address: true,
         phone: true,
         logoUrl: true,
+        hours: {
+          select: { dayOfWeek: true, openMinute: true, closeMinute: true },
+          orderBy: { dayOfWeek: 'asc' },
+        },
       },
     });
     if (!business) throw new NotFoundException('Business not found');
     return business;
+  }
+
+  // Replace the business's whole weekly operating-hours schedule.
+  async updateHours(
+    businessId: string,
+    hours: { dayOfWeek: number; openMinute: number; closeMinute: number }[],
+  ) {
+    // Keep one row per day, drop invalid ranges.
+    const byDay = new Map<
+      number,
+      { dayOfWeek: number; openMinute: number; closeMinute: number }
+    >();
+    for (const h of hours) {
+      if (h.closeMinute > h.openMinute) byDay.set(h.dayOfWeek, h);
+    }
+    const rows = [...byDay.values()];
+    await this.prisma.$transaction([
+      this.prisma.businessHours.deleteMany({ where: { businessId } }),
+      this.prisma.businessHours.createMany({
+        data: rows.map((h) => ({ ...h, businessId })),
+      }),
+    ]);
+    return this.getProfile(businessId);
   }
 
   updateProfile(businessId: string, dto: UpdateBusinessDto) {

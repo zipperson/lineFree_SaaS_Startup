@@ -122,6 +122,7 @@ export class ReservationService {
     resourceId: string,
     startTimeIso: string,
     customerId: string,
+    notes?: string,
   ) {
     const resource = await this.prisma.resource.findUnique({
       where: { id: resourceId },
@@ -168,6 +169,7 @@ export class ReservationService {
           startTime: start,
           endTime: end,
           status: ReservationStatus.PENDING,
+          notes: notes?.trim() || null,
         },
       });
       return created;
@@ -191,6 +193,7 @@ export class ReservationService {
               customerId,
               endTime: end,
               status: ReservationStatus.PENDING,
+              notes: notes?.trim() || null,
             },
           });
           return rebooked;
@@ -312,6 +315,42 @@ export class ReservationService {
       );
     }
     return denied;
+  }
+
+  // --- Staff: cancel a confirmed/pending reservation (frees the slot) ------
+  async cancelReservationAsStaff(reservationId: string, businessId: string) {
+    const reservation = await this.prisma.reservation.findUnique({
+      where: { id: reservationId },
+      include: { resource: { select: { name: true } } },
+    });
+    if (!reservation) {
+      throw new NotFoundException('Reservation not found');
+    }
+    if (reservation.businessId !== businessId) {
+      throw new ForbiddenException('This reservation is not for your business');
+    }
+    if (
+      reservation.status !== ReservationStatus.PENDING &&
+      reservation.status !== ReservationStatus.BOOKED
+    ) {
+      throw new BadRequestException('Reservation is not active');
+    }
+    const cancelled = await this.prisma.reservation.update({
+      where: { id: reservationId },
+      data: { status: ReservationStatus.CANCELLED },
+    });
+    // Let the customer know their confirmed booking was cancelled by the business.
+    if (
+      reservation.customerId &&
+      reservation.status === ReservationStatus.BOOKED
+    ) {
+      void this.notifications.notifyReservationDenied(
+        reservation.customerId,
+        reservation.resource.name,
+        cancelled.startTime.toISOString(),
+      );
+    }
+    return cancelled;
   }
 
   // --- Staff: create a reservation directly (walk-in / phone booking) ------

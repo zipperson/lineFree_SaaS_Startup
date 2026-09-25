@@ -1,5 +1,5 @@
 import { apiFetch } from './api';
-import type { BusinessProfile } from './types';
+import type { BusinessProfile, OpeningHoursRow } from './types';
 
 export function getBusinessProfile(): Promise<BusinessProfile> {
   return apiFetch<BusinessProfile>('/business/profile');
@@ -15,5 +15,14 @@ export function updateBusinessProfile(body: {
   return apiFetch<BusinessProfile>('/business/profile', {
     method: 'PATCH',
     body,
+  });
+}
+
+export function updateBusinessHours(
+  hours: Omit<OpeningHoursRow, 'id'>[],
+): Promise<BusinessProfile> {
+  return apiFetch<BusinessProfile>('/business/hours', {
+    method: 'PATCH',
+    body: { hours },
   });
 }

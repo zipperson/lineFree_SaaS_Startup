@@ -60,6 +60,7 @@ export class ReservationController {
       dto.resourceId,
       dto.startTime,
       user.sub,
+      dto.notes,
     );
   }
 
@@ -100,6 +101,17 @@ export class ReservationController {
   denyReservation(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     if (!isStaff(user)) return null;
     return this.reservations.denyReservation(id, user.businessId);
+  }
+
+  // Staff: cancel a confirmed (or pending) reservation, freeing the slot.
+  @StaffOnly()
+  @Post('business/reservations/:id/cancel')
+  cancelReservationAsStaff(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+  ) {
+    if (!isStaff(user)) return null;
+    return this.reservations.cancelReservationAsStaff(id, user.businessId);
   }
 
   // Staff: create a reservation directly for a walk-in / phone customer.

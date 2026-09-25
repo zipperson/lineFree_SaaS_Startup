@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import {
   acceptReservation,
+  cancelReservation,
   createStaffReservation,
   denyReservation,
   getResourceSlots,
@@ -192,7 +193,14 @@ export default function LiveReservationsPage() {
                   <td className="py-3 font-semibold text-slate-900">
                     #R-{i + 1}
                   </td>
-                  <td className="py-3 text-slate-700">{customerLabel(r)}</td>
+                  <td className="py-3 text-slate-700">
+                    {customerLabel(r)}
+                    {r.notes && (
+                      <p className="text-xs font-normal text-slate-400">
+                        “{r.notes}”
+                      </p>
+                    )}
+                  </td>
                   <td className="py-3 text-slate-500">{r.resource.name}</td>
                   <td className="py-3 text-slate-500">
                     {fmtDate(r.startTime)} {fmtTime(r.startTime)}
@@ -263,6 +271,7 @@ export default function LiveReservationsPage() {
                 <th className="pb-2">Resource</th>
                 <th className="pb-2">Date &amp; Time</th>
                 <th className="pb-2">Status</th>
+                <th className="pb-2 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -270,6 +279,11 @@ export default function LiveReservationsPage() {
                 <tr key={r.id} className="border-b border-slate-50">
                   <td className="py-3 font-medium text-slate-700">
                     {customerLabel(r)}
+                    {r.notes && (
+                      <p className="text-xs font-normal text-slate-400">
+                        “{r.notes}”
+                      </p>
+                    )}
                   </td>
                   <td className="py-3 text-slate-500">{r.resource.name}</td>
                   <td className="py-3 text-slate-500">
@@ -278,11 +292,30 @@ export default function LiveReservationsPage() {
                   <td className="py-3">
                     <StatusPill status={r.status} />
                   </td>
+                  <td className="py-3">
+                    <div className="flex justify-end">
+                      <GhostButton
+                        tone="danger"
+                        disabled={busy}
+                        onClick={() => {
+                          if (
+                            confirm(
+                              `Cancel this confirmed reservation for ${customerLabel(r)}?`,
+                            )
+                          ) {
+                            act(() => cancelReservation(r.id));
+                          }
+                        }}
+                      >
+                        Cancel
+                      </GhostButton>
+                    </div>
+                  </td>
                 </tr>
               ))}
               {booked.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-slate-400">
+                  <td colSpan={5} className="py-8 text-center text-slate-400">
                     No confirmed reservations.
                   </td>
                 </tr>

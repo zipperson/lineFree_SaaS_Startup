@@ -1,4 +1,38 @@
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  IsArray,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
+
+export class BusinessHoursDto {
+  @IsInt()
+  @Min(0)
+  @Max(6)
+  dayOfWeek!: number;
+
+  @IsInt()
+  @Min(0)
+  @Max(1440)
+  openMinute!: number;
+
+  @IsInt()
+  @Min(0)
+  @Max(1440)
+  closeMinute!: number;
+}
+
+export class UpdateBusinessHoursDto {
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => BusinessHoursDto)
+  hours!: BusinessHoursDto[];
+}
 
 export class UpdateBusinessDto {
   @IsOptional()

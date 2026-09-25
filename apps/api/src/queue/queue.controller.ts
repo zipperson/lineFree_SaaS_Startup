@@ -78,6 +78,7 @@ export class QueueController {
     return this.queue.addWalkIn(id, user.businessId, {
       name: dto.name,
       phone: dto.phone,
+      serviceId: dto.serviceId,
     });
   }
 
@@ -87,7 +88,7 @@ export class QueueController {
   @Post('queue/join')
   join(@CurrentUser() user: AuthUser, @Body() dto: JoinQueueDto) {
     if (!isCustomer(user)) return null;
-    return this.queue.joinQueue(dto.queueId, user.sub);
+    return this.queue.joinQueue(dto.queueId, user.sub, dto.serviceId);
   }
 
   @CustomerOnly()

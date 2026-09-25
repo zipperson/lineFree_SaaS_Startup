@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
 import { BusinessService } from './business.service.js';
-import { UpdateBusinessDto } from './dto/business.dto.js';
+import { UpdateBusinessDto, UpdateBusinessHoursDto } from './dto/business.dto.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { StaffOnly } from '../auth/decorators/account-type.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -31,5 +31,16 @@ export class BusinessController {
   ) {
     if (!isStaff(user)) return null;
     return this.business.updateProfile(user.businessId, dto);
+  }
+
+  // Only owners can edit the business's weekly operating hours.
+  @Roles('OWNER')
+  @Patch('hours')
+  updateHours(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: UpdateBusinessHoursDto,
+  ) {
+    if (!isStaff(user)) return null;
+    return this.business.updateHours(user.businessId, dto.hours);
   }
 }

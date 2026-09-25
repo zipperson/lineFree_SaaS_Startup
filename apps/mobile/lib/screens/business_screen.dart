@@ -25,12 +25,25 @@ class _BusinessScreenState extends State<BusinessScreen> {
   }
 
   Future<void> _join(QueueInfo queue) async {
+    // If the business offers services, let the customer pick one first.
+    String? serviceId;
+    final services = widget.business.services;
+    if (services.isNotEmpty) {
+      final picked = await showModalBottomSheet<_ServicePick>(
+        context: context,
+        builder: (ctx) => _ServicePicker(services: services),
+      );
+      if (picked == null) return; // cancelled
+      serviceId = picked.serviceId;
+    }
+    if (!mounted) return;
+
     setState(() => _joiningQueueId = queue.id);
     try {
-      final res = await context
-          .read<AuthService>()
-          .api
-          .post('/queue/join', {'queueId': queue.id});
+      final res = await context.read<AuthService>().api.post('/queue/join', {
+        'queueId': queue.id,
+        if (serviceId != null) 'serviceId': serviceId!,
+      });
       final t = Ticket.fromJson((res as Map).cast<String, dynamic>());
       if (!mounted) return;
       Navigator.of(context).push(
@@ -231,6 +244,49 @@ class _ComplaintSheetState extends State<_ComplaintSheet> {
                   )
                 : const Text('Send feedback'),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Result of the service picker sheet. serviceId null = "any / not specified".
+class _ServicePick {
+  final String? serviceId;
+  const _ServicePick(this.serviceId);
+}
+
+/// Bottom sheet letting the customer choose which service they're queueing for.
+class _ServicePicker extends StatelessWidget {
+  final List<Service> services;
+  const _ServicePicker({required this.services});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text(
+              'What are you here for?',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+          ),
+          ...services.map(
+            (s) => ListTile(
+              leading: const Icon(Icons.medical_services_outlined),
+              title: Text(s.name),
+              onTap: () => Navigator.of(context).pop(_ServicePick(s.id)),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.help_outline),
+            title: const Text('Not sure / general'),
+            onTap: () => Navigator.of(context).pop(const _ServicePick(null)),
+          ),
+          const SizedBox(height: 8),
         ],
       ),
     );
