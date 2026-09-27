@@ -7,6 +7,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ReservationStatus } from '../generated/prisma/enums.js';
 import { NotificationService } from '../notification/notification.service.js';
+import { ActivityService } from '../activity/activity.service.js';
 
 export interface AvailableSlot {
   startTime: string; // ISO
@@ -19,6 +20,7 @@ export class ReservationService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationService,
+    private readonly activity: ActivityService,
   ) {}
 
   /**
@@ -285,6 +287,12 @@ export class ReservationService {
         accepted.startTime.toISOString(),
       );
     }
+    void this.activity.record(
+      businessId,
+      'RESERVATION_ACCEPTED',
+      `Reservation for ${reservation.resource.name} accepted`,
+      'Staff',
+    );
     return accepted;
   }
 
@@ -314,6 +322,12 @@ export class ReservationService {
         denied.startTime.toISOString(),
       );
     }
+    void this.activity.record(
+      businessId,
+      'RESERVATION_DENIED',
+      `Reservation for ${reservation.resource.name} denied`,
+      'Staff',
+    );
     return denied;
   }
 
@@ -350,7 +364,43 @@ export class ReservationService {
         cancelled.startTime.toISOString(),
       );
     }
+    void this.activity.record(
+      businessId,
+      'RESERVATION_CANCELLED',
+      `Reservation for ${reservation.resource.name} cancelled`,
+      'Staff',
+    );
     return cancelled;
+  }
+
+  // --- Staff: mark a confirmed reservation as completed --------------------
+  async completeReservation(reservationId: string, businessId: string) {
+    const reservation = await this.prisma.reservation.findUnique({
+      where: { id: reservationId },
+      include: { resource: { select: { name: true } } },
+    });
+    if (!reservation) {
+      throw new NotFoundException('Reservation not found');
+    }
+    if (reservation.businessId !== businessId) {
+      throw new ForbiddenException('This reservation is not for your business');
+    }
+    if (reservation.status !== ReservationStatus.BOOKED) {
+      throw new BadRequestException(
+        'Only a confirmed reservation can be completed',
+      );
+    }
+    const completed = await this.prisma.reservation.update({
+      where: { id: reservationId },
+      data: { status: ReservationStatus.COMPLETED },
+    });
+    void this.activity.record(
+      businessId,
+      'RESERVATION_COMPLETED',
+      `Reservation for ${reservation.resource.name} completed`,
+      'Staff',
+    );
+    return completed;
   }
 
   // --- Staff: create a reservation directly (walk-in / phone booking) ------
@@ -396,7 +446,7 @@ export class ReservationService {
     const end = new Date(start.getTime() + resource.slotMinutes * 60_000);
 
     try {
-      return await this.prisma.reservation.create({
+      const created = await this.prisma.reservation.create({
         data: {
           resourceId,
           businessId: resource.businessId,
@@ -407,6 +457,13 @@ export class ReservationService {
           status: ReservationStatus.BOOKED,
         },
       });
+      void this.activity.record(
+        businessId,
+        'RESERVATION_CREATED',
+        `Reservation for ${resource.name} added for ${customerName}`,
+        'Staff',
+      );
+      return created;
     } catch (e: unknown) {
       if (this.isUniqueViolation(e)) {
         const existing = await this.prisma.reservation.findUnique({

@@ -6,11 +6,15 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ComplaintStatus } from '../generated/prisma/enums.js';
+import { ActivityService } from '../activity/activity.service.js';
 import type { CreateComplaintDto } from './dto/complaint.dto.js';
 
 @Injectable()
 export class ComplaintService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly activity: ActivityService,
+  ) {}
 
   // --- Customer: submit a complaint against a business ---------------------
   async create(customerId: string, dto: CreateComplaintDto) {
@@ -20,7 +24,7 @@ export class ComplaintService {
     });
     if (!business) throw new BadRequestException('Business not found');
 
-    return this.prisma.complaint.create({
+    const created = await this.prisma.complaint.create({
       data: {
         businessId: dto.businessId,
         customerId,
@@ -29,6 +33,13 @@ export class ComplaintService {
         status: ComplaintStatus.OPEN,
       },
     });
+    void this.activity.record(
+      dto.businessId,
+      'COMPLAINT_SUBMITTED',
+      `New complaint: "${dto.subject}"`,
+      'Customer',
+    );
+    return created;
   }
 
   // --- Customer: own complaints --------------------------------------------
@@ -64,9 +75,16 @@ export class ComplaintService {
     if (complaint.status === ComplaintStatus.RESOLVED) {
       throw new BadRequestException('Complaint is already resolved');
     }
-    return this.prisma.complaint.update({
+    const resolved = await this.prisma.complaint.update({
       where: { id: complaintId },
       data: { status: ComplaintStatus.RESOLVED, resolvedAt: new Date() },
     });
+    void this.activity.record(
+      businessId,
+      'COMPLAINT_RESOLVED',
+      'A complaint was marked resolved',
+      'Staff',
+    );
+    return resolved;
   }
 }

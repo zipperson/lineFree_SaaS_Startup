@@ -114,6 +114,17 @@ export class ReservationController {
     return this.reservations.cancelReservationAsStaff(id, user.businessId);
   }
 
+  // Staff: mark a confirmed reservation as completed.
+  @StaffOnly()
+  @Post('business/reservations/:id/complete')
+  completeReservation(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+  ) {
+    if (!isStaff(user)) return null;
+    return this.reservations.completeReservation(id, user.businessId);
+  }
+
   // Staff: create a reservation directly for a walk-in / phone customer.
   @StaffOnly()
   @Post('business/reservations')

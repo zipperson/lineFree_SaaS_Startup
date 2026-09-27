@@ -61,7 +61,8 @@ export const ModelName = {
   Resource: 'Resource',
   OpeningHours: 'OpeningHours',
   Reservation: 'Reservation',
-  Complaint: 'Complaint'
+  Complaint: 'Complaint',
+  ActivityLog: 'ActivityLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -234,6 +235,18 @@ export const ComplaintScalarFieldEnum = {
 } as const
 
 export type ComplaintScalarFieldEnum = (typeof ComplaintScalarFieldEnum)[keyof typeof ComplaintScalarFieldEnum]
+
+
+export const ActivityLogScalarFieldEnum = {
+  id: 'id',
+  action: 'action',
+  message: 'message',
+  actor: 'actor',
+  createdAt: 'createdAt',
+  businessId: 'businessId'
+} as const
+
+export type ActivityLogScalarFieldEnum = (typeof ActivityLogScalarFieldEnum)[keyof typeof ActivityLogScalarFieldEnum]
 
 
 export const SortOrder = {

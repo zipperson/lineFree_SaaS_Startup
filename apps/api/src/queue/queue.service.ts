@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { TicketStatus } from '../generated/prisma/enums.js';
 import { QUEUE_UPDATED, type QueueUpdatedEvent } from '../realtime/queue-events.js';
 import { NotificationService } from '../notification/notification.service.js';
+import { ActivityService } from '../activity/activity.service.js';
 
 // Prisma transaction client type (subset we use). Kept loose to avoid depending
 // on the generated namespace shape across Prisma versions.
@@ -20,6 +21,7 @@ export class QueueService {
     private readonly prisma: PrismaService,
     private readonly events: EventEmitter2,
     private readonly notifications: NotificationService,
+    private readonly activity: ActivityService,
   ) {}
 
   private emitQueueUpdated(queueId: string, ticketId?: string): void {
@@ -353,7 +355,14 @@ export class QueueService {
     }
 
     // Reuse the join logic (creates WAITING ticket + emits update).
-    return this.joinQueue(queueId, customerId, opts.serviceId);
+    const ticket = await this.joinQueue(queueId, customerId, opts.serviceId);
+    void this.activity.record(
+      businessId,
+      'WALK_IN_ADDED',
+      `Walk-in ${opts.name ?? 'customer'} added to ${queue.name}`,
+      'Staff',
+    );
+    return ticket;
   }
 
   /**

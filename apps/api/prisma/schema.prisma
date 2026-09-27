@@ -66,6 +66,7 @@ model Business {
   reservations Reservation[]
   complaints   Complaint[]
   hours        BusinessHours[]
+  activityLogs ActivityLog[]
 }
 
 // Weekly operating hours for the business as a whole (shown in Business Profile).
@@ -281,4 +282,22 @@ model Complaint {
 
   @@index([businessId, status])
   @@index([customerId])
+}
+
+// ---------------------------------------------------------------------------
+// Activity log: an append-only audit trail of notable business events
+// (reservations, services, resources, walk-ins, complaints). Owner-visible.
+// ---------------------------------------------------------------------------
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  action    String // machine code, e.g. RESERVATION_ACCEPTED
+  message   String // human-readable summary
+  actor     String? // who triggered it (e.g. "Staff", "Customer")
+  createdAt DateTime @default(now())
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, createdAt])
 }

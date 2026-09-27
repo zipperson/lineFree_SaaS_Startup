@@ -15,12 +15,14 @@ import { BrowseModule } from './browse/browse.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { BusinessModule } from './business/business.module.js';
 import { ComplaintModule } from './complaint/complaint.module.js';
+import { ActivityModule } from './activity/activity.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     EventEmitterModule.forRoot(),
     PrismaModule,
+    ActivityModule,
     HealthModule,
     AuthModule,
     NotificationModule,

@@ -5,6 +5,7 @@ import { ApiError } from '@/lib/api';
 import {
   acceptReservation,
   cancelReservation,
+  completeReservation,
   createStaffReservation,
   denyReservation,
   getResourceSlots,
@@ -293,7 +294,7 @@ export default function LiveReservationsPage() {
                     <StatusPill status={r.status} />
                   </td>
                   <td className="py-3">
-                    <div className="flex justify-end">
+                    <div className="flex justify-end gap-2">
                       <GhostButton
                         tone="danger"
                         disabled={busy}
@@ -309,6 +310,12 @@ export default function LiveReservationsPage() {
                       >
                         Cancel
                       </GhostButton>
+                      <PrimaryButton
+                        disabled={busy}
+                        onClick={() => act(() => completeReservation(r.id))}
+                      >
+                        Complete
+                      </PrimaryButton>
                     </div>
                   </td>
                 </tr>

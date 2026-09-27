@@ -96,3 +96,8 @@ export type Reservation = Prisma.ReservationModel
  * 
  */
 export type Complaint = Prisma.ComplaintModel
+/**
+ * Model ActivityLog
+ * 
+ */
+export type ActivityLog = Prisma.ActivityLogModel

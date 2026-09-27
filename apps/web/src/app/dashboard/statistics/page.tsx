@@ -6,9 +6,11 @@ import {
   getPeakHours,
   getStatsSummary,
 } from '@/lib/dashboard-api';
+import { getActivityLogs } from '@/lib/activity-api';
 import { useBusinessName } from '@/lib/use-business';
+import { useAuth } from '@/lib/auth-context';
 import { Card, PageHeader } from '@/components/ui';
-import type { HourCount, StatsSummary } from '@/lib/types';
+import type { ActivityLogEntry, HourCount, StatsSummary } from '@/lib/types';
 
 const RANGES = [
   { label: 'Today', days: 1 },
@@ -18,9 +20,12 @@ const RANGES = [
 
 export default function StatisticsPage() {
   const businessName = useBusinessName();
+  const { account } = useAuth();
+  const isOwner = account?.role === 'OWNER';
   const [days, setDays] = useState(7);
   const [summary, setSummary] = useState<StatsSummary | null>(null);
   const [hours, setHours] = useState<HourCount[]>([]);
+  const [logs, setLogs] = useState<ActivityLogEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -34,6 +39,16 @@ export default function StatisticsPage() {
         setError(e instanceof ApiError ? e.message : 'Failed to load stats'),
       );
   }, [days]);
+
+  // Owner-only activity log.
+  useEffect(() => {
+    if (!isOwner) return;
+    getActivityLogs(100)
+      .then(setLogs)
+      .catch(() => {
+        /* non-owners get 403; ignore */
+      });
+  }, [isOwner]);
 
   const completionPct = summary
     ? Math.round(summary.completionRate * 100)
@@ -115,8 +130,55 @@ export default function StatisticsPage() {
           <OutcomeSummary summary={summary} />
         </Card>
       </div>
+
+      {/* Activity log (owner only) */}
+      {isOwner && (
+        <Card>
+          <h2 className="mb-1 text-lg font-semibold text-slate-900">
+            Activity Log
+          </h2>
+          <p className="mb-4 text-xs text-slate-400">
+            Recent reservation, service, walk-in, and complaint events.
+          </p>
+          <ActivityLog logs={logs} />
+        </Card>
+      )}
     </div>
   );
+}
+
+function ActivityLog({ logs }: { logs: ActivityLogEntry[] }) {
+  if (logs.length === 0) {
+    return <p className="text-sm text-slate-400">No activity recorded yet.</p>;
+  }
+  return (
+    <ul className="divide-y divide-slate-50">
+      {logs.map((l) => (
+        <li key={l.id} className="flex items-start gap-3 py-2.5">
+          <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--accent)]" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-slate-700">{l.message}</p>
+            <p className="text-xs text-slate-400">
+              {l.actor ? `${l.actor} · ` : ''}
+              {formatLogTime(l.createdAt)}
+            </p>
+          </div>
+          <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-500">
+            {l.action.replace(/_/g, ' ')}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function formatLogTime(iso: string): string {
+  return new Date(iso).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 }
 
 function StatCard({ label, value }: { label: string; value: string }) {

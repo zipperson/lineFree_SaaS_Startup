@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ActivityService } from '../activity/activity.service.js';
 import type {
   CreateResourceDto,
   CreateServiceDto,
@@ -14,7 +15,10 @@ import type {
 
 @Injectable()
 export class CatalogService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly activity: ActivityService,
+  ) {}
 
   // ===== Services ==========================================================
 
@@ -25,8 +29,8 @@ export class CatalogService {
     });
   }
 
-  createService(businessId: string, dto: CreateServiceDto) {
-    return this.prisma.service.create({
+  async createService(businessId: string, dto: CreateServiceDto) {
+    const created = await this.prisma.service.create({
       data: {
         businessId,
         name: dto.name,
@@ -35,6 +39,13 @@ export class CatalogService {
         price: dto.price ?? 0,
       },
     });
+    void this.activity.record(
+      businessId,
+      'SERVICE_CREATED',
+      `Service "${created.name}" added`,
+      'Staff',
+    );
+    return created;
   }
 
   async updateService(
@@ -43,7 +54,7 @@ export class CatalogService {
     dto: UpdateServiceDto,
   ) {
     await this.assertServiceOwned(businessId, serviceId);
-    return this.prisma.service.update({
+    const updated = await this.prisma.service.update({
       where: { id: serviceId },
       data: {
         ...(dto.name !== undefined ? { name: dto.name } : {}),
@@ -56,15 +67,29 @@ export class CatalogService {
         ...(dto.price !== undefined ? { price: dto.price } : {}),
       },
     });
+    void this.activity.record(
+      businessId,
+      'SERVICE_UPDATED',
+      `Service "${updated.name}" updated`,
+      'Staff',
+    );
+    return updated;
   }
 
   // Soft delete: keep the row (queues/history reference it) but hide it.
   async deleteService(businessId: string, serviceId: string) {
     await this.assertServiceOwned(businessId, serviceId);
-    return this.prisma.service.update({
+    const removed = await this.prisma.service.update({
       where: { id: serviceId },
       data: { active: false },
     });
+    void this.activity.record(
+      businessId,
+      'SERVICE_DELETED',
+      `Service "${removed.name}" removed`,
+      'Staff',
+    );
+    return removed;
   }
 
   private async assertServiceOwned(businessId: string, serviceId: string) {
@@ -88,8 +113,8 @@ export class CatalogService {
     });
   }
 
-  createResource(businessId: string, dto: CreateResourceDto) {
-    return this.prisma.resource.create({
+  async createResource(businessId: string, dto: CreateResourceDto) {
+    const created = await this.prisma.resource.create({
       data: {
         businessId,
         name: dto.name,
@@ -103,6 +128,13 @@ export class CatalogService {
       },
       include: { openingHours: { orderBy: { dayOfWeek: 'asc' } } },
     });
+    void this.activity.record(
+      businessId,
+      'RESOURCE_CREATED',
+      `Bookable resource "${created.name}" added`,
+      'Staff',
+    );
+    return created;
   }
 
   async updateResource(
@@ -125,7 +157,7 @@ export class CatalogService {
       ]);
     }
 
-    return this.prisma.resource.update({
+    const updated = await this.prisma.resource.update({
       where: { id: resourceId },
       data: {
         ...(dto.name !== undefined ? { name: dto.name } : {}),
@@ -140,15 +172,29 @@ export class CatalogService {
       },
       include: { openingHours: { orderBy: { dayOfWeek: 'asc' } } },
     });
+    void this.activity.record(
+      businessId,
+      'RESOURCE_UPDATED',
+      `Bookable resource "${updated.name}" updated`,
+      'Staff',
+    );
+    return updated;
   }
 
   // Soft delete: keep the row (reservation history references it) but hide it.
   async deleteResource(businessId: string, resourceId: string) {
     await this.assertResourceOwned(businessId, resourceId);
-    return this.prisma.resource.update({
+    const removed = await this.prisma.resource.update({
       where: { id: resourceId },
       data: { active: false },
     });
+    void this.activity.record(
+      businessId,
+      'RESOURCE_DELETED',
+      `Bookable resource "${removed.name}" removed`,
+      'Staff',
+    );
+    return removed;
   }
 
   private async assertResourceOwned(businessId: string, resourceId: string) {

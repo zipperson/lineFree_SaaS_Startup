@@ -178,6 +178,14 @@ export interface ServiceBreakdownRow {
   count: number;
 }
 
+export interface ActivityLogEntry {
+  id: string;
+  action: string;
+  message: string;
+  actor: string | null;
+  createdAt: string;
+}
+
 export interface StatsSummary {
   days: number;
   servedCount: number;

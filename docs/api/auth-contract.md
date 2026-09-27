@@ -441,3 +441,19 @@ no bookable slots.
 - `PATCH /business/hours` — **OWNER only**. Body `{ hours: [...] }` replaces the
   whole weekly schedule (one row per day; ranges with `closeMinute <= openMinute`
   are dropped). Staff without the owner role get `403`.
+
+---
+
+# Complete a reservation + Activity log (post-milestone)
+
+**Complete a reservation** — `POST /business/reservations/:id/complete`
+(staff): a `BOOKED` reservation → `COMPLETED`. `400` if not confirmed; `403`
+cross-business; `404` missing.
+
+**Activity log** — an append-only audit trail per business (`ActivityLog`
+model). Notable events are recorded automatically: reservation
+accepted/denied/cancelled/completed and staff-created; walk-in added;
+service/resource created/updated/deleted; complaint submitted/resolved.
+- `GET /activity/logs?limit=100` — **OWNER only** (`403` for staff). Returns
+  `[{ id, action, message, actor, createdAt }]`, newest first. `limit` clamped
+  1..500. Shown in the owner-only Activity Log section of Daily Statistics.

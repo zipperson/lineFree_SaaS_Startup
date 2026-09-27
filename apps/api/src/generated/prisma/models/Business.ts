@@ -214,6 +214,7 @@ export type BusinessWhereInput = {
   reservations?: Prisma.ReservationListRelationFilter
   complaints?: Prisma.ComplaintListRelationFilter
   hours?: Prisma.BusinessHoursListRelationFilter
+  activityLogs?: Prisma.ActivityLogListRelationFilter
 }
 
 export type BusinessOrderByWithRelationInput = {
@@ -233,6 +234,7 @@ export type BusinessOrderByWithRelationInput = {
   reservations?: Prisma.ReservationOrderByRelationAggregateInput
   complaints?: Prisma.ComplaintOrderByRelationAggregateInput
   hours?: Prisma.BusinessHoursOrderByRelationAggregateInput
+  activityLogs?: Prisma.ActivityLogOrderByRelationAggregateInput
 }
 
 export type BusinessWhereUniqueInput = Prisma.AtLeast<{
@@ -255,6 +257,7 @@ export type BusinessWhereUniqueInput = Prisma.AtLeast<{
   reservations?: Prisma.ReservationListRelationFilter
   complaints?: Prisma.ComplaintListRelationFilter
   hours?: Prisma.BusinessHoursListRelationFilter
+  activityLogs?: Prisma.ActivityLogListRelationFilter
 }, "id">
 
 export type BusinessOrderByWithAggregationInput = {
@@ -302,6 +305,7 @@ export type BusinessCreateInput = {
   reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateInput = {
@@ -321,6 +325,7 @@ export type BusinessUncheckedCreateInput = {
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursUncheckedCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUpdateInput = {
@@ -340,6 +345,7 @@ export type BusinessUpdateInput = {
   reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateInput = {
@@ -359,6 +365,7 @@ export type BusinessUncheckedUpdateInput = {
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUncheckedUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateManyInput = {
@@ -556,6 +563,20 @@ export type BusinessUpdateOneRequiredWithoutComplaintsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessUpdateToOneWithWhereWithoutComplaintsInput, Prisma.BusinessUpdateWithoutComplaintsInput>, Prisma.BusinessUncheckedUpdateWithoutComplaintsInput>
 }
 
+export type BusinessCreateNestedOneWithoutActivityLogsInput = {
+  create?: Prisma.XOR<Prisma.BusinessCreateWithoutActivityLogsInput, Prisma.BusinessUncheckedCreateWithoutActivityLogsInput>
+  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutActivityLogsInput
+  connect?: Prisma.BusinessWhereUniqueInput
+}
+
+export type BusinessUpdateOneRequiredWithoutActivityLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.BusinessCreateWithoutActivityLogsInput, Prisma.BusinessUncheckedCreateWithoutActivityLogsInput>
+  connectOrCreate?: Prisma.BusinessCreateOrConnectWithoutActivityLogsInput
+  upsert?: Prisma.BusinessUpsertWithoutActivityLogsInput
+  connect?: Prisma.BusinessWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BusinessUpdateToOneWithWhereWithoutActivityLogsInput, Prisma.BusinessUpdateWithoutActivityLogsInput>, Prisma.BusinessUncheckedUpdateWithoutActivityLogsInput>
+}
+
 export type BusinessCreateWithoutHoursInput = {
   id?: string
   name: string
@@ -572,6 +593,7 @@ export type BusinessCreateWithoutHoursInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutHoursInput = {
@@ -590,6 +612,7 @@ export type BusinessUncheckedCreateWithoutHoursInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutHoursInput = {
@@ -624,6 +647,7 @@ export type BusinessUpdateWithoutHoursInput = {
   tickets?: Prisma.TicketUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutHoursInput = {
@@ -642,6 +666,7 @@ export type BusinessUncheckedUpdateWithoutHoursInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutStaffInput = {
@@ -660,6 +685,7 @@ export type BusinessCreateWithoutStaffInput = {
   reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutStaffInput = {
@@ -678,6 +704,7 @@ export type BusinessUncheckedCreateWithoutStaffInput = {
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursUncheckedCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutStaffInput = {
@@ -712,6 +739,7 @@ export type BusinessUpdateWithoutStaffInput = {
   reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutStaffInput = {
@@ -730,6 +758,7 @@ export type BusinessUncheckedUpdateWithoutStaffInput = {
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUncheckedUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutServicesInput = {
@@ -748,6 +777,7 @@ export type BusinessCreateWithoutServicesInput = {
   reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutServicesInput = {
@@ -766,6 +796,7 @@ export type BusinessUncheckedCreateWithoutServicesInput = {
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursUncheckedCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutServicesInput = {
@@ -800,6 +831,7 @@ export type BusinessUpdateWithoutServicesInput = {
   reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutServicesInput = {
@@ -818,6 +850,7 @@ export type BusinessUncheckedUpdateWithoutServicesInput = {
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUncheckedUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutQueuesInput = {
@@ -836,6 +869,7 @@ export type BusinessCreateWithoutQueuesInput = {
   reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutQueuesInput = {
@@ -854,6 +888,7 @@ export type BusinessUncheckedCreateWithoutQueuesInput = {
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursUncheckedCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutQueuesInput = {
@@ -888,6 +923,7 @@ export type BusinessUpdateWithoutQueuesInput = {
   reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutQueuesInput = {
@@ -906,6 +942,7 @@ export type BusinessUncheckedUpdateWithoutQueuesInput = {
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUncheckedUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutTicketsInput = {
@@ -924,6 +961,7 @@ export type BusinessCreateWithoutTicketsInput = {
   reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutTicketsInput = {
@@ -942,6 +980,7 @@ export type BusinessUncheckedCreateWithoutTicketsInput = {
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursUncheckedCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutTicketsInput = {
@@ -976,6 +1015,7 @@ export type BusinessUpdateWithoutTicketsInput = {
   reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutTicketsInput = {
@@ -994,6 +1034,7 @@ export type BusinessUncheckedUpdateWithoutTicketsInput = {
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUncheckedUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutResourcesInput = {
@@ -1012,6 +1053,7 @@ export type BusinessCreateWithoutResourcesInput = {
   reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutResourcesInput = {
@@ -1030,6 +1072,7 @@ export type BusinessUncheckedCreateWithoutResourcesInput = {
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursUncheckedCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutResourcesInput = {
@@ -1064,6 +1107,7 @@ export type BusinessUpdateWithoutResourcesInput = {
   reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutResourcesInput = {
@@ -1082,6 +1126,7 @@ export type BusinessUncheckedUpdateWithoutResourcesInput = {
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUncheckedUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutReservationsInput = {
@@ -1100,6 +1145,7 @@ export type BusinessCreateWithoutReservationsInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutReservationsInput = {
@@ -1118,6 +1164,7 @@ export type BusinessUncheckedCreateWithoutReservationsInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutBusinessInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursUncheckedCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutReservationsInput = {
@@ -1152,6 +1199,7 @@ export type BusinessUpdateWithoutReservationsInput = {
   tickets?: Prisma.TicketUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutReservationsInput = {
@@ -1170,6 +1218,7 @@ export type BusinessUncheckedUpdateWithoutReservationsInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutBusinessNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUncheckedUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessCreateWithoutComplaintsInput = {
@@ -1188,6 +1237,7 @@ export type BusinessCreateWithoutComplaintsInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessUncheckedCreateWithoutComplaintsInput = {
@@ -1206,6 +1256,7 @@ export type BusinessUncheckedCreateWithoutComplaintsInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutBusinessInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
   hours?: Prisma.BusinessHoursUncheckedCreateNestedManyWithoutBusinessInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutBusinessInput
 }
 
 export type BusinessCreateOrConnectWithoutComplaintsInput = {
@@ -1240,6 +1291,7 @@ export type BusinessUpdateWithoutComplaintsInput = {
   tickets?: Prisma.TicketUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutBusinessNestedInput
 }
 
 export type BusinessUncheckedUpdateWithoutComplaintsInput = {
@@ -1258,6 +1310,99 @@ export type BusinessUncheckedUpdateWithoutComplaintsInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutBusinessNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
   hours?: Prisma.BusinessHoursUncheckedUpdateManyWithoutBusinessNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutBusinessNestedInput
+}
+
+export type BusinessCreateWithoutActivityLogsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  address?: string | null
+  phone?: string | null
+  logoUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  staff?: Prisma.StaffCreateNestedManyWithoutBusinessInput
+  services?: Prisma.ServiceCreateNestedManyWithoutBusinessInput
+  queues?: Prisma.QueueCreateNestedManyWithoutBusinessInput
+  resources?: Prisma.ResourceCreateNestedManyWithoutBusinessInput
+  tickets?: Prisma.TicketCreateNestedManyWithoutBusinessInput
+  reservations?: Prisma.ReservationCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintCreateNestedManyWithoutBusinessInput
+  hours?: Prisma.BusinessHoursCreateNestedManyWithoutBusinessInput
+}
+
+export type BusinessUncheckedCreateWithoutActivityLogsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  address?: string | null
+  phone?: string | null
+  logoUrl?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  staff?: Prisma.StaffUncheckedCreateNestedManyWithoutBusinessInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutBusinessInput
+  queues?: Prisma.QueueUncheckedCreateNestedManyWithoutBusinessInput
+  resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutBusinessInput
+  tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutBusinessInput
+  reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutBusinessInput
+  complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutBusinessInput
+  hours?: Prisma.BusinessHoursUncheckedCreateNestedManyWithoutBusinessInput
+}
+
+export type BusinessCreateOrConnectWithoutActivityLogsInput = {
+  where: Prisma.BusinessWhereUniqueInput
+  create: Prisma.XOR<Prisma.BusinessCreateWithoutActivityLogsInput, Prisma.BusinessUncheckedCreateWithoutActivityLogsInput>
+}
+
+export type BusinessUpsertWithoutActivityLogsInput = {
+  update: Prisma.XOR<Prisma.BusinessUpdateWithoutActivityLogsInput, Prisma.BusinessUncheckedUpdateWithoutActivityLogsInput>
+  create: Prisma.XOR<Prisma.BusinessCreateWithoutActivityLogsInput, Prisma.BusinessUncheckedCreateWithoutActivityLogsInput>
+  where?: Prisma.BusinessWhereInput
+}
+
+export type BusinessUpdateToOneWithWhereWithoutActivityLogsInput = {
+  where?: Prisma.BusinessWhereInput
+  data: Prisma.XOR<Prisma.BusinessUpdateWithoutActivityLogsInput, Prisma.BusinessUncheckedUpdateWithoutActivityLogsInput>
+}
+
+export type BusinessUpdateWithoutActivityLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  staff?: Prisma.StaffUpdateManyWithoutBusinessNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutBusinessNestedInput
+  queues?: Prisma.QueueUpdateManyWithoutBusinessNestedInput
+  resources?: Prisma.ResourceUpdateManyWithoutBusinessNestedInput
+  tickets?: Prisma.TicketUpdateManyWithoutBusinessNestedInput
+  reservations?: Prisma.ReservationUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUpdateManyWithoutBusinessNestedInput
+  hours?: Prisma.BusinessHoursUpdateManyWithoutBusinessNestedInput
+}
+
+export type BusinessUncheckedUpdateWithoutActivityLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  staff?: Prisma.StaffUncheckedUpdateManyWithoutBusinessNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutBusinessNestedInput
+  queues?: Prisma.QueueUncheckedUpdateManyWithoutBusinessNestedInput
+  resources?: Prisma.ResourceUncheckedUpdateManyWithoutBusinessNestedInput
+  tickets?: Prisma.TicketUncheckedUpdateManyWithoutBusinessNestedInput
+  reservations?: Prisma.ReservationUncheckedUpdateManyWithoutBusinessNestedInput
+  complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutBusinessNestedInput
+  hours?: Prisma.BusinessHoursUncheckedUpdateManyWithoutBusinessNestedInput
 }
 
 
@@ -1274,6 +1419,7 @@ export type BusinessCountOutputType = {
   reservations: number
   complaints: number
   hours: number
+  activityLogs: number
 }
 
 export type BusinessCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1285,6 +1431,7 @@ export type BusinessCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   reservations?: boolean | BusinessCountOutputTypeCountReservationsArgs
   complaints?: boolean | BusinessCountOutputTypeCountComplaintsArgs
   hours?: boolean | BusinessCountOutputTypeCountHoursArgs
+  activityLogs?: boolean | BusinessCountOutputTypeCountActivityLogsArgs
 }
 
 /**
@@ -1353,6 +1500,13 @@ export type BusinessCountOutputTypeCountHoursArgs<ExtArgs extends runtime.Types.
   where?: Prisma.BusinessHoursWhereInput
 }
 
+/**
+ * BusinessCountOutputType without action
+ */
+export type BusinessCountOutputTypeCountActivityLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ActivityLogWhereInput
+}
+
 
 export type BusinessSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1371,6 +1525,7 @@ export type BusinessSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   reservations?: boolean | Prisma.Business$reservationsArgs<ExtArgs>
   complaints?: boolean | Prisma.Business$complaintsArgs<ExtArgs>
   hours?: boolean | Prisma.Business$hoursArgs<ExtArgs>
+  activityLogs?: boolean | Prisma.Business$activityLogsArgs<ExtArgs>
   _count?: boolean | Prisma.BusinessCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["business"]>
 
@@ -1417,6 +1572,7 @@ export type BusinessInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   reservations?: boolean | Prisma.Business$reservationsArgs<ExtArgs>
   complaints?: boolean | Prisma.Business$complaintsArgs<ExtArgs>
   hours?: boolean | Prisma.Business$hoursArgs<ExtArgs>
+  activityLogs?: boolean | Prisma.Business$activityLogsArgs<ExtArgs>
   _count?: boolean | Prisma.BusinessCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BusinessIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1433,6 +1589,7 @@ export type $BusinessPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     reservations: Prisma.$ReservationPayload<ExtArgs>[]
     complaints: Prisma.$ComplaintPayload<ExtArgs>[]
     hours: Prisma.$BusinessHoursPayload<ExtArgs>[]
+    activityLogs: Prisma.$ActivityLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1845,6 +2002,7 @@ export interface Prisma__BusinessClient<T, Null = never, ExtArgs extends runtime
   reservations<T extends Prisma.Business$reservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$reservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   complaints<T extends Prisma.Business$complaintsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$complaintsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ComplaintPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   hours<T extends Prisma.Business$hoursArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$hoursArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BusinessHoursPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  activityLogs<T extends Prisma.Business$activityLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Business$activityLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2464,6 +2622,30 @@ export type Business$hoursArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.BusinessHoursScalarFieldEnum | Prisma.BusinessHoursScalarFieldEnum[]
+}
+
+/**
+ * Business.activityLogs
+ */
+export type Business$activityLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ActivityLog
+   */
+  select?: Prisma.ActivityLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ActivityLog
+   */
+  omit?: Prisma.ActivityLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActivityLogInclude<ExtArgs> | null
+  where?: Prisma.ActivityLogWhereInput
+  orderBy?: Prisma.ActivityLogOrderByWithRelationInput | Prisma.ActivityLogOrderByWithRelationInput[]
+  cursor?: Prisma.ActivityLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ActivityLogScalarFieldEnum | Prisma.ActivityLogScalarFieldEnum[]
 }
 
 /**
