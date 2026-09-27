@@ -55,7 +55,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final auth = context.watch<AuthService>();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Businesses'),
+        titleSpacing: 12,
+        title: Row(
+          children: [
+            Image.asset('assets/logo.png', width: 28, height: 28),
+            const SizedBox(width: 8),
+            const Text('LineFree'),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: 'My activity',

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -75,8 +76,15 @@ export function Sidebar() {
     <aside className="flex w-64 shrink-0 flex-col bg-[var(--sidebar)] text-slate-300">
       {/* Logo */}
       <div className="flex items-center gap-2 px-6 py-5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white">
-          <IconLogo />
+        <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-white">
+          <Image
+            src="/logo.png"
+            alt="LineFree"
+            width={36}
+            height={36}
+            className="h-9 w-9 object-contain"
+            priority
+          />
         </span>
         <span className="text-lg font-bold text-white">LineFree</span>
       </div>
@@ -203,14 +211,6 @@ const sv = {
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
 };
-function IconLogo() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M4 4h7v7H4zM13 13h7v7h-7z" />
-      <path d="M13 4h7v7h-7z" opacity=".6" />
-    </svg>
-  );
-}
 function IconLive() {
   return (
     <svg {...sv}>

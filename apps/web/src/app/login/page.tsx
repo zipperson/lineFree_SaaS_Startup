@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
@@ -36,12 +37,14 @@ export default function LoginPage() {
     <div className="flex min-h-screen flex-1 items-center justify-center bg-[var(--background)] px-4">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <div className="flex flex-col items-center text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M4 4h7v7H4zM13 13h7v7h-7z" />
-              <path d="M13 4h7v7h-7z" opacity=".6" />
-            </svg>
-          </span>
+          <Image
+            src="/logo.png"
+            alt="LineFree"
+            width={56}
+            height={56}
+            className="h-14 w-14 rounded-xl object-contain"
+            priority
+          />
           <h1 className="mt-4 text-2xl font-bold text-slate-900">
             Welcome back to LineFree
           </h1>
