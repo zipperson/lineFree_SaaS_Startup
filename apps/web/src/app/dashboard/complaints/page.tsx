@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { useOwnerGuard } from '@/lib/use-owner-guard';
 import {
@@ -8,6 +8,7 @@ import {
   resolveComplaint,
 } from '@/lib/complaint-api';
 import { useBusinessName } from '@/lib/use-business';
+import { usePoll } from '@/lib/use-poll';
 import {
   Card,
   PageHeader,
@@ -37,7 +38,7 @@ export default function ComplaintsPage() {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  function load() {
+  const load = useCallback(() => {
     listBusinessComplaints()
       .then(setComplaints)
       .catch((e) =>
@@ -45,11 +46,19 @@ export default function ComplaintsPage() {
           e instanceof ApiError ? e.message : 'Failed to load complaints',
         ),
       );
-  }
+  }, []);
 
   useEffect(() => {
     if (isOwner) load();
-  }, [isOwner]);
+  }, [isOwner, load]);
+
+  // Poll so complaints submitted from the mobile app appear without a refresh.
+  usePoll(
+    useCallback(() => {
+      if (isOwner) load();
+    }, [isOwner, load]),
+    8000,
+  );
 
   if (!isOwner) return null;
 

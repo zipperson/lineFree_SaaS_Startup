@@ -69,25 +69,27 @@ class _BookingScreenState extends State<BookingScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Confirm reservation'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '${widget.resource.name}\n${fmt.format(slot.startTime.toUtc())} (UTC)',
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: notesController,
-              decoration: const InputDecoration(
-                labelText: 'Notes (optional)',
-                hintText: 'Any special requests?',
-                border: OutlineInputBorder(),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${widget.resource.name}\n${fmt.format(slot.startTime.toUtc())} (UTC)',
               ),
-              minLines: 2,
-              maxLines: 4,
-            ),
-          ],
+              const SizedBox(height: 12),
+              TextField(
+                controller: notesController,
+                decoration: const InputDecoration(
+                  labelText: 'Notes (optional)',
+                  hintText: 'Any special requests?',
+                  border: OutlineInputBorder(),
+                ),
+                minLines: 2,
+                maxLines: 4,
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(

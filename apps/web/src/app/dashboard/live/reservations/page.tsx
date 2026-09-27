@@ -13,6 +13,7 @@ import {
   listResources,
 } from '@/lib/reservation-api';
 import { useBusinessName } from '@/lib/use-business';
+import { usePoll } from '@/lib/use-poll';
 import {
   Card,
   GhostButton,
@@ -71,6 +72,9 @@ export default function LiveReservationsPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Poll so bookings/cancellations made from the mobile app show up live.
+  usePoll(load, 5000);
 
   const pending = useMemo(
     () =>

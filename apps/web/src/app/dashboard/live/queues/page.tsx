@@ -13,6 +13,7 @@ import {
 } from '@/lib/queue-api';
 import { useQueueSocket } from '@/lib/use-queue-socket';
 import { useBusinessName } from '@/lib/use-business';
+import { usePoll } from '@/lib/use-poll';
 import { listServices } from '@/lib/catalog-api';
 import {
   Card,
@@ -54,7 +55,7 @@ export default function LiveQueuesPage() {
       });
   }, []);
 
-  useEffect(() => {
+  const loadQueues = useCallback(() => {
     listQueues()
       .then((qs) => {
         setQueues(qs);
@@ -64,6 +65,10 @@ export default function LiveQueuesPage() {
         setError(e instanceof ApiError ? e.message : 'Failed to load queues'),
       );
   }, []);
+
+  useEffect(() => {
+    loadQueues();
+  }, [loadQueues]);
 
   const loadDetail = useCallback((id: string) => {
     getQueueDetail(id)
@@ -85,6 +90,16 @@ export default function LiveQueuesPage() {
     if (state && selectedId) loadDetail(selectedId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state?.at]);
+
+  // Fallback polling in case the socket misses an event (e.g. a customer joins
+  // a queue the staff isn't currently viewing). Keeps counts + detail fresh.
+  usePoll(
+    useCallback(() => {
+      loadQueues();
+      if (selectedId) loadDetail(selectedId);
+    }, [loadQueues, loadDetail, selectedId]),
+    5000,
+  );
 
   const tickets = detail?.tickets ?? [];
   const waiting = tickets

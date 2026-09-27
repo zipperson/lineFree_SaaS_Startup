@@ -42,7 +42,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
     try {
       final res = await context.read<AuthService>().api.post('/queue/join', {
         'queueId': queue.id,
-        if (serviceId != null) 'serviceId': serviceId!,
+        if (serviceId != null) 'serviceId': serviceId,
       });
       final t = Ticket.fromJson((res as Map).cast<String, dynamic>());
       if (!mounted) return;
@@ -195,56 +195,65 @@ class _ComplaintSheetState extends State<_ComplaintSheet> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Report an issue',
-            style: Theme.of(context).textTheme.titleLarge,
+    // Keep the sheet within the screen and let its content scroll when the
+    // keyboard is up, otherwise the Column overflows in a scroll-controlled sheet.
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+        ),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Report an issue',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'About ${widget.business.name}',
+                style: const TextStyle(color: Colors.grey),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _subject,
+                decoration: const InputDecoration(
+                  labelText: 'Subject',
+                  border: OutlineInputBorder(),
+                ),
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _message,
+                decoration: const InputDecoration(
+                  labelText: 'What went wrong?',
+                  border: OutlineInputBorder(),
+                ),
+                minLines: 3,
+                maxLines: 6,
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 8),
+                Text(_error!, style: const TextStyle(color: Colors.red)),
+              ],
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: _sending ? null : _submit,
+                child: _sending
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Send feedback'),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            'About ${widget.business.name}',
-            style: const TextStyle(color: Colors.grey),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _subject,
-            decoration: const InputDecoration(
-              labelText: 'Subject',
-              border: OutlineInputBorder(),
-            ),
-            textInputAction: TextInputAction.next,
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _message,
-            decoration: const InputDecoration(
-              labelText: 'What went wrong?',
-              border: OutlineInputBorder(),
-            ),
-            minLines: 3,
-            maxLines: 6,
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 8),
-            Text(_error!, style: const TextStyle(color: Colors.red)),
-          ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _sending ? null : _submit,
-            child: _sending
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Text('Send feedback'),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -264,30 +273,44 @@ class _ServicePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text(
-              'What are you here for?',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.7,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'What are you here for?',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
             ),
-          ),
-          ...services.map(
-            (s) => ListTile(
-              leading: const Icon(Icons.medical_services_outlined),
-              title: Text(s.name),
-              onTap: () => Navigator.of(context).pop(_ServicePick(s.id)),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  ...services.map(
+                    (s) => ListTile(
+                      leading: const Icon(Icons.medical_services_outlined),
+                      title: Text(s.name),
+                      onTap: () =>
+                          Navigator.of(context).pop(_ServicePick(s.id)),
+                    ),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.help_outline),
+                    title: const Text('Not sure / general'),
+                    onTap: () =>
+                        Navigator.of(context).pop(const _ServicePick(null)),
+                  ),
+                ],
+              ),
             ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.help_outline),
-            title: const Text('Not sure / general'),
-            onTap: () => Navigator.of(context).pop(const _ServicePick(null)),
-          ),
-          const SizedBox(height: 8),
-        ],
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     );
   }
