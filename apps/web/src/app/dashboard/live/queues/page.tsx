@@ -165,8 +165,8 @@ export default function LiveQueuesPage() {
 
       {/* Hero row: Next up + stat cards */}
       <div className="grid gap-4 md:grid-cols-[1fr_220px_220px]">
-        <Card className="flex items-center justify-between">
-          <div>
+        <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
               Next up in line
             </p>
@@ -175,7 +175,7 @@ export default function LiveQueuesPage() {
                 <p className="mt-1 text-xl font-bold text-slate-900">
                   Ticket #Q-{nextUp.number}
                 </p>
-                <p className="text-sm text-slate-500">
+                <p className="truncate text-sm text-slate-500">
                   {nextUp.customer.name || nextUp.customer.phone} ·{' '}
                   {detail?.queue.service?.name ?? detail?.queue.name}
                 </p>
@@ -187,7 +187,7 @@ export default function LiveQueuesPage() {
           <PrimaryButton
             disabled={busy || waiting.length === 0}
             onClick={() => selectedId && act(() => callNext(selectedId))}
-            className="flex items-center gap-2"
+            className="w-full shrink-0 sm:w-auto"
           >
             Call Next Ticket
           </PrimaryButton>
@@ -199,7 +199,7 @@ export default function LiveQueuesPage() {
 
       {/* Active tickets table */}
       <Card>
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-slate-900">
             Active Tickets ({active.length + waiting.length})
           </h2>
@@ -208,8 +208,8 @@ export default function LiveQueuesPage() {
           </PrimaryButton>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="-mx-5 overflow-x-auto px-5">
+          <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">
                 <th className="pb-2">Ticket No.</th>

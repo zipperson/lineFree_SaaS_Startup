@@ -13,9 +13,9 @@ export function PageHeader({
   businessName?: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+      <div className="min-w-0">
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
           {title}
         </h1>
         {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
@@ -24,14 +24,14 @@ export function PageHeader({
         <button
           type="button"
           aria-label="Notifications"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
         >
           <BellIcon />
         </button>
         {businessName && (
-          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            {businessName}
+          <span className="inline-flex min-w-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
+            <span className="truncate">{businessName}</span>
           </span>
         )}
       </div>
@@ -127,18 +127,28 @@ function prettyStatus(status: string): string {
   return map[status] ?? status;
 }
 
+// Shared button sizing so every action button (Accept, Reject, Complete,
+// Cancel, Call Now, Serve, …) renders at the same height and a consistent
+// min-width, keeping table/row action groups visually uniform.
+// `full` makes the button stretch (used for form submits / full-width CTAs).
+const BTN_BASE =
+  'inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40';
+const BTN_MINW = 'min-w-[88px]';
+
 /** Primary violet button. */
 export function PrimaryButton({
   children,
   onClick,
   disabled,
   type = 'button',
+  full = false,
   className = '',
 }: {
   children: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
   type?: 'button' | 'submit';
+  full?: boolean;
   className?: string;
 }) {
   return (
@@ -146,25 +156,29 @@ export function PrimaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-40 ${className}`}
+      className={`${BTN_BASE} ${full ? 'w-full' : BTN_MINW} bg-[var(--accent)] text-white hover:opacity-90 ${className}`}
     >
       {children}
     </button>
   );
 }
 
-/** Neutral/secondary outlined button. */
+/** Neutral/secondary outlined button. Same height/min-width as PrimaryButton. */
 export function GhostButton({
   children,
   onClick,
   disabled,
   tone = 'neutral',
+  type = 'button',
+  full = false,
   className = '',
 }: {
   children: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
   tone?: 'neutral' | 'danger';
+  type?: 'button' | 'submit';
+  full?: boolean;
   className?: string;
 }) {
   const toneCls =
@@ -173,10 +187,10 @@ export function GhostButton({
       : 'border-slate-200 text-slate-700 hover:bg-slate-50';
   return (
     <button
-      type="button"
+      type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`rounded-lg border bg-white px-3 py-1.5 text-sm font-medium transition disabled:opacity-40 ${toneCls} ${className}`}
+      className={`${BTN_BASE} ${full ? 'w-full' : BTN_MINW} border bg-white font-medium ${toneCls} ${className}`}
     >
       {children}
     </button>

@@ -131,17 +131,17 @@ export default function LiveReservationsPage() {
 
       {/* Hero: incoming request + stat cards */}
       <div className="grid gap-4 md:grid-cols-[1fr_220px_220px]">
-        <Card className="flex items-center justify-between">
-          <div>
+        <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
               Incoming request
             </p>
             {nextUp ? (
               <>
-                <p className="mt-1 text-xl font-bold text-slate-900">
+                <p className="mt-1 truncate text-xl font-bold text-slate-900">
                   {customerLabel(nextUp)}
                 </p>
-                <p className="text-sm text-slate-500">
+                <p className="truncate text-sm text-slate-500">
                   {nextUp.resource.name} · {fmtDate(nextUp.startTime)}{' '}
                   {fmtTime(nextUp.startTime)}
                 </p>
@@ -153,7 +153,7 @@ export default function LiveReservationsPage() {
             )}
           </div>
           {nextUp && (
-            <div className="flex gap-2">
+            <div className="flex shrink-0 gap-2">
               <GhostButton
                 tone="danger"
                 disabled={busy}
@@ -180,8 +180,8 @@ export default function LiveReservationsPage() {
         <h2 className="mb-4 text-lg font-semibold text-slate-900">
           Incoming Requests ({pending.length})
         </h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="-mx-5 overflow-x-auto px-5">
+          <table className="w-full min-w-[720px] text-sm">
             <thead>
               <tr className="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">
                 <th className="pb-2">Reservation</th>
@@ -260,7 +260,7 @@ export default function LiveReservationsPage() {
 
       {/* Confirmed reservations */}
       <Card>
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-slate-900">
             Confirmed Reservations ({booked.length})
           </h2>
@@ -268,8 +268,8 @@ export default function LiveReservationsPage() {
             + Add Reservation
           </PrimaryButton>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="-mx-5 overflow-x-auto px-5">
+          <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">
                 <th className="pb-2">Customer</th>

@@ -23,7 +23,13 @@ function isGroup(i: NavItem): i is NavGroup {
   return (i as NavGroup).children !== undefined;
 }
 
-export function Sidebar() {
+export function Sidebar({
+  mobileOpen = false,
+  onClose,
+}: {
+  mobileOpen?: boolean;
+  onClose?: () => void;
+}) {
   const { account, logout } = useAuth();
   const pathname = usePathname();
   const isOwner = account?.role === 'OWNER';
@@ -73,38 +79,60 @@ export function Sidebar() {
   ];
 
   return (
-    <aside className="flex w-64 shrink-0 flex-col bg-[var(--sidebar)] text-slate-300">
-      {/* Logo */}
-      <div className="flex items-center gap-2 px-6 py-5">
-        <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-white">
-          <Image
-            src="/logo.png"
-            alt="LineFree"
-            width={36}
-            height={36}
-            className="h-9 w-9 object-contain"
-            priority
-          />
-        </span>
-        <span className="text-lg font-bold text-white">LineFree</span>
-      </div>
+    <>
+      {/* Backdrop (mobile only, when drawer is open) */}
+      <div
+        onClick={onClose}
+        className={`fixed inset-0 z-30 bg-black/40 transition-opacity lg:hidden ${
+          mobileOpen
+            ? 'opacity-100'
+            : 'pointer-events-none opacity-0'
+        }`}
+        aria-hidden="true"
+      />
 
-      {/* Nav */}
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
-        {nav.map((item) =>
-          isGroup(item) ? (
-            <NavGroupBlock key={item.label} group={item} pathname={pathname} />
-          ) : (
-            <NavLink
-              key={item.href}
-              href={item.href}
-              label={item.label}
-              icon={item.icon}
-              active={pathname === item.href || pathname.startsWith(item.href + '/')}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col bg-[var(--sidebar)] text-slate-300 transition-transform duration-200 lg:static lg:translate-x-0 ${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        {/* Logo */}
+        <div className="flex items-center gap-2 px-6 py-5">
+          <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-white">
+            <Image
+              src="/logo.png"
+              alt="LineFree"
+              width={36}
+              height={36}
+              className="h-9 w-9 object-contain"
+              priority
             />
-          ),
-        )}
-      </nav>
+          </span>
+          <span className="text-lg font-bold text-white">LineFree</span>
+        </div>
+
+        {/* Nav */}
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
+          {nav.map((item) =>
+            isGroup(item) ? (
+              <NavGroupBlock
+                key={item.label}
+                group={item}
+                pathname={pathname}
+                onNavigate={onClose}
+              />
+            ) : (
+              <NavLink
+                key={item.href}
+                href={item.href}
+                label={item.label}
+                icon={item.icon}
+                active={pathname === item.href || pathname.startsWith(item.href + '/')}
+                onNavigate={onClose}
+              />
+            ),
+          )}
+        </nav>
 
       {/* User footer */}
       <div className="border-t border-white/10 px-4 py-4">
@@ -130,16 +158,19 @@ export function Sidebar() {
           </button>
         </div>
       </div>
-    </aside>
+      </aside>
+    </>
   );
 }
 
 function NavGroupBlock({
   group,
   pathname,
+  onNavigate,
 }: {
   group: NavGroup;
   pathname: string;
+  onNavigate?: () => void;
 }) {
   const groupActive = pathname.startsWith(group.basePath);
   return (
@@ -161,6 +192,7 @@ function NavGroupBlock({
             icon={c.icon}
             active={pathname === c.href || pathname.startsWith(c.href + '/')}
             small
+            onNavigate={onNavigate}
           />
         ))}
       </div>
@@ -174,16 +206,19 @@ function NavLink({
   icon,
   active,
   small,
+  onNavigate,
 }: {
   href: string;
   label: string;
   icon: ReactNode;
   active: boolean;
   small?: boolean;
+  onNavigate?: () => void;
 }) {
   return (
     <Link
       href={href}
+      onClick={onNavigate}
       className={`flex items-center gap-3 rounded-lg px-3 py-2 ${
         small ? 'text-[13px]' : 'text-sm font-medium'
       } transition ${
