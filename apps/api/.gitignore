@@ -42,6 +42,11 @@ lerna-debug.log*
 .env.production.local
 .env.local
 
+# Secrets (e.g. Firebase service-account JSON) — never commit
+/secrets
+*fcm*.json
+*service-account*.json
+
 # temp directory
 .temp
 .tmp

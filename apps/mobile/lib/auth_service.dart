@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api_client.dart';
 import 'models.dart';
+import 'push_service.dart';
 
 class AuthService extends ChangeNotifier {
   static const _tokenKey = 'lf_token';
@@ -29,6 +30,8 @@ class AuthService extends ChangeNotifier {
             id: me['sub'] as String,
             phone: (me['phone'] ?? '') as String,
           );
+          // Re-register the push token for the restored session.
+          PushService.registerForCustomer(api);
         } else {
           await _clear(prefs);
         }
@@ -57,6 +60,8 @@ class AuthService extends ChangeNotifier {
     _customer = CustomerAccount.fromJson(
       (res['account'] as Map).cast<String, dynamic>(),
     );
+    // Register this device for push once we're authenticated.
+    PushService.registerForCustomer(api);
     notifyListeners();
   }
 

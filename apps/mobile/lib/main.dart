@@ -3,11 +3,14 @@ import 'package:provider/provider.dart';
 import 'api_client.dart';
 import 'auth_service.dart';
 import 'settings_service.dart';
+import 'push_service.dart';
 import 'theme.dart';
 import 'screens/welcome_screen.dart';
 import 'screens/main_shell.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await PushService.initApp(); // safe no-op until Firebase is configured
   final api = ApiClient();
   final auth = AuthService(api)..restore();
   final settings = SettingsService()..load();
