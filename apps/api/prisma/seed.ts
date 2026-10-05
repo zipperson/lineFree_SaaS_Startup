@@ -51,18 +51,22 @@ async function main() {
       description: 'Walk-in clinic with digital queuing.',
       address: '123 Rizal St, Manila',
       phone: '+63 2 8123 4567',
+      category: 'Clinics',
+      rating: 4.7,
+      imageUrl:
+        'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&q=60',
       staff: {
         create: [
           {
             email: 'owner@clinic.test',
             passwordHash: password,
-            name: 'Dr. Elena Cruz',
+            name: 'DEMO CLINIC OWNER',
             role: 'OWNER',
           },
           {
             email: 'staff@clinic.test',
             passwordHash: password,
-            name: 'Nurse Ramon',
+            name: 'DEMO CLINIC STAFF',
             role: 'STAFF',
           },
         ],
@@ -94,18 +98,22 @@ async function main() {
       description: 'Book a court by the hour.',
       address: '45 Bonifacio Ave, Taguig',
       phone: '+63 2 8987 6543',
+      category: 'Sports',
+      rating: 4.6,
+      imageUrl:
+        'https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=800&q=60',
       staff: {
         create: [
           {
             email: 'owner@ace.test',
             passwordHash: password,
-            name: 'Marco Santos',
+            name: 'DEMO SPORT OWNER',
             role: 'OWNER',
           },
           {
             email: 'staff@ace.test',
             passwordHash: password,
-            name: 'Front Desk',
+            name: 'DEMO SPORT STAFF',
             role: 'STAFF',
           },
         ],
@@ -134,11 +142,136 @@ async function main() {
   }
 
   // -------------------------------------------------------------------------
-  // A couple of demo customers.
+  // Extra discovery businesses so the mobile home feed looks realistic.
+  // Each gets a staff owner, a service, and a walk-in queue (+ a bookable
+  // "table/seat" resource) so Join Queue / Reserve both work end-to-end.
+  // -------------------------------------------------------------------------
+  const discovery: {
+    name: string;
+    category: string;
+    rating: number;
+    address: string;
+    description: string;
+    imageUrl: string;
+    serviceName: string;
+    queueName: string;
+    resourceName: string;
+    email: string;
+  }[] = [
+    {
+      name: 'Sizzle & Grill Bistro',
+      category: 'Restaurants',
+      rating: 4.8,
+      address: '128 Culinary Way, Downtown',
+      description:
+        'Handcrafted premium burgers, wood-fired grills, and fresh local organic ingredients in a high-energy space.',
+      imageUrl:
+        'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=60',
+      serviceName: 'Standard Dining Table',
+      queueName: 'Walk-in Seating',
+      resourceName: 'Dining Table',
+      email: 'owner@sizzle.test',
+    },
+    {
+      name: 'Nail Haven Spa',
+      category: 'Salons',
+      rating: 4.9,
+      address: '7 Serenity Lane, Makati',
+      description: 'Relaxing manicures, pedicures, and nail art by expert technicians.',
+      imageUrl:
+        'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=800&q=60',
+      serviceName: 'Manicure',
+      queueName: 'Walk-in Queue',
+      resourceName: 'Spa Chair',
+      email: 'owner@nailhaven.test',
+    },
+    {
+      name: 'Classic Cuts Barbershop',
+      category: 'Salons',
+      rating: 4.9,
+      address: '22 Barber St, Quezon City',
+      description: 'Traditional cuts, fades, and hot-towel shaves.',
+      imageUrl:
+        'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=800&q=60',
+      serviceName: 'Haircut',
+      queueName: 'Barber Queue',
+      resourceName: 'Barber Chair',
+      email: 'owner@classiccuts.test',
+    },
+    {
+      name: 'Pasta & Co',
+      category: 'Restaurants',
+      rating: 4.6,
+      address: '90 Little Italy, Pasig',
+      description: 'Fresh handmade pasta and wood-oven pizzas.',
+      imageUrl:
+        'https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=800&q=60',
+      serviceName: 'Dinner Table',
+      queueName: 'Walk-in Seating',
+      resourceName: 'Dining Table',
+      email: 'owner@pastaco.test',
+    },
+    {
+      name: 'Metro Dental Care',
+      category: 'Clinics',
+      rating: 4.7,
+      address: '55 Health Blvd, Mandaluyong',
+      description: 'Modern dental clinic for cleanings, checkups, and procedures.',
+      imageUrl:
+        'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=800&q=60',
+      serviceName: 'Dental Checkup',
+      queueName: 'Patient Queue',
+      resourceName: 'Dental Chair',
+      email: 'owner@metrodental.test',
+    },
+  ];
+
+  for (const d of discovery) {
+    const biz = await prisma.business.create({
+      data: {
+        name: d.name,
+        description: d.description,
+        address: d.address,
+        category: d.category,
+        rating: d.rating,
+        imageUrl: d.imageUrl,
+        staff: {
+          create: [
+            {
+              email: d.email,
+              passwordHash: password,
+              name: `${d.name} Owner`,
+              role: 'OWNER',
+            },
+          ],
+        },
+        services: { create: [{ name: d.serviceName }] },
+      },
+      include: { services: true },
+    });
+    await prisma.queue.create({
+      data: {
+        name: d.queueName,
+        businessId: biz.id,
+        serviceId: biz.services[0]?.id ?? null,
+      },
+    });
+    await prisma.resource.create({
+      data: {
+        name: d.resourceName,
+        slotMinutes: 60,
+        businessId: biz.id,
+        openingHours: { create: openingHoursForAllWeek },
+      },
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // A couple of demo customers. The first one has unlimited AI access.
   // -------------------------------------------------------------------------
   await prisma.customer.createMany({
     data: [
-      { phone: '+639170000001', name: 'Juan dela Cruz' },
+      { phone: '+639170000001', name: 'Juan dela Cruz', aiUnlimited: true },
       { phone: '+639170000002', name: 'Maria Clara' },
     ],
   });

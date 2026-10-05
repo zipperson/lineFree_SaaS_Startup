@@ -55,6 +55,10 @@ model Business {
   phone       String?
   // Optional logo image URL (no upload infra; a URL is stored as-is).
   logoUrl     String?
+  // Customer-facing discovery metadata (shown in the mobile app).
+  category    String   @default("Other") // e.g. Restaurants, Salons, Clinics
+  rating      Float    @default(0) // 0..5 average rating (mocked for MVP)
+  imageUrl    String? // hero/cover image URL
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -106,6 +110,12 @@ model Customer {
   phone     String   @unique
   name      String?
   fcmToken  String?
+  // AI assistant guardrails: how many actions the AI has taken today on this
+  // customer's behalf, when that daily counter was last reset, and whether
+  // they bypass the limit entirely.
+  aiActionsUsed  Int       @default(0)
+  aiActionsDate  DateTime? // UTC day the current count belongs to
+  aiUnlimited    Boolean   @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

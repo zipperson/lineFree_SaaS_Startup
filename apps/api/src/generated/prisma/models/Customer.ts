@@ -20,8 +20,18 @@ export type CustomerModel = runtime.Types.Result.DefaultSelection<Prisma.$Custom
 
 export type AggregateCustomer = {
   _count: CustomerCountAggregateOutputType | null
+  _avg: CustomerAvgAggregateOutputType | null
+  _sum: CustomerSumAggregateOutputType | null
   _min: CustomerMinAggregateOutputType | null
   _max: CustomerMaxAggregateOutputType | null
+}
+
+export type CustomerAvgAggregateOutputType = {
+  aiActionsUsed: number | null
+}
+
+export type CustomerSumAggregateOutputType = {
+  aiActionsUsed: number | null
 }
 
 export type CustomerMinAggregateOutputType = {
@@ -29,6 +39,9 @@ export type CustomerMinAggregateOutputType = {
   phone: string | null
   name: string | null
   fcmToken: string | null
+  aiActionsUsed: number | null
+  aiActionsDate: Date | null
+  aiUnlimited: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -38,6 +51,9 @@ export type CustomerMaxAggregateOutputType = {
   phone: string | null
   name: string | null
   fcmToken: string | null
+  aiActionsUsed: number | null
+  aiActionsDate: Date | null
+  aiUnlimited: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -47,17 +63,31 @@ export type CustomerCountAggregateOutputType = {
   phone: number
   name: number
   fcmToken: number
+  aiActionsUsed: number
+  aiActionsDate: number
+  aiUnlimited: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
 
+export type CustomerAvgAggregateInputType = {
+  aiActionsUsed?: true
+}
+
+export type CustomerSumAggregateInputType = {
+  aiActionsUsed?: true
+}
+
 export type CustomerMinAggregateInputType = {
   id?: true
   phone?: true
   name?: true
   fcmToken?: true
+  aiActionsUsed?: true
+  aiActionsDate?: true
+  aiUnlimited?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -67,6 +97,9 @@ export type CustomerMaxAggregateInputType = {
   phone?: true
   name?: true
   fcmToken?: true
+  aiActionsUsed?: true
+  aiActionsDate?: true
+  aiUnlimited?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -76,6 +109,9 @@ export type CustomerCountAggregateInputType = {
   phone?: true
   name?: true
   fcmToken?: true
+  aiActionsUsed?: true
+  aiActionsDate?: true
+  aiUnlimited?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -119,6 +155,18 @@ export type CustomerAggregateArgs<ExtArgs extends runtime.Types.Extensions.Inter
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: CustomerAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: CustomerSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: CustomerMinAggregateInputType
@@ -149,6 +197,8 @@ export type CustomerGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   _count?: CustomerCountAggregateInputType | true
+  _avg?: CustomerAvgAggregateInputType
+  _sum?: CustomerSumAggregateInputType
   _min?: CustomerMinAggregateInputType
   _max?: CustomerMaxAggregateInputType
 }
@@ -158,9 +208,14 @@ export type CustomerGroupByOutputType = {
   phone: string
   name: string | null
   fcmToken: string | null
+  aiActionsUsed: number
+  aiActionsDate: Date | null
+  aiUnlimited: boolean
   createdAt: Date
   updatedAt: Date
   _count: CustomerCountAggregateOutputType | null
+  _avg: CustomerAvgAggregateOutputType | null
+  _sum: CustomerSumAggregateOutputType | null
   _min: CustomerMinAggregateOutputType | null
   _max: CustomerMaxAggregateOutputType | null
 }
@@ -188,6 +243,9 @@ export type CustomerWhereInput = {
   phone?: Prisma.StringFilter<"Customer"> | string
   name?: Prisma.StringNullableFilter<"Customer"> | string | null
   fcmToken?: Prisma.StringNullableFilter<"Customer"> | string | null
+  aiActionsUsed?: Prisma.IntFilter<"Customer"> | number
+  aiActionsDate?: Prisma.DateTimeNullableFilter<"Customer"> | Date | string | null
+  aiUnlimited?: Prisma.BoolFilter<"Customer"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   tickets?: Prisma.TicketListRelationFilter
@@ -200,6 +258,9 @@ export type CustomerOrderByWithRelationInput = {
   phone?: Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   fcmToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiActionsUsed?: Prisma.SortOrder
+  aiActionsDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiUnlimited?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tickets?: Prisma.TicketOrderByRelationAggregateInput
@@ -215,6 +276,9 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.CustomerWhereInput | Prisma.CustomerWhereInput[]
   name?: Prisma.StringNullableFilter<"Customer"> | string | null
   fcmToken?: Prisma.StringNullableFilter<"Customer"> | string | null
+  aiActionsUsed?: Prisma.IntFilter<"Customer"> | number
+  aiActionsDate?: Prisma.DateTimeNullableFilter<"Customer"> | Date | string | null
+  aiUnlimited?: Prisma.BoolFilter<"Customer"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   tickets?: Prisma.TicketListRelationFilter
@@ -227,11 +291,16 @@ export type CustomerOrderByWithAggregationInput = {
   phone?: Prisma.SortOrder
   name?: Prisma.SortOrderInput | Prisma.SortOrder
   fcmToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiActionsUsed?: Prisma.SortOrder
+  aiActionsDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiUnlimited?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CustomerCountOrderByAggregateInput
+  _avg?: Prisma.CustomerAvgOrderByAggregateInput
   _max?: Prisma.CustomerMaxOrderByAggregateInput
   _min?: Prisma.CustomerMinOrderByAggregateInput
+  _sum?: Prisma.CustomerSumOrderByAggregateInput
 }
 
 export type CustomerScalarWhereWithAggregatesInput = {
@@ -242,6 +311,9 @@ export type CustomerScalarWhereWithAggregatesInput = {
   phone?: Prisma.StringWithAggregatesFilter<"Customer"> | string
   name?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
   fcmToken?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
+  aiActionsUsed?: Prisma.IntWithAggregatesFilter<"Customer"> | number
+  aiActionsDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Customer"> | Date | string | null
+  aiUnlimited?: Prisma.BoolWithAggregatesFilter<"Customer"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Customer"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Customer"> | Date | string
 }
@@ -251,6 +323,9 @@ export type CustomerCreateInput = {
   phone: string
   name?: string | null
   fcmToken?: string | null
+  aiActionsUsed?: number
+  aiActionsDate?: Date | string | null
+  aiUnlimited?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tickets?: Prisma.TicketCreateNestedManyWithoutCustomerInput
@@ -263,6 +338,9 @@ export type CustomerUncheckedCreateInput = {
   phone: string
   name?: string | null
   fcmToken?: string | null
+  aiActionsUsed?: number
+  aiActionsDate?: Date | string | null
+  aiUnlimited?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCustomerInput
@@ -275,6 +353,9 @@ export type CustomerUpdateInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiActionsUsed?: Prisma.IntFieldUpdateOperationsInput | number
+  aiActionsDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiUnlimited?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tickets?: Prisma.TicketUpdateManyWithoutCustomerNestedInput
@@ -287,6 +368,9 @@ export type CustomerUncheckedUpdateInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiActionsUsed?: Prisma.IntFieldUpdateOperationsInput | number
+  aiActionsDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiUnlimited?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutCustomerNestedInput
@@ -299,6 +383,9 @@ export type CustomerCreateManyInput = {
   phone: string
   name?: string | null
   fcmToken?: string | null
+  aiActionsUsed?: number
+  aiActionsDate?: Date | string | null
+  aiUnlimited?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -308,6 +395,9 @@ export type CustomerUpdateManyMutationInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiActionsUsed?: Prisma.IntFieldUpdateOperationsInput | number
+  aiActionsDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiUnlimited?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -317,6 +407,9 @@ export type CustomerUncheckedUpdateManyInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiActionsUsed?: Prisma.IntFieldUpdateOperationsInput | number
+  aiActionsDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiUnlimited?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -326,8 +419,15 @@ export type CustomerCountOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   name?: Prisma.SortOrder
   fcmToken?: Prisma.SortOrder
+  aiActionsUsed?: Prisma.SortOrder
+  aiActionsDate?: Prisma.SortOrder
+  aiUnlimited?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type CustomerAvgOrderByAggregateInput = {
+  aiActionsUsed?: Prisma.SortOrder
 }
 
 export type CustomerMaxOrderByAggregateInput = {
@@ -335,6 +435,9 @@ export type CustomerMaxOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   name?: Prisma.SortOrder
   fcmToken?: Prisma.SortOrder
+  aiActionsUsed?: Prisma.SortOrder
+  aiActionsDate?: Prisma.SortOrder
+  aiUnlimited?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -344,8 +447,15 @@ export type CustomerMinOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   name?: Prisma.SortOrder
   fcmToken?: Prisma.SortOrder
+  aiActionsUsed?: Prisma.SortOrder
+  aiActionsDate?: Prisma.SortOrder
+  aiUnlimited?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type CustomerSumOrderByAggregateInput = {
+  aiActionsUsed?: Prisma.SortOrder
 }
 
 export type CustomerScalarRelationFilter = {
@@ -356,6 +466,14 @@ export type CustomerScalarRelationFilter = {
 export type CustomerNullableScalarRelationFilter = {
   is?: Prisma.CustomerWhereInput | null
   isNot?: Prisma.CustomerWhereInput | null
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type CustomerCreateNestedOneWithoutTicketsInput = {
@@ -409,6 +527,9 @@ export type CustomerCreateWithoutTicketsInput = {
   phone: string
   name?: string | null
   fcmToken?: string | null
+  aiActionsUsed?: number
+  aiActionsDate?: Date | string | null
+  aiUnlimited?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   reservations?: Prisma.ReservationCreateNestedManyWithoutCustomerInput
@@ -420,6 +541,9 @@ export type CustomerUncheckedCreateWithoutTicketsInput = {
   phone: string
   name?: string | null
   fcmToken?: string | null
+  aiActionsUsed?: number
+  aiActionsDate?: Date | string | null
+  aiUnlimited?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutCustomerInput
@@ -447,6 +571,9 @@ export type CustomerUpdateWithoutTicketsInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiActionsUsed?: Prisma.IntFieldUpdateOperationsInput | number
+  aiActionsDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiUnlimited?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reservations?: Prisma.ReservationUpdateManyWithoutCustomerNestedInput
@@ -458,6 +585,9 @@ export type CustomerUncheckedUpdateWithoutTicketsInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiActionsUsed?: Prisma.IntFieldUpdateOperationsInput | number
+  aiActionsDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiUnlimited?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutCustomerNestedInput
@@ -469,6 +599,9 @@ export type CustomerCreateWithoutReservationsInput = {
   phone: string
   name?: string | null
   fcmToken?: string | null
+  aiActionsUsed?: number
+  aiActionsDate?: Date | string | null
+  aiUnlimited?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tickets?: Prisma.TicketCreateNestedManyWithoutCustomerInput
@@ -480,6 +613,9 @@ export type CustomerUncheckedCreateWithoutReservationsInput = {
   phone: string
   name?: string | null
   fcmToken?: string | null
+  aiActionsUsed?: number
+  aiActionsDate?: Date | string | null
+  aiUnlimited?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCustomerInput
@@ -507,6 +643,9 @@ export type CustomerUpdateWithoutReservationsInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiActionsUsed?: Prisma.IntFieldUpdateOperationsInput | number
+  aiActionsDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiUnlimited?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tickets?: Prisma.TicketUpdateManyWithoutCustomerNestedInput
@@ -518,6 +657,9 @@ export type CustomerUncheckedUpdateWithoutReservationsInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiActionsUsed?: Prisma.IntFieldUpdateOperationsInput | number
+  aiActionsDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiUnlimited?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutCustomerNestedInput
@@ -529,6 +671,9 @@ export type CustomerCreateWithoutComplaintsInput = {
   phone: string
   name?: string | null
   fcmToken?: string | null
+  aiActionsUsed?: number
+  aiActionsDate?: Date | string | null
+  aiUnlimited?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tickets?: Prisma.TicketCreateNestedManyWithoutCustomerInput
@@ -540,6 +685,9 @@ export type CustomerUncheckedCreateWithoutComplaintsInput = {
   phone: string
   name?: string | null
   fcmToken?: string | null
+  aiActionsUsed?: number
+  aiActionsDate?: Date | string | null
+  aiUnlimited?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCustomerInput
@@ -567,6 +715,9 @@ export type CustomerUpdateWithoutComplaintsInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiActionsUsed?: Prisma.IntFieldUpdateOperationsInput | number
+  aiActionsDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiUnlimited?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tickets?: Prisma.TicketUpdateManyWithoutCustomerNestedInput
@@ -578,6 +729,9 @@ export type CustomerUncheckedUpdateWithoutComplaintsInput = {
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiActionsUsed?: Prisma.IntFieldUpdateOperationsInput | number
+  aiActionsDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiUnlimited?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutCustomerNestedInput
@@ -638,6 +792,9 @@ export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   phone?: boolean
   name?: boolean
   fcmToken?: boolean
+  aiActionsUsed?: boolean
+  aiActionsDate?: boolean
+  aiUnlimited?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tickets?: boolean | Prisma.Customer$ticketsArgs<ExtArgs>
@@ -651,6 +808,9 @@ export type CustomerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   phone?: boolean
   name?: boolean
   fcmToken?: boolean
+  aiActionsUsed?: boolean
+  aiActionsDate?: boolean
+  aiUnlimited?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["customer"]>
@@ -660,6 +820,9 @@ export type CustomerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   phone?: boolean
   name?: boolean
   fcmToken?: boolean
+  aiActionsUsed?: boolean
+  aiActionsDate?: boolean
+  aiUnlimited?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["customer"]>
@@ -669,11 +832,14 @@ export type CustomerSelectScalar = {
   phone?: boolean
   name?: boolean
   fcmToken?: boolean
+  aiActionsUsed?: boolean
+  aiActionsDate?: boolean
+  aiUnlimited?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CustomerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "phone" | "name" | "fcmToken" | "createdAt" | "updatedAt", ExtArgs["result"]["customer"]>
+export type CustomerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "phone" | "name" | "fcmToken" | "aiActionsUsed" | "aiActionsDate" | "aiUnlimited" | "createdAt" | "updatedAt", ExtArgs["result"]["customer"]>
 export type CustomerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tickets?: boolean | Prisma.Customer$ticketsArgs<ExtArgs>
   reservations?: boolean | Prisma.Customer$reservationsArgs<ExtArgs>
@@ -695,6 +861,9 @@ export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     phone: string
     name: string | null
     fcmToken: string | null
+    aiActionsUsed: number
+    aiActionsDate: Date | null
+    aiUnlimited: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["customer"]>
@@ -1127,6 +1296,9 @@ export interface CustomerFieldRefs {
   readonly phone: Prisma.FieldRef<"Customer", 'String'>
   readonly name: Prisma.FieldRef<"Customer", 'String'>
   readonly fcmToken: Prisma.FieldRef<"Customer", 'String'>
+  readonly aiActionsUsed: Prisma.FieldRef<"Customer", 'Int'>
+  readonly aiActionsDate: Prisma.FieldRef<"Customer", 'DateTime'>
+  readonly aiUnlimited: Prisma.FieldRef<"Customer", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Customer", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Customer", 'DateTime'>
 }

@@ -516,10 +516,6 @@ export type ServiceUncheckedUpdateManyWithoutBusinessNestedInput = {
   deleteMany?: Prisma.ServiceScalarWhereInput | Prisma.ServiceScalarWhereInput[]
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type ServiceCreateNestedOneWithoutQueuesInput = {
   create?: Prisma.XOR<Prisma.ServiceCreateWithoutQueuesInput, Prisma.ServiceUncheckedCreateWithoutQueuesInput>
   connectOrCreate?: Prisma.ServiceCreateOrConnectWithoutQueuesInput

@@ -20,8 +20,18 @@ export type BusinessModel = runtime.Types.Result.DefaultSelection<Prisma.$Busine
 
 export type AggregateBusiness = {
   _count: BusinessCountAggregateOutputType | null
+  _avg: BusinessAvgAggregateOutputType | null
+  _sum: BusinessSumAggregateOutputType | null
   _min: BusinessMinAggregateOutputType | null
   _max: BusinessMaxAggregateOutputType | null
+}
+
+export type BusinessAvgAggregateOutputType = {
+  rating: number | null
+}
+
+export type BusinessSumAggregateOutputType = {
+  rating: number | null
 }
 
 export type BusinessMinAggregateOutputType = {
@@ -31,6 +41,9 @@ export type BusinessMinAggregateOutputType = {
   address: string | null
   phone: string | null
   logoUrl: string | null
+  category: string | null
+  rating: number | null
+  imageUrl: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -42,6 +55,9 @@ export type BusinessMaxAggregateOutputType = {
   address: string | null
   phone: string | null
   logoUrl: string | null
+  category: string | null
+  rating: number | null
+  imageUrl: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -53,11 +69,22 @@ export type BusinessCountAggregateOutputType = {
   address: number
   phone: number
   logoUrl: number
+  category: number
+  rating: number
+  imageUrl: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type BusinessAvgAggregateInputType = {
+  rating?: true
+}
+
+export type BusinessSumAggregateInputType = {
+  rating?: true
+}
 
 export type BusinessMinAggregateInputType = {
   id?: true
@@ -66,6 +93,9 @@ export type BusinessMinAggregateInputType = {
   address?: true
   phone?: true
   logoUrl?: true
+  category?: true
+  rating?: true
+  imageUrl?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -77,6 +107,9 @@ export type BusinessMaxAggregateInputType = {
   address?: true
   phone?: true
   logoUrl?: true
+  category?: true
+  rating?: true
+  imageUrl?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -88,6 +121,9 @@ export type BusinessCountAggregateInputType = {
   address?: true
   phone?: true
   logoUrl?: true
+  category?: true
+  rating?: true
+  imageUrl?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -131,6 +167,18 @@ export type BusinessAggregateArgs<ExtArgs extends runtime.Types.Extensions.Inter
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: BusinessAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: BusinessSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: BusinessMinAggregateInputType
@@ -161,6 +209,8 @@ export type BusinessGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   _count?: BusinessCountAggregateInputType | true
+  _avg?: BusinessAvgAggregateInputType
+  _sum?: BusinessSumAggregateInputType
   _min?: BusinessMinAggregateInputType
   _max?: BusinessMaxAggregateInputType
 }
@@ -172,9 +222,14 @@ export type BusinessGroupByOutputType = {
   address: string | null
   phone: string | null
   logoUrl: string | null
+  category: string
+  rating: number
+  imageUrl: string | null
   createdAt: Date
   updatedAt: Date
   _count: BusinessCountAggregateOutputType | null
+  _avg: BusinessAvgAggregateOutputType | null
+  _sum: BusinessSumAggregateOutputType | null
   _min: BusinessMinAggregateOutputType | null
   _max: BusinessMaxAggregateOutputType | null
 }
@@ -204,6 +259,9 @@ export type BusinessWhereInput = {
   address?: Prisma.StringNullableFilter<"Business"> | string | null
   phone?: Prisma.StringNullableFilter<"Business"> | string | null
   logoUrl?: Prisma.StringNullableFilter<"Business"> | string | null
+  category?: Prisma.StringFilter<"Business"> | string
+  rating?: Prisma.FloatFilter<"Business"> | number
+  imageUrl?: Prisma.StringNullableFilter<"Business"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Business"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Business"> | Date | string
   staff?: Prisma.StaffListRelationFilter
@@ -224,6 +282,9 @@ export type BusinessOrderByWithRelationInput = {
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  category?: Prisma.SortOrder
+  rating?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   staff?: Prisma.StaffOrderByRelationAggregateInput
@@ -247,6 +308,9 @@ export type BusinessWhereUniqueInput = Prisma.AtLeast<{
   address?: Prisma.StringNullableFilter<"Business"> | string | null
   phone?: Prisma.StringNullableFilter<"Business"> | string | null
   logoUrl?: Prisma.StringNullableFilter<"Business"> | string | null
+  category?: Prisma.StringFilter<"Business"> | string
+  rating?: Prisma.FloatFilter<"Business"> | number
+  imageUrl?: Prisma.StringNullableFilter<"Business"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Business"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Business"> | Date | string
   staff?: Prisma.StaffListRelationFilter
@@ -267,11 +331,16 @@ export type BusinessOrderByWithAggregationInput = {
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  category?: Prisma.SortOrder
+  rating?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.BusinessCountOrderByAggregateInput
+  _avg?: Prisma.BusinessAvgOrderByAggregateInput
   _max?: Prisma.BusinessMaxOrderByAggregateInput
   _min?: Prisma.BusinessMinOrderByAggregateInput
+  _sum?: Prisma.BusinessSumOrderByAggregateInput
 }
 
 export type BusinessScalarWhereWithAggregatesInput = {
@@ -284,6 +353,9 @@ export type BusinessScalarWhereWithAggregatesInput = {
   address?: Prisma.StringNullableWithAggregatesFilter<"Business"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"Business"> | string | null
   logoUrl?: Prisma.StringNullableWithAggregatesFilter<"Business"> | string | null
+  category?: Prisma.StringWithAggregatesFilter<"Business"> | string
+  rating?: Prisma.FloatWithAggregatesFilter<"Business"> | number
+  imageUrl?: Prisma.StringNullableWithAggregatesFilter<"Business"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Business"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Business"> | Date | string
 }
@@ -295,6 +367,9 @@ export type BusinessCreateInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffCreateNestedManyWithoutBusinessInput
@@ -315,6 +390,9 @@ export type BusinessUncheckedCreateInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffUncheckedCreateNestedManyWithoutBusinessInput
@@ -335,6 +413,9 @@ export type BusinessUpdateInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUpdateManyWithoutBusinessNestedInput
@@ -355,6 +436,9 @@ export type BusinessUncheckedUpdateInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUncheckedUpdateManyWithoutBusinessNestedInput
@@ -375,6 +459,9 @@ export type BusinessCreateManyInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -386,6 +473,9 @@ export type BusinessUpdateManyMutationInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -397,6 +487,9 @@ export type BusinessUncheckedUpdateManyInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -408,8 +501,15 @@ export type BusinessCountOrderByAggregateInput = {
   address?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  rating?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type BusinessAvgOrderByAggregateInput = {
+  rating?: Prisma.SortOrder
 }
 
 export type BusinessMaxOrderByAggregateInput = {
@@ -419,6 +519,9 @@ export type BusinessMaxOrderByAggregateInput = {
   address?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  rating?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -430,8 +533,15 @@ export type BusinessMinOrderByAggregateInput = {
   address?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
+  category?: Prisma.SortOrder
+  rating?: Prisma.SortOrder
+  imageUrl?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type BusinessSumOrderByAggregateInput = {
+  rating?: Prisma.SortOrder
 }
 
 export type BusinessScalarRelationFilter = {
@@ -445,6 +555,14 @@ export type StringFieldUpdateOperationsInput = {
 
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
+}
+
+export type FloatFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -584,6 +702,9 @@ export type BusinessCreateWithoutHoursInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffCreateNestedManyWithoutBusinessInput
@@ -603,6 +724,9 @@ export type BusinessUncheckedCreateWithoutHoursInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffUncheckedCreateNestedManyWithoutBusinessInput
@@ -638,6 +762,9 @@ export type BusinessUpdateWithoutHoursInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUpdateManyWithoutBusinessNestedInput
@@ -657,6 +784,9 @@ export type BusinessUncheckedUpdateWithoutHoursInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUncheckedUpdateManyWithoutBusinessNestedInput
@@ -676,6 +806,9 @@ export type BusinessCreateWithoutStaffInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceCreateNestedManyWithoutBusinessInput
@@ -695,6 +828,9 @@ export type BusinessUncheckedCreateWithoutStaffInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutBusinessInput
@@ -730,6 +866,9 @@ export type BusinessUpdateWithoutStaffInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUpdateManyWithoutBusinessNestedInput
@@ -749,6 +888,9 @@ export type BusinessUncheckedUpdateWithoutStaffInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutBusinessNestedInput
@@ -768,6 +910,9 @@ export type BusinessCreateWithoutServicesInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffCreateNestedManyWithoutBusinessInput
@@ -787,6 +932,9 @@ export type BusinessUncheckedCreateWithoutServicesInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffUncheckedCreateNestedManyWithoutBusinessInput
@@ -822,6 +970,9 @@ export type BusinessUpdateWithoutServicesInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUpdateManyWithoutBusinessNestedInput
@@ -841,6 +992,9 @@ export type BusinessUncheckedUpdateWithoutServicesInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUncheckedUpdateManyWithoutBusinessNestedInput
@@ -860,6 +1014,9 @@ export type BusinessCreateWithoutQueuesInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffCreateNestedManyWithoutBusinessInput
@@ -879,6 +1036,9 @@ export type BusinessUncheckedCreateWithoutQueuesInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffUncheckedCreateNestedManyWithoutBusinessInput
@@ -914,6 +1074,9 @@ export type BusinessUpdateWithoutQueuesInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUpdateManyWithoutBusinessNestedInput
@@ -933,6 +1096,9 @@ export type BusinessUncheckedUpdateWithoutQueuesInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUncheckedUpdateManyWithoutBusinessNestedInput
@@ -952,6 +1118,9 @@ export type BusinessCreateWithoutTicketsInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffCreateNestedManyWithoutBusinessInput
@@ -971,6 +1140,9 @@ export type BusinessUncheckedCreateWithoutTicketsInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffUncheckedCreateNestedManyWithoutBusinessInput
@@ -1006,6 +1178,9 @@ export type BusinessUpdateWithoutTicketsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUpdateManyWithoutBusinessNestedInput
@@ -1025,6 +1200,9 @@ export type BusinessUncheckedUpdateWithoutTicketsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1044,6 +1222,9 @@ export type BusinessCreateWithoutResourcesInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffCreateNestedManyWithoutBusinessInput
@@ -1063,6 +1244,9 @@ export type BusinessUncheckedCreateWithoutResourcesInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffUncheckedCreateNestedManyWithoutBusinessInput
@@ -1098,6 +1282,9 @@ export type BusinessUpdateWithoutResourcesInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUpdateManyWithoutBusinessNestedInput
@@ -1117,6 +1304,9 @@ export type BusinessUncheckedUpdateWithoutResourcesInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1136,6 +1326,9 @@ export type BusinessCreateWithoutReservationsInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffCreateNestedManyWithoutBusinessInput
@@ -1155,6 +1348,9 @@ export type BusinessUncheckedCreateWithoutReservationsInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffUncheckedCreateNestedManyWithoutBusinessInput
@@ -1190,6 +1386,9 @@ export type BusinessUpdateWithoutReservationsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUpdateManyWithoutBusinessNestedInput
@@ -1209,6 +1408,9 @@ export type BusinessUncheckedUpdateWithoutReservationsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1228,6 +1430,9 @@ export type BusinessCreateWithoutComplaintsInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffCreateNestedManyWithoutBusinessInput
@@ -1247,6 +1452,9 @@ export type BusinessUncheckedCreateWithoutComplaintsInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffUncheckedCreateNestedManyWithoutBusinessInput
@@ -1282,6 +1490,9 @@ export type BusinessUpdateWithoutComplaintsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUpdateManyWithoutBusinessNestedInput
@@ -1301,6 +1512,9 @@ export type BusinessUncheckedUpdateWithoutComplaintsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1320,6 +1534,9 @@ export type BusinessCreateWithoutActivityLogsInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffCreateNestedManyWithoutBusinessInput
@@ -1339,6 +1556,9 @@ export type BusinessUncheckedCreateWithoutActivityLogsInput = {
   address?: string | null
   phone?: string | null
   logoUrl?: string | null
+  category?: string
+  rating?: number
+  imageUrl?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffUncheckedCreateNestedManyWithoutBusinessInput
@@ -1374,6 +1594,9 @@ export type BusinessUpdateWithoutActivityLogsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUpdateManyWithoutBusinessNestedInput
@@ -1393,6 +1616,9 @@ export type BusinessUncheckedUpdateWithoutActivityLogsInput = {
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.StringFieldUpdateOperationsInput | string
+  rating?: Prisma.FloatFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1515,6 +1741,9 @@ export type BusinessSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   address?: boolean
   phone?: boolean
   logoUrl?: boolean
+  category?: boolean
+  rating?: boolean
+  imageUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   staff?: boolean | Prisma.Business$staffArgs<ExtArgs>
@@ -1536,6 +1765,9 @@ export type BusinessSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   address?: boolean
   phone?: boolean
   logoUrl?: boolean
+  category?: boolean
+  rating?: boolean
+  imageUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["business"]>
@@ -1547,6 +1779,9 @@ export type BusinessSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   address?: boolean
   phone?: boolean
   logoUrl?: boolean
+  category?: boolean
+  rating?: boolean
+  imageUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["business"]>
@@ -1558,11 +1793,14 @@ export type BusinessSelectScalar = {
   address?: boolean
   phone?: boolean
   logoUrl?: boolean
+  category?: boolean
+  rating?: boolean
+  imageUrl?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BusinessOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "address" | "phone" | "logoUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["business"]>
+export type BusinessOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "address" | "phone" | "logoUrl" | "category" | "rating" | "imageUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["business"]>
 export type BusinessInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   staff?: boolean | Prisma.Business$staffArgs<ExtArgs>
   services?: boolean | Prisma.Business$servicesArgs<ExtArgs>
@@ -1598,6 +1836,9 @@ export type $BusinessPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     address: string | null
     phone: string | null
     logoUrl: string | null
+    category: string
+    rating: number
+    imageUrl: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["business"]>
@@ -2038,6 +2279,9 @@ export interface BusinessFieldRefs {
   readonly address: Prisma.FieldRef<"Business", 'String'>
   readonly phone: Prisma.FieldRef<"Business", 'String'>
   readonly logoUrl: Prisma.FieldRef<"Business", 'String'>
+  readonly category: Prisma.FieldRef<"Business", 'String'>
+  readonly rating: Prisma.FieldRef<"Business", 'Float'>
+  readonly imageUrl: Prisma.FieldRef<"Business", 'String'>
   readonly createdAt: Prisma.FieldRef<"Business", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Business", 'DateTime'>
 }

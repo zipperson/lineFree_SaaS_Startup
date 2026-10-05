@@ -88,6 +88,9 @@ export const BusinessScalarFieldEnum = {
   address: 'address',
   phone: 'phone',
   logoUrl: 'logoUrl',
+  category: 'category',
+  rating: 'rating',
+  imageUrl: 'imageUrl',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -125,6 +128,9 @@ export const CustomerScalarFieldEnum = {
   phone: 'phone',
   name: 'name',
   fcmToken: 'fcmToken',
+  aiActionsUsed: 'aiActionsUsed',
+  aiActionsDate: 'aiActionsDate',
+  aiUnlimited: 'aiUnlimited',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

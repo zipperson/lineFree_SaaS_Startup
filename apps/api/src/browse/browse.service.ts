@@ -17,6 +17,9 @@ export class BrowseService {
         name: true,
         description: true,
         address: true,
+        category: true,
+        rating: true,
+        imageUrl: true,
         services: {
           where: { active: true },
           select: { id: true, name: true },
@@ -44,6 +47,9 @@ export class BrowseService {
         name: true,
         description: true,
         address: true,
+        category: true,
+        rating: true,
+        imageUrl: true,
         services: {
           where: { active: true },
           select: { id: true, name: true },

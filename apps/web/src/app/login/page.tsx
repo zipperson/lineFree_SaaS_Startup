@@ -88,7 +88,7 @@ export default function LoginPage() {
                 onChange={(e) => setRemember(e.target.checked)}
                 className="h-4 w-4 rounded border-slate-300 text-[var(--accent)] focus:ring-[var(--accent)]"
               />
-              Remember this computer
+              Remember this device
             </label>
             <a href="#" className="font-medium text-[var(--accent)] hover:underline">
               Forgot Password?

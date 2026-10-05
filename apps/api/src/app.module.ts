@@ -16,6 +16,7 @@ import { CatalogModule } from './catalog/catalog.module.js';
 import { BusinessModule } from './business/business.module.js';
 import { ComplaintModule } from './complaint/complaint.module.js';
 import { ActivityModule } from './activity/activity.module.js';
+import { AiModule } from './ai/ai.module.js';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { ActivityModule } from './activity/activity.module.js';
     CatalogModule,
     BusinessModule,
     ComplaintModule,
+    AiModule,
   ],
   controllers: [AppController],
   providers: [AppService],

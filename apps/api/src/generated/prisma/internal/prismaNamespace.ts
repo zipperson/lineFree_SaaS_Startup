@@ -1362,6 +1362,9 @@ export const BusinessScalarFieldEnum = {
   address: 'address',
   phone: 'phone',
   logoUrl: 'logoUrl',
+  category: 'category',
+  rating: 'rating',
+  imageUrl: 'imageUrl',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1399,6 +1402,9 @@ export const CustomerScalarFieldEnum = {
   phone: 'phone',
   name: 'name',
   fcmToken: 'fcmToken',
+  aiActionsUsed: 'aiActionsUsed',
+  aiActionsDate: 'aiActionsDate',
+  aiUnlimited: 'aiUnlimited',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1568,6 +1574,20 @@ export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMod
 
 
 /**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
  * Reference to a field of type 'DateTime'
  */
 export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
@@ -1655,20 +1675,6 @@ export type EnumComplaintStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$
  * Reference to a field of type 'ComplaintStatus[]'
  */
 export type ListEnumComplaintStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ComplaintStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'Float'
- */
-export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
-    
-
-
-/**
- * Reference to a field of type 'Float[]'
- */
-export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 /**
