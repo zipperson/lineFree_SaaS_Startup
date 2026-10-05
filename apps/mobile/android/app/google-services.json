@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "176482635061",
+    "project_id": "linefree-564e4",
+    "storage_bucket": "linefree-564e4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:176482635061:android:688b6fb299ac16d40a107c",
+        "android_client_info": {
+          "package_name": "com.example.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNQaW0TZdjQou7DbqlOiIA2_uS4ytYKJE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

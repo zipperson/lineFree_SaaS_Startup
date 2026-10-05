@@ -26,20 +26,43 @@ export class NotificationService implements OnModuleInit {
   constructor(private readonly prisma: PrismaService) {}
 
   onModuleInit(): void {
+    // Two ways to provide the Firebase service account:
+    //  1. FCM_SERVICE_ACCOUNT_JSON — the raw JSON string (used on Railway,
+    //     whose filesystem is ephemeral so a committed file won't persist).
+    //  2. FCM_SERVICE_ACCOUNT_PATH — an absolute path to the JSON file (local).
+    // JSON takes precedence when both are set.
+    const rawJson = process.env.FCM_SERVICE_ACCOUNT_JSON;
     const path = process.env.FCM_SERVICE_ACCOUNT_PATH;
-    if (!path) {
-      this.logger.warn(
-        'FCM disabled: FCM_SERVICE_ACCOUNT_PATH not set. Push notifications will be logged only.',
+
+    let source: string;
+    let serviceAccount: unknown;
+    try {
+      if (rawJson && rawJson.trim()) {
+        serviceAccount = JSON.parse(rawJson);
+        source = 'env JSON';
+      } else if (path && path.trim()) {
+        serviceAccount = JSON.parse(readFileSync(path, 'utf8'));
+        source = 'file';
+      } else {
+        this.logger.warn(
+          'FCM disabled: set FCM_SERVICE_ACCOUNT_JSON (Railway) or ' +
+            'FCM_SERVICE_ACCOUNT_PATH (local). Push notifications will be logged only.',
+        );
+        return;
+      }
+    } catch (e) {
+      this.logger.error(
+        `FCM disabled: could not read/parse service account (${(e as Error).message}). Push will be logged only.`,
       );
       return;
     }
+
     try {
-      const serviceAccount = JSON.parse(readFileSync(path, 'utf8'));
       this.app = initializeApp({
-        credential: cert(serviceAccount),
+        credential: cert(serviceAccount as Parameters<typeof cert>[0]),
       });
       this.enabled = true;
-      this.logger.log('FCM initialized.');
+      this.logger.log(`FCM initialized (from ${source}).`);
     } catch (e) {
       this.logger.error(
         `FCM disabled: failed to initialize (${(e as Error).message}). Push will be logged only.`,
