@@ -5,11 +5,27 @@ import '../auth_service.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
+class _PendingAction {
+  final String tool;
+  final Map<String, dynamic> args;
+  final String summary;
+  _PendingAction(this.tool, this.args, this.summary);
+}
+
 class _Msg {
   final String role; // 'user' | 'assistant'
-  final String content;
+  String content;
   final List<_Suggestion> suggestions;
-  _Msg(this.role, this.content, {this.suggestions = const []});
+  // When set, the assistant proposed an action awaiting the user's Confirm tap.
+  _PendingAction? pendingAction;
+  bool confirming = false;
+  bool confirmed = false;
+  _Msg(
+    this.role,
+    this.content, {
+    this.suggestions = const [],
+    this.pendingAction,
+  });
 }
 
 class _Suggestion {
@@ -79,12 +95,23 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             );
           })
           .toList();
+      _PendingAction? pending;
+      final pa = map['pendingAction'];
+      if (pa is Map) {
+        final m = pa.cast<String, dynamic>();
+        pending = _PendingAction(
+          m['tool'] as String,
+          ((m['args'] as Map?) ?? {}).cast<String, dynamic>(),
+          (m['summary'] ?? '') as String,
+        );
+      }
       if (!mounted) return;
       setState(() {
         _messages.add(_Msg(
           'assistant',
           (map['reply'] ?? '') as String,
           suggestions: suggestions,
+          pendingAction: pending,
         ));
         _actionsUsed = map['actionsUsed'] as int?;
         _actionLimit = map['actionLimit'] as int?;
@@ -106,6 +133,47 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
         _sending = false;
       });
     }
+  }
+
+  Future<void> _confirm(_Msg msg) async {
+    final pending = msg.pendingAction;
+    if (pending == null || msg.confirming) return;
+    setState(() => msg.confirming = true);
+    try {
+      final res = await context.read<AuthService>().api.post('/ai/confirm', {
+        'tool': pending.tool,
+        'args': pending.args,
+        'summary': pending.summary,
+      });
+      final map = (res as Map).cast<String, dynamic>();
+      if (!mounted) return;
+      setState(() {
+        msg.confirming = false;
+        msg.confirmed = true;
+        msg.pendingAction = null;
+        _actionsUsed = map['actionsUsed'] as int?;
+        _actionLimit = map['actionLimit'] as int?;
+        _messages.add(_Msg('assistant', (map['reply'] ?? 'Done.') as String));
+      });
+      _scrollToEnd();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        msg.confirming = false;
+        _messages.add(_Msg('assistant', e.message));
+      });
+      _scrollToEnd();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => msg.confirming = false);
+    }
+  }
+
+  void _cancelPending(_Msg msg) {
+    setState(() {
+      msg.pendingAction = null;
+      _messages.add(_Msg('assistant', 'No problem — I won\'t do that.'));
+    });
   }
 
   void _scrollToEnd() {
@@ -297,7 +365,79 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
             ),
           ),
         ),
+        if (m.pendingAction != null) _confirmCard(m),
       ],
+    );
+  }
+
+  /// Confirmation card the user must act on before the AI runs the action.
+  Widget _confirmCard(_Msg m) {
+    final pending = m.pendingAction!;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      width: MediaQuery.of(context).size.width * 0.78,
+      child: LFCard(
+        borderColor: LFColors.teal,
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.verified_user_outlined,
+                    size: 18, color: LFColors.teal),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Confirm this action',
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700, color: LFColors.ink),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              pending.summary,
+              style: const TextStyle(color: LFColors.slate),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed:
+                        m.confirming ? null : () => _cancelPending(m),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: LFColors.slate,
+                      side: const BorderSide(color: LFColors.border),
+                      minimumSize: const Size.fromHeight(44),
+                    ),
+                    child: const Text('Cancel'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: m.confirming ? null : () => _confirm(m),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(44),
+                    ),
+                    child: m.confirming
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white),
+                          )
+                        : const Text('Confirm'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 

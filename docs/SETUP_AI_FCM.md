@@ -46,6 +46,14 @@ Railway redeploys automatically. Done — the mobile AI Assistant tab now works.
 - The seeded customer `+639170000001` (Juan dela Cruz) has **unlimited** AI
   actions; everyone else gets `AI_ACTION_LIMIT` actions per day (resets daily).
 
+### Confirmation flow (actions require a button tap)
+- `POST /ai/chat` never executes an action directly. When the model wants to
+  join/leave a queue or create/cancel a reservation, the response includes a
+  `pendingAction { tool, args, summary }` and nothing is changed yet.
+- The app shows a **Confirm** button. On tap it calls `POST /ai/confirm` with
+  that `pendingAction`, which executes the action and counts it against the
+  daily limit. Read-only lookups still run automatically.
+
 ---
 
 ## Part 2 — Push notifications (Firebase Cloud Messaging)

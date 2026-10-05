@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -23,17 +24,32 @@ interface ToolCall {
   function: { name: string; arguments: string };
 }
 
+/** An action the AI proposed but that needs user confirmation. */
+export interface PendingAction {
+  tool: string; // e.g. "join_queue"
+  args: Record<string, unknown>; // the raw arguments the model picked
+  summary: string; // human-readable description shown to the user
+}
+
 export interface AiChatResult {
   reply: string;
   actionsUsed: number;
   actionLimit: number | null; // null = unlimited
-  // Businesses the assistant referenced, so the app can show rich cards.
   suggestions: {
     id: string;
     name: string;
     category: string;
     rating: number;
   }[];
+  // When set, the client must show a Confirm button. The user presses it to
+  // call POST /ai/confirm with this payload, which executes the action.
+  pendingAction: PendingAction | null;
+}
+
+export interface AiConfirmResult {
+  reply: string;
+  actionsUsed: number;
+  actionLimit: number | null;
 }
 
 @Injectable()
@@ -42,7 +58,6 @@ export class AiService {
   private readonly model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
   private readonly actionLimit = Number(process.env.AI_ACTION_LIMIT ?? 5);
 
-  // Lightweight in-memory rate limiter: max requests per customer per window.
   private readonly rate = new Map<string, { count: number; resetAt: number }>();
   private static readonly RATE_MAX = 20;
   private static readonly RATE_WINDOW_MS = 60_000;
@@ -53,7 +68,6 @@ export class AiService {
     private readonly reservations: ReservationService,
   ) {}
 
-  // "YYYY-MM-DD" in UTC — used to decide when the daily action count resets.
   private static utcDayKey(d: Date): string {
     return d.toISOString().slice(0, 10);
   }
@@ -76,6 +90,27 @@ export class AiService {
     entry.count += 1;
   }
 
+  private async getCustomerLimits(customerId: string) {
+    const customer = await this.prisma.customer.findUnique({
+      where: { id: customerId },
+      select: {
+        name: true,
+        aiActionsUsed: true,
+        aiActionsDate: true,
+        aiUnlimited: true,
+      },
+    });
+    if (!customer) throw new ForbiddenException('Unknown customer');
+    const unlimited = customer.aiUnlimited;
+    const today = AiService.utcDayKey(new Date());
+    const sameDay =
+      customer.aiActionsDate != null &&
+      AiService.utcDayKey(customer.aiActionsDate) === today;
+    const actionsUsed = sameDay ? customer.aiActionsUsed : 0;
+    return { customer, unlimited, actionsUsed };
+  }
+
+  // ─── Chat (read-only tools execute; action tools become pendingAction) ───
   async chat(
     customerId: string,
     message: string,
@@ -89,27 +124,8 @@ export class AiService {
     }
     this.checkRate(customerId);
 
-    const customer = await this.prisma.customer.findUnique({
-      where: { id: customerId },
-      select: {
-        name: true,
-        aiActionsUsed: true,
-        aiActionsDate: true,
-        aiUnlimited: true,
-      },
-    });
-    if (!customer) {
-      throw new ForbiddenException('Unknown customer');
-    }
-
-    const unlimited = customer.aiUnlimited;
-    // The action limit resets each UTC day. If the stored counter belongs to
-    // an earlier day (or was never set), start today fresh at 0.
-    const today = AiService.utcDayKey(new Date());
-    const sameDay =
-      customer.aiActionsDate != null &&
-      AiService.utcDayKey(customer.aiActionsDate) === today;
-    let actionsUsed = sameDay ? customer.aiActionsUsed : 0;
+    const { customer, unlimited, actionsUsed } =
+      await this.getCustomerLimits(customerId);
     const suggestions = new Map<string, AiChatResult['suggestions'][number]>();
 
     const messages: ChatMessage[] = [
@@ -118,12 +134,10 @@ export class AiService {
       { role: 'user', content: message },
     ];
 
-    // Tool-calling loop. Cap iterations so a misbehaving model can't spin.
     for (let turn = 0; turn < 6; turn++) {
       const data = await this.callOpenAi(apiKey, messages);
       const choice = data?.choices?.[0]?.message as ChatMessage | undefined;
       if (!choice) break;
-
       messages.push(choice);
 
       const calls = choice.tool_calls ?? [];
@@ -133,12 +147,12 @@ export class AiService {
           actionsUsed,
           actionLimit: unlimited ? null : this.actionLimit,
           suggestions: [...suggestions.values()],
+          pendingAction: null,
         };
       }
 
-      // Execute each requested tool call and feed results back to the model.
       for (const call of calls) {
-        const name = call.function.name;
+        const toolName = call.function.name;
         let args: Record<string, unknown> = {};
         try {
           args = JSON.parse(call.function.arguments || '{}');
@@ -146,42 +160,43 @@ export class AiService {
           args = {};
         }
 
-        // Enforce the action limit before executing an action tool.
-        if (ACTION_TOOLS.has(name) && !unlimited) {
-          if (actionsUsed >= this.actionLimit) {
-            messages.push({
-              role: 'tool',
-              tool_call_id: call.id,
-              content: JSON.stringify({
-                error:
-                  'Action limit reached. The customer has used all their ' +
-                  'free AI actions and must perform this action manually.',
-              }),
-            });
-            continue;
+        // ── ACTION TOOL → propose, don't execute ──────────────────────
+        if (ACTION_TOOLS.has(toolName)) {
+          // Check the limit BEFORE even proposing.
+          if (!unlimited && actionsUsed >= this.actionLimit) {
+            return {
+              reply:
+                "You've used all your free AI actions for today. You can " +
+                'still perform this action manually in the app.',
+              actionsUsed,
+              actionLimit: this.actionLimit,
+              suggestions: [...suggestions.values()],
+              pendingAction: null,
+            };
           }
+          // Return the proposed action to the client for confirmation.
+          return {
+            reply:
+              choice.content?.trim() ||
+              this.summarizeAction(toolName, args),
+            actionsUsed,
+            actionLimit: unlimited ? null : this.actionLimit,
+            suggestions: [...suggestions.values()],
+            pendingAction: {
+              tool: toolName,
+              args,
+              summary: this.summarizeAction(toolName, args),
+            },
+          };
         }
 
+        // ── READ-ONLY TOOL → execute immediately ─────────────────────
         const result = await this.runTool(
-          name,
+          toolName,
           args,
           customerId,
           suggestions,
         );
-
-        // Count a successful action against the daily limit + persist, stamping
-        // the current UTC day so the counter resets automatically tomorrow.
-        if (ACTION_TOOLS.has(name) && !unlimited && result.ok) {
-          actionsUsed += 1;
-          await this.prisma.customer.update({
-            where: { id: customerId },
-            data: {
-              aiActionsUsed: actionsUsed,
-              aiActionsDate: new Date(),
-            },
-          });
-        }
-
         messages.push({
           role: 'tool',
           tool_call_id: call.id,
@@ -191,12 +206,84 @@ export class AiService {
     }
 
     return {
-      reply:
-        "I wasn't able to finish that. Could you rephrase or try again?",
+      reply: "I wasn't able to finish that. Could you rephrase or try again?",
       actionsUsed,
       actionLimit: unlimited ? null : this.actionLimit,
       suggestions: [...suggestions.values()],
+      pendingAction: null,
     };
+  }
+
+  // ─── Confirm (user pressed the Confirm button → execute the action) ─────
+  async confirm(
+    customerId: string,
+    pending: PendingAction,
+  ): Promise<AiConfirmResult> {
+    this.checkRate(customerId);
+    if (!ACTION_TOOLS.has(pending.tool)) {
+      throw new BadRequestException('Invalid action tool.');
+    }
+
+    const { unlimited, actionsUsed: usedBefore } =
+      await this.getCustomerLimits(customerId);
+    let actionsUsed = usedBefore;
+
+    if (!unlimited && actionsUsed >= this.actionLimit) {
+      throw new ForbiddenException(
+        "You've used all your free AI actions for today.",
+      );
+    }
+
+    const suggestions = new Map<string, AiChatResult['suggestions'][number]>();
+    const result = await this.runTool(
+      pending.tool,
+      pending.args,
+      customerId,
+      suggestions,
+    );
+
+    if (!result.ok) {
+      return {
+        reply: `That didn't work: ${result.error ?? 'unknown error'}. Please try again.`,
+        actionsUsed,
+        actionLimit: unlimited ? null : this.actionLimit,
+      };
+    }
+
+    // Count the action.
+    if (!unlimited) {
+      actionsUsed += 1;
+      await this.prisma.customer.update({
+        where: { id: customerId },
+        data: { aiActionsUsed: actionsUsed, aiActionsDate: new Date() },
+      });
+    }
+
+    return {
+      reply: `Done! ${pending.summary}`,
+      actionsUsed,
+      actionLimit: unlimited ? null : this.actionLimit,
+    };
+  }
+
+  // ─── Helpers ────────────────────────────────────────────────────────────
+
+  private summarizeAction(
+    tool: string,
+    args: Record<string, unknown>,
+  ): string {
+    switch (tool) {
+      case 'join_queue':
+        return 'Join the queue for you.';
+      case 'leave_queue':
+        return 'Leave your current queue.';
+      case 'create_reservation':
+        return 'Book that reservation slot for you.';
+      case 'cancel_reservation':
+        return 'Cancel your reservation.';
+      default:
+        return `Perform the action: ${tool}.`;
+    }
   }
 
   private systemPrompt(name: string | null): string {
@@ -205,19 +292,21 @@ export class AiService {
       'walk-in queues and make reservations at local businesses in the',
       'Philippines. Be concise, friendly, and practical.',
       name ? `The customer's name is ${name}.` : '',
-      'Use the provided tools to look up real data and to take actions on the',
-      "customer's behalf (joining a queue, booking, cancelling). Never invent",
+      'Use read-only tools (search_businesses, get_my_activity,',
+      'get_available_slots) freely to look up real data. Never invent',
       'business names, IDs, wait times, or slots — always call a tool first.',
-      'Before taking an action, make sure you have the right IDs from',
-      'search_businesses or get_my_activity. For reservations, you must get a',
-      'real slot from get_available_slots before calling create_reservation.',
+      'When the user asks you to take an action (join a queue, make a',
+      'reservation, cancel, etc.), call the appropriate action tool.',
+      'The system will ask the user to confirm before executing it, so',
+      'feel free to call action tools when the user expresses intent.',
+      'For reservations, always get a real slot from get_available_slots',
+      'before calling create_reservation.',
       'Keep replies short (2-4 sentences) and mention next steps.',
     ]
       .filter(Boolean)
       .join(' ');
   }
 
-  // --- OpenAI REST call (no SDK dependency) --------------------------------
   private async callOpenAi(
     apiKey: string,
     messages: ChatMessage[],
@@ -249,7 +338,6 @@ export class AiService {
     return (await res.json()) as { choices?: { message: ChatMessage }[] };
   }
 
-  // --- Tool executor -------------------------------------------------------
   private async runTool(
     name: string,
     args: Record<string, unknown>,
