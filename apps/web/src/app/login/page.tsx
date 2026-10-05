@@ -122,6 +122,21 @@ export default function LoginPage() {
         <p className="mt-4 text-center text-xs text-slate-400">
           Demo: owner@clinic.test / password123
         </p>
+        <p className="mt-4 text-center text-xs text-slate-400">
+          By using LineFree, you agree to the{' '}
+          <a href="/legal/terms" className="font-semibold text-[var(--accent)] hover:underline">
+            Terms
+          </a>{' '}
+          and{' '}
+          <a href="/legal/privacy" className="font-semibold text-[var(--accent)] hover:underline">
+            Privacy Policy
+          </a>
+          . See{' '}
+          <a href="/legal/data" className="font-semibold text-[var(--accent)] hover:underline">
+            how your data is stored
+          </a>
+          .
+        </p>
       </div>
     </div>
   );

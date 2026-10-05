@@ -1,0 +1,201 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../api_client.dart';
+import '../auth_service.dart';
+import '../theme.dart';
+import 'login_screen.dart';
+
+/// Create an account: name + phone -> mock OTP -> verify (signs in on success).
+class RegisterScreen extends StatefulWidget {
+  const RegisterScreen({super.key});
+
+  @override
+  State<RegisterScreen> createState() => _RegisterScreenState();
+}
+
+class _RegisterScreenState extends State<RegisterScreen> {
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
+  final _code = TextEditingController();
+
+  bool _otpSent = false;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _sendCode() async {
+    if (_phone.text.trim().isEmpty) {
+      setState(() => _error = 'Please enter your phone number.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await context.read<AuthService>().requestOtp(_phone.text.trim());
+      setState(() => _otpSent = true);
+    } on ApiException catch (e) {
+      setState(() => _error = e.message);
+    } catch (_) {
+      setState(() => _error = 'Could not send the code. Check your connection.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _verify() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await context.read<AuthService>().verifyOtp(
+            _phone.text.trim(),
+            _code.text.trim(),
+            name: _name.text.trim(),
+          );
+      // Auth state change bubbles up to _Root which shows the main shell.
+    } on ApiException catch (e) {
+      setState(() => _error = e.message);
+    } catch (_) {
+      setState(() => _error = 'Verification failed. Try again.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Create an account')),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 8),
+              const Text(
+                'Join LineFree',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: LFColors.ink,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Skip the line at your favorite spots.',
+                style: TextStyle(color: LFColors.slate),
+              ),
+              const SizedBox(height: 28),
+
+              const _FieldLabel('Full name'),
+              TextField(
+                controller: _name,
+                enabled: !_otpSent,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(hintText: 'e.g. Sarah Santos'),
+              ),
+              const SizedBox(height: 16),
+
+              const _FieldLabel('Phone number'),
+              TextField(
+                controller: _phone,
+                enabled: !_otpSent,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(hintText: '+63 917 000 0000'),
+              ),
+
+              if (_otpSent) ...[
+                const SizedBox(height: 16),
+                const _FieldLabel('Verification code'),
+                TextField(
+                  controller: _code,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    hintText: '6-digit code',
+                    helperText: 'Demo code: 123456',
+                  ),
+                ),
+              ],
+
+              if (_error != null) ...[
+                const SizedBox(height: 14),
+                Text(_error!, style: const TextStyle(color: LFColors.danger)),
+              ],
+
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: _busy ? null : (_otpSent ? _verify : _sendCode),
+                child: Text(
+                  _busy
+                      ? 'Please wait…'
+                      : _otpSent
+                          ? 'Verify & continue'
+                          : 'Send code',
+                ),
+              ),
+              if (_otpSent && !_busy)
+                TextButton(
+                  onPressed: () => setState(() {
+                    _otpSent = false;
+                    _error = null;
+                  }),
+                  child: const Text('Edit details'),
+                ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    'Already have an account? ',
+                    style: TextStyle(color: LFColors.slate),
+                  ),
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
+                    ),
+                    child: const Text(
+                      'Log in',
+                      style: TextStyle(
+                        color: LFColors.teal,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  final String text;
+  const _FieldLabel(this.text);
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontWeight: FontWeight.w600,
+          color: LFColors.ink,
+        ),
+      ),
+    );
+  }
+}

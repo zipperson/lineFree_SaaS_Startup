@@ -19,6 +19,9 @@ class Business {
   final String name;
   final String? description;
   final String? address;
+  final String category;
+  final double rating;
+  final String? imageUrl;
   final List<Service> services;
   final List<QueueInfo> queues;
   final List<ResourceInfo> resources;
@@ -28,16 +31,25 @@ class Business {
     required this.name,
     this.description,
     this.address,
+    this.category = 'Other',
+    this.rating = 0,
+    this.imageUrl,
     this.services = const [],
     this.queues = const [],
     this.resources = const [],
   });
+
+  bool get hasQueue => queues.isNotEmpty;
+  bool get hasReservations => resources.isNotEmpty;
 
   factory Business.fromJson(Map<String, dynamic> j) => Business(
         id: j['id'] as String,
         name: j['name'] as String,
         description: j['description'] as String?,
         address: j['address'] as String?,
+        category: (j['category'] ?? 'Other') as String,
+        rating: ((j['rating'] ?? 0) as num).toDouble(),
+        imageUrl: j['imageUrl'] as String?,
         services: ((j['services'] as List?) ?? [])
             .map((s) => Service.fromJson(s as Map<String, dynamic>))
             .toList(),

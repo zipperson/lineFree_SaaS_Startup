@@ -3,10 +3,14 @@ import 'package:provider/provider.dart';
 import '../api_client.dart';
 import '../auth_service.dart';
 import '../models.dart';
+import '../theme.dart';
+import '../widgets.dart';
 import 'booking_screen.dart';
 import 'ticket_screen.dart';
 
-/// Business detail. Queues can be joined (M2); resources can be booked (M3).
+/// Business detail screen (hero image, join/reserve CTAs, about, services,
+/// reviews, report-an-issue). Preserves the queue-join + booking + complaint
+/// flows from the original screen.
 class BusinessScreen extends StatefulWidget {
   final Business business;
   const BusinessScreen({super.key, required this.business});
@@ -16,29 +20,32 @@ class BusinessScreen extends StatefulWidget {
 }
 
 class _BusinessScreenState extends State<BusinessScreen> {
-  String? _joiningQueueId;
+  bool _joining = false;
 
-  void _openBooking(ResourceInfo resource) {
+  void _openBooking([ResourceInfo? resource]) {
+    final res = resource ?? widget.business.resources.first;
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => BookingScreen(resource: resource)),
+      MaterialPageRoute(builder: (_) => BookingScreen(resource: res)),
     );
   }
 
-  Future<void> _join(QueueInfo queue) async {
-    // If the business offers services, let the customer pick one first.
+  Future<void> _joinFirstQueue() async {
+    final b = widget.business;
+    if (b.queues.isEmpty) return;
+    final queue = b.queues.first;
+
     String? serviceId;
-    final services = widget.business.services;
-    if (services.isNotEmpty) {
+    if (b.services.isNotEmpty) {
       final picked = await showModalBottomSheet<_ServicePick>(
         context: context,
-        builder: (ctx) => _ServicePicker(services: services),
+        builder: (_) => _ServicePicker(services: b.services),
       );
-      if (picked == null) return; // cancelled
+      if (picked == null) return;
       serviceId = picked.serviceId;
     }
     if (!mounted) return;
 
-    setState(() => _joiningQueueId = queue.id);
+    setState(() => _joining = true);
     try {
       final res = await context.read<AuthService>().api.post('/queue/join', {
         'queueId': queue.id,
@@ -63,7 +70,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
             .showSnackBar(SnackBar(content: Text(e.message)));
       }
     } finally {
-      if (mounted) setState(() => _joiningQueueId = null);
+      if (mounted) setState(() => _joining = false);
     }
   }
 
@@ -71,60 +78,176 @@ class _BusinessScreenState extends State<BusinessScreen> {
   Widget build(BuildContext context) {
     final b = widget.business;
     return Scaffold(
-      appBar: AppBar(title: Text(b.name)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            expandedHeight: 220,
+            backgroundColor: LFColors.teal,
+            foregroundColor: Colors.white,
+            flexibleSpace: FlexibleSpaceBar(
+              background: _hero(b),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          b.category.toUpperCase(),
+                          style: const TextStyle(
+                            color: LFColors.teal,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                      RatingBadge(rating: b.rating),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    b.name,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: LFColors.ink,
+                    ),
+                  ),
+                  if (b.address != null) ...[
+                    const SizedBox(height: 4),
+                    Text(b.address!,
+                        style: const TextStyle(color: LFColors.slate)),
+                  ],
+                  const SizedBox(height: 20),
+
+                  if (b.hasQueue)
+                    FilledButton(
+                      onPressed: _joining ? null : _joinFirstQueue,
+                      child: _joining
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: Colors.white),
+                            )
+                          : const Text('Join Queue Now'),
+                    ),
+                  if (b.hasQueue && b.hasReservations)
+                    const SizedBox(height: 12),
+                  if (b.hasReservations)
+                    OutlinedButton(
+                      onPressed: () => _openBooking(),
+                      child: const Text('Make Reservation'),
+                    ),
+
+                  if (b.description != null) ...[
+                    const SizedBox(height: 24),
+                    const _Heading('About'),
+                    const SizedBox(height: 8),
+                    Text(
+                      b.description!,
+                      style: const TextStyle(
+                        color: LFColors.slate,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+
+                  if (b.services.isNotEmpty) ...[
+                    const SizedBox(height: 24),
+                    const _Heading('Services Available'),
+                    const SizedBox(height: 8),
+                    ...b.services.map(
+                      (s) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: LFCard(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 14),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  s.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: LFColors.ink,
+                                  ),
+                                ),
+                              ),
+                              const Icon(Icons.check_circle,
+                                  color: LFColors.success, size: 20),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 24),
+                  const _Heading('Customer Reviews'),
+                  const SizedBox(height: 8),
+                  _mockReview(b),
+
+                  const SizedBox(height: 24),
+                  OutlinedButton.icon(
+                    onPressed: _openComplaint,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: LFColors.slate,
+                      side: const BorderSide(color: LFColors.border),
+                    ),
+                    icon: const Icon(Icons.flag_outlined),
+                    label: const Text('Report an issue'),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _hero(Business b) {
+    final fallback = Container(
+      color: const Color(0xFFE6F6F3),
+      child: Icon(categoryIcon(b.category), size: 72, color: LFColors.teal),
+    );
+    if (b.imageUrl == null) return fallback;
+    return Image.network(
+      b.imageUrl!,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => fallback,
+      loadingBuilder: (c, child, p) => p == null ? child : fallback,
+    );
+  }
+
+  Widget _mockReview(Business b) {
+    return LFCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (b.description != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(b.description!),
-            ),
-          if (b.address != null)
-            Text(b.address!, style: const TextStyle(color: Colors.grey)),
-          const SizedBox(height: 16),
-          if (b.queues.isNotEmpty) ...[
-            const _SectionHeader('Queues'),
-            ...b.queues.map(
-              (q) => Card(
-                child: ListTile(
-                  leading: const Icon(Icons.people_outline),
-                  title: Text(q.name),
-                  subtitle: const Text('Join to get a ticket'),
-                  trailing: _joiningQueueId == q.id
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.chevron_right),
-                  onTap: _joiningQueueId == null ? () => _join(q) : null,
-                ),
+          Row(
+            children: [
+              const Expanded(
+                child: Text('Alex M.',
+                    style: TextStyle(fontWeight: FontWeight.w700)),
               ),
-            ),
-            const SizedBox(height: 16),
-          ],
-          if (b.resources.isNotEmpty) ...[
-            const _SectionHeader('Bookable'),
-            ...b.resources.map(
-              (r) => Card(
-                child: ListTile(
-                  leading: const Icon(Icons.event_available_outlined),
-                  title: Text(r.name),
-                  subtitle: const Text('Reserve a time slot'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _openBooking(r),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-          ],
-          const Divider(),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: _openComplaint,
-            icon: const Icon(Icons.flag_outlined),
-            label: const Text('Report an issue'),
+              RatingBadge(rating: 5.0),
+            ],
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            '“Amazing experience! The live wait-time estimate was spot on — '
+            'I walked in right as my turn arrived.”',
+            style: TextStyle(color: LFColors.slate, height: 1.4),
           ),
         ],
       ),
@@ -136,6 +259,22 @@ class _BusinessScreenState extends State<BusinessScreen> {
       context: context,
       isScrollControlled: true,
       builder: (_) => _ComplaintSheet(business: widget.business),
+    );
+  }
+}
+
+class _Heading extends StatelessWidget {
+  final String text;
+  const _Heading(this.text);
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w800,
+        color: LFColors.ink,
+      ),
     );
   }
 }
@@ -195,8 +334,6 @@ class _ComplaintSheetState extends State<_ComplaintSheet> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    // Keep the sheet within the screen and let its content scroll when the
-    // keyboard is up, otherwise the Column overflows in a scroll-controlled sheet.
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -208,37 +345,28 @@ class _ComplaintSheetState extends State<_ComplaintSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Report an issue',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+              Text('Report an issue',
+                  style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 4),
-              Text(
-                'About ${widget.business.name}',
-                style: const TextStyle(color: Colors.grey),
-              ),
+              Text('About ${widget.business.name}',
+                  style: const TextStyle(color: LFColors.slate)),
               const SizedBox(height: 16),
               TextField(
                 controller: _subject,
-                decoration: const InputDecoration(
-                  labelText: 'Subject',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: const InputDecoration(labelText: 'Subject'),
                 textInputAction: TextInputAction.next,
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _message,
-                decoration: const InputDecoration(
-                  labelText: 'What went wrong?',
-                  border: OutlineInputBorder(),
-                ),
+                decoration:
+                    const InputDecoration(labelText: 'What went wrong?'),
                 minLines: 3,
                 maxLines: 6,
               ),
               if (_error != null) ...[
                 const SizedBox(height: 8),
-                Text(_error!, style: const TextStyle(color: Colors.red)),
+                Text(_error!, style: const TextStyle(color: LFColors.danger)),
               ],
               const SizedBox(height: 16),
               FilledButton(
@@ -310,27 +438,6 @@ class _ServicePicker extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final String text;
-  const _SectionHeader(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        text.toUpperCase(),
-        style: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
-          color: Colors.grey,
-          letterSpacing: 1,
         ),
       ),
     );

@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../api_client.dart';
 import '../auth_service.dart';
+import '../theme.dart';
+import 'register_screen.dart';
+import 'legal_screen.dart';
 
+/// Log in with phone number + mock OTP code.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -11,9 +15,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _phoneCtrl = TextEditingController(text: '+639170000001');
-  final _codeCtrl = TextEditingController(text: '123456');
-  final _nameCtrl = TextEditingController();
+  final _phone = TextEditingController();
+  final _code = TextEditingController();
 
   bool _otpSent = false;
   bool _busy = false;
@@ -21,26 +24,29 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
-    _phoneCtrl.dispose();
-    _codeCtrl.dispose();
-    _nameCtrl.dispose();
+    _phone.dispose();
+    _code.dispose();
     super.dispose();
   }
 
-  Future<void> _sendOtp() async {
+  Future<void> _sendCode() async {
+    if (_phone.text.trim().isEmpty) {
+      setState(() => _error = 'Please enter your phone number.');
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await context.read<AuthService>().requestOtp(_phoneCtrl.text.trim());
+      await context.read<AuthService>().requestOtp(_phone.text.trim());
       setState(() => _otpSent = true);
     } on ApiException catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
-      setState(() => _error = 'Could not send code. Check your connection.');
+      setState(() => _error = 'Could not send the code. Check your connection.');
     } finally {
-      setState(() => _busy = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -50,12 +56,9 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = null;
     });
     try {
-      await context.read<AuthService>().verifyOtp(
-            _phoneCtrl.text.trim(),
-            _codeCtrl.text.trim(),
-            name: _nameCtrl.text.trim(),
-          );
-      // AuthService notifies -> root router swaps to Home.
+      await context
+          .read<AuthService>()
+          .verifyOtp(_phone.text.trim(), _code.text.trim());
     } on ApiException catch (e) {
       setState(() => _error = e.message);
     } catch (_) {
@@ -68,96 +71,146 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(title: const Text('Log into account')),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Image.asset(
-                    'assets/logo.png',
-                    width: 96,
-                    height: 96,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'LineFree',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Skip the line.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey),
-                ),
-                const SizedBox(height: 32),
-                TextField(
-                  controller: _phoneCtrl,
-                  enabled: !_otpSent,
-                  keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(
-                    labelText: 'Phone number',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                if (_otpSent) ...[
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _codeCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Verification code',
-                      helperText: 'Demo code: 123456',
-                      border: OutlineInputBorder(),
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 8),
+                    const _FieldLabel('Phone number'),
+                    TextField(
+                      controller: _phone,
+                      enabled: !_otpSent,
+                      keyboardType: TextInputType.phone,
+                      decoration:
+                          const InputDecoration(hintText: '+63 917 000 0000'),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Your name (optional)',
-                      border: OutlineInputBorder(),
+                    if (_otpSent) ...[
+                      const SizedBox(height: 16),
+                      const _FieldLabel('Verification code'),
+                      TextField(
+                        controller: _code,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          hintText: 'Enter code',
+                          helperText: 'Demo code: 123456',
+                        ),
+                      ),
+                    ],
+                    if (_error != null) ...[
+                      const SizedBox(height: 14),
+                      Text(_error!,
+                          style: const TextStyle(color: LFColors.danger)),
+                    ],
+                    const SizedBox(height: 24),
+                    FilledButton(
+                      onPressed:
+                          _busy ? null : (_otpSent ? _verify : _sendCode),
+                      child: Text(
+                        _busy
+                            ? 'Please wait…'
+                            : _otpSent
+                                ? 'Log in'
+                                : 'Send code',
+                      ),
                     ),
-                  ),
-                ],
-                if (_error != null) ...[
-                  const SizedBox(height: 16),
-                  Text(_error!, style: const TextStyle(color: Colors.red)),
-                ],
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: _busy
-                      ? null
-                      : _otpSent
-                          ? _verify
-                          : _sendOtp,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text(
-                      _busy
-                          ? 'Please wait…'
-                          : _otpSent
-                              ? 'Verify & continue'
-                              : 'Send code',
+                    if (_otpSent && !_busy)
+                      TextButton(
+                        onPressed: () => setState(() {
+                          _otpSent = false;
+                          _error = null;
+                        }),
+                        child: const Text('Use a different number'),
+                      ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text(
+                          "Don't have an account? ",
+                          style: TextStyle(color: LFColors.slate),
+                        ),
+                        GestureDetector(
+                          onTap: () => Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                                builder: (_) => const RegisterScreen()),
+                          ),
+                          child: const Text(
+                            'Sign up',
+                            style: TextStyle(
+                              color: LFColors.teal,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
+                  ],
                 ),
-                if (_otpSent && !_busy)
-                  TextButton(
-                    onPressed: () => setState(() {
-                      _otpSent = false;
-                      _error = null;
-                    }),
-                    child: const Text('Use a different number'),
-                  ),
-              ],
+              ),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16, left: 24, right: 24),
+              child: _LegalFooter(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  final String text;
+  const _FieldLabel(this.text);
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text(
+        text,
+        style:
+            const TextStyle(fontWeight: FontWeight.w600, color: LFColors.ink),
+      ),
+    );
+  }
+}
+
+class _LegalFooter extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      alignment: WrapAlignment.center,
+      children: [
+        const Text(
+          'By using LineFree, you agree to the ',
+          style: TextStyle(color: LFColors.slate, fontSize: 12),
+        ),
+        _link(context, 'Terms', LegalDoc.terms),
+        const Text(' and ',
+            style: TextStyle(color: LFColors.slate, fontSize: 12)),
+        _link(context, 'Privacy Policy', LegalDoc.privacy),
+        const Text('.', style: TextStyle(color: LFColors.slate, fontSize: 12)),
+      ],
+    );
+  }
+
+  Widget _link(BuildContext context, String label, LegalDoc doc) {
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => LegalScreen(doc: doc)),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: LFColors.teal,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );

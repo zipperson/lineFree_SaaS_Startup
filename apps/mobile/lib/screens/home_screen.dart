@@ -3,8 +3,11 @@ import 'package:provider/provider.dart';
 import '../api_client.dart';
 import '../auth_service.dart';
 import '../models.dart';
+import '../theme.dart';
+import '../widgets.dart';
 import 'business_screen.dart';
 
+/// Home tab: greeting, search, category chips, and nearby business cards.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -13,9 +16,19 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  List<Business> _businesses = [];
+  List<Business> _all = [];
   bool _loading = true;
   String? _error;
+  String _query = '';
+  String _category = 'All';
+
+  static const _categories = [
+    'All',
+    'Restaurants',
+    'Salons',
+    'Clinics',
+    'Sports',
+  ];
 
   @override
   void initState() {
@@ -32,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final api = context.read<AuthService>().api;
       final data = await api.get('/businesses') as List;
       setState(() {
-        _businesses = data
+        _all = data
             .map((b) => Business.fromJson((b as Map).cast<String, dynamic>()))
             .toList();
         _loading = false;
@@ -50,95 +63,256 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  List<Business> get _filtered {
+    final q = _query.trim().toLowerCase();
+    return _all.where((b) {
+      final catOk = _category == 'All' || b.category == _category;
+      final qOk = q.isEmpty ||
+          b.name.toLowerCase().contains(q) ||
+          b.category.toLowerCase().contains(q) ||
+          (b.address ?? '').toLowerCase().contains(q);
+      return catOk && qOk;
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 12,
-        title: Row(
-          children: [
-            Image.asset('assets/logo.png', width: 28, height: 28),
-            const SizedBox(width: 8),
-            const Text('LineFree'),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'My activity',
-            icon: const Icon(Icons.receipt_long),
-            onPressed: () => Navigator.of(context).pushNamed('/activity'),
+    final name = auth.customer?.name?.split(' ').first ?? 'there';
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Welcome back',
+                      style: TextStyle(color: LFColors.slate)),
+                  Text(
+                    'Hello, $name 👋',
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: LFColors.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    onChanged: (v) => setState(() => _query = v),
+                    decoration: const InputDecoration(
+                      prefixIcon: Icon(Icons.search, color: LFColors.slate),
+                      hintText: 'Search services, salons, clinics...',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    height: 40,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _categories.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      itemBuilder: (_, i) => CategoryChip(
+                        label: _categories[i],
+                        selected: _category == _categories[i],
+                        onTap: () =>
+                            setState(() => _category = _categories[i]),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  const SectionTitle('Nearby Businesses'),
+                  const SizedBox(height: 12),
+                ],
+              ),
+            ),
           ),
-          IconButton(
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout),
-            onPressed: () => auth.logout(),
-          ),
+          ..._buildListSlivers(),
+          const SliverToBoxAdapter(child: SizedBox(height: 16)),
         ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: _buildBody(),
       ),
     );
   }
 
-  Widget _buildBody() {
+  List<Widget> _buildListSlivers() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return [
+        const SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.only(top: 60),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        ),
+      ];
     }
     if (_error != null) {
-      return ListView(
-        children: [
-          const SizedBox(height: 80),
-          Center(child: Text(_error!)),
-          const SizedBox(height: 12),
-          Center(
-            child: FilledButton(onPressed: _load, child: const Text('Retry')),
-          ),
-        ],
-      );
-    }
-    if (_businesses.isEmpty) {
-      return ListView(
-        children: const [
-          SizedBox(height: 80),
-          Center(child: Text('No businesses available yet.')),
-        ],
-      );
-    }
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: _businesses.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, i) {
-        final b = _businesses[i];
-        return Card(
-          child: ListTile(
-            title: Text(
-              b.name,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      return [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 60),
+            child: Column(
               children: [
-                if (b.address != null) Text(b.address!),
-                const SizedBox(height: 4),
-                Text(
-                  '${b.queues.length} queue(s) · ${b.resources.length} bookable',
-                  style: const TextStyle(color: Colors.grey, fontSize: 12),
-                ),
+                Text(_error!),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: _load, child: const Text('Retry')),
               ],
             ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => BusinessScreen(business: b),
-              ),
-            ),
           ),
-        );
-      },
+        ),
+      ];
+    }
+    final items = _filtered;
+    if (items.isEmpty) {
+      return const [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.only(top: 60),
+            child: Center(child: Text('No businesses match your search.')),
+          ),
+        ),
+      ];
+    }
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        sliver: SliverList.separated(
+          itemCount: items.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 14),
+          itemBuilder: (_, i) => BusinessCard(business: items[i]),
+        ),
+      ),
+    ];
+  }
+}
+
+/// A business card with image, category, rating, wait pill, and actions.
+class BusinessCard extends StatelessWidget {
+  final Business business;
+  const BusinessCard({super.key, required this.business});
+
+  void _open(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => BusinessScreen(business: business)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b = business;
+    return LFCard(
+      onTap: () => _open(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _Thumb(business: b),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            b.category.toUpperCase(),
+                            style: const TextStyle(
+                              color: LFColors.teal,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                        RatingBadge(rating: b.rating),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      b.name,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: LFColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    _waitPill(b),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              if (b.hasQueue)
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () => _open(context),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(44),
+                    ),
+                    child: const Text('Join Queue'),
+                  ),
+                ),
+              if (b.hasQueue && b.hasReservations) const SizedBox(width: 10),
+              if (b.hasReservations)
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => _open(context),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(44),
+                    ),
+                    child: const Text('Reserve'),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _waitPill(Business b) {
+    // Mock wait indicator derived from rating so cards feel alive.
+    if (b.rating >= 4.85) return InfoPill.available();
+    final mins = b.hasQueue ? (10 + ((b.name.length % 4) * 5)) : 15;
+    return InfoPill.wait('~$mins min wait');
+  }
+}
+
+class _Thumb extends StatelessWidget {
+  final Business business;
+  const _Thumb({required this.business});
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(12);
+    final placeholder = Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        color: const Color(0xFFE6F6F3),
+        borderRadius: radius,
+      ),
+      child: Icon(categoryIcon(business.category), color: LFColors.teal),
+    );
+    if (business.imageUrl == null) return placeholder;
+    return ClipRRect(
+      borderRadius: radius,
+      child: Image.network(
+        business.imageUrl!,
+        width: 64,
+        height: 64,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => placeholder,
+        loadingBuilder: (c, child, p) => p == null ? child : placeholder,
+      ),
     );
   }
 }
