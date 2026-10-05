@@ -73,48 +73,90 @@ The API side already reads `FCM_SERVICE_ACCOUNT_PATH`; the mobile side now has
    (the `apps/api/.gitignore` already ignores `.env`; also add `secrets/`).
 4. Local: in `apps/api/.env` set an absolute path:
    `FCM_SERVICE_ACCOUNT_PATH="C:/Users/marco/.../apps/api/secrets/fcm.json"`
-5. Railway: the filesystem is ephemeral, so instead of a file either:
-   - paste the JSON contents into a variable and write it to a temp file at
-     boot (ask and I'll add that loader), **or**
-   - mount it as a file via a Railway volume.
-   For a demo, local file + local API is simplest.
+5. Railway: the filesystem is ephemeral, so a committed file won't persist.
+   The server now also reads the raw JSON from an env var (done — see
+   `notification.service.ts`). In Railway → API service → Variables, add
+   `FCM_SERVICE_ACCOUNT_JSON` = the ENTIRE contents of your service-account
+   JSON (one value; multi-line is fine). It takes precedence over
+   `FCM_SERVICE_ACCOUNT_PATH`. Leave the PATH var unset on Railway.
 
 Restart the API. You should see `FCM initialized.` in the logs instead of
 `FCM disabled`.
 
-### 3. Mobile side — connect the app to Firebase
-Install the FlutterFire CLI once, then configure:
+### 3. Mobile side — FCM is Android/iOS only (disabled by default)
 
-```powershell
-dart pub global activate flutterfire_cli
-cd apps/mobile
-flutter pub get
-flutterfire configure
+**Why disabled by default:** `firebase_core` declares Windows support but its
+bundled C++ SDK does not build cleanly on this machine (corrupt ZIP + CMake
+policy errors). Since FCM only runs on Android/iOS anyway, the Firebase
+packages are commented out in `apps/mobile/pubspec.yaml` so the **Windows/
+desktop target builds** for UI testing. `lib/push_service.dart` is a safe no-op
+in this state, and `android/app/google-services.json` is already committed.
+
+To build the **Android (or iOS) app WITH push**:
+
+1. In `apps/mobile/pubspec.yaml`, uncomment:
+   ```yaml
+   firebase_core: ^3.6.0
+   firebase_messaging: ^15.1.3
+   ```
+2. `flutter pub get`
+3. Regenerate the Firebase config (only if you don't still have
+   `android/app/google-services.json`):
+   ```powershell
+   flutterfire configure --platforms=android
+   ```
+4. Replace the body of `lib/push_service.dart` with the real implementation
+   below, then build for a device:
+   ```powershell
+   flutter run -d <android-device> --dart-define=API_URL=http://<your-LAN-ip>:3001
+   ```
+
+Real `PushService` body (Android/iOS):
+
+```dart
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'api_client.dart';
+
+class PushService {
+  static bool _initialized = false;
+  static bool get _supported =>
+      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+
+  static Future<void> initApp() async {
+    if (!_supported || _initialized) return;
+    try {
+      await Firebase.initializeApp(); // Android reads google-services.json
+      _initialized = true;
+    } catch (e) {
+      debugPrint('PushService: Firebase not configured ($e)');
+    }
+  }
+
+  static Future<void> registerForCustomer(ApiClient api) async {
+    if (!_supported || !_initialized) return;
+    try {
+      final m = FirebaseMessaging.instance;
+      await m.requestPermission();
+      final token = await m.getToken();
+      if (token != null) await api.post('/me/fcm-token', {'token': token});
+      m.onTokenRefresh.listen((t) => api.post('/me/fcm-token', {'token': t}));
+    } catch (e) {
+      debugPrint('PushService.registerForCustomer failed: $e');
+    }
+  }
+}
 ```
 
-`flutterfire configure`:
-- asks which Firebase project to use (pick the one from step 1),
-- registers the Android (and iOS) app,
-- generates `lib/firebase_options.dart` and the native config
-  (`android/app/google-services.json`, iOS plist).
+The Android Gradle Google-Services plugin is already wired
+(`android/app/build.gradle.kts` + `android/settings.gradle.kts`). On first
+launch the app asks for notification permission, grabs the token, and registers
+it via `POST /me/fcm-token`. Queue "call next" / reservation events then push.
 
-Then update `PushService.initApp()` to pass the generated options (I can do this
-once the file exists), and run:
-
-```powershell
-flutter run --dart-define=API_URL=http://<your-LAN-ip>:3001
-```
-
-On first launch the app asks for notification permission, grabs the FCM token,
-and registers it via `POST /me/fcm-token`. Call-next / reservation events then
-push to the device.
-
-### Android note
-FCM on Android needs the Google Services Gradle plugin. `flutterfire configure`
-usually sets this up; if the build complains, add to
-`android/app/build.gradle`: `apply plugin: 'com.google.gms.google-services'`
-and the classpath in `android/build.gradle`. I can wire these once the config
-files are generated.
+> Do NOT run `-d windows` with the Firebase packages uncommented — it will fail
+> to build. Keep them commented for desktop UI testing.
 
 ---
 
