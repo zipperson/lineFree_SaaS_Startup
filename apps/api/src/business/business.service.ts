@@ -1,10 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ActivityService } from '../activity/activity.service.js';
 import type { UpdateBusinessDto } from './dto/business.dto.js';
 
 @Injectable()
 export class BusinessService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly activity: ActivityService,
+  ) {}
 
   async getProfile(businessId: string) {
     const business = await this.prisma.business.findUnique({
@@ -46,11 +50,19 @@ export class BusinessService {
         data: rows.map((h) => ({ ...h, businessId })),
       }),
     ]);
+    void this.activity.record(
+      businessId,
+      'BUSINESS_HOURS_UPDATED',
+      rows.length > 0
+        ? `Operating hours updated (${rows.length} open day${rows.length === 1 ? '' : 's'})`
+        : 'Operating hours cleared',
+      'Owner',
+    );
     return this.getProfile(businessId);
   }
 
-  updateProfile(businessId: string, dto: UpdateBusinessDto) {
-    return this.prisma.business.update({
+  async updateProfile(businessId: string, dto: UpdateBusinessDto) {
+    const updated = await this.prisma.business.update({
       where: { id: businessId },
       data: {
         ...(dto.name !== undefined ? { name: dto.name } : {}),
@@ -70,5 +82,17 @@ export class BusinessService {
         logoUrl: true,
       },
     });
+    const fields = (
+      ['name', 'description', 'address', 'phone', 'logoUrl'] as const
+    ).filter((f) => dto[f] !== undefined);
+    void this.activity.record(
+      businessId,
+      'BUSINESS_PROFILE_UPDATED',
+      fields.length > 0
+        ? `Business profile updated (${fields.join(', ')})`
+        : 'Business profile updated',
+      'Owner',
+    );
+    return updated;
   }
 }

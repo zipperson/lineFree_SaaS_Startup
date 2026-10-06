@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/lib/auth-context';
 
 interface NavLeaf {
@@ -14,7 +14,8 @@ interface NavLeaf {
 interface NavGroup {
   label: string;
   icon: ReactNode;
-  basePath: string; // used to decide if the group is "active"/expanded
+  basePath: string; // group is "active" when the path starts with this
+  href?: string; // optional overview page for the group header
   children: { href: string; label: string; icon: ReactNode }[];
 }
 type NavItem = NavLeaf | NavGroup;
@@ -22,6 +23,9 @@ type NavItem = NavLeaf | NavGroup;
 function isGroup(i: NavItem): i is NavGroup {
   return (i as NavGroup).children !== undefined;
 }
+
+const COLLAPSED_KEY = 'lf_sidebar_collapsed';
+const EXPANDED_KEY = 'lf_sidebar_expanded';
 
 export function Sidebar({
   mobileOpen = false,
@@ -34,13 +38,60 @@ export function Sidebar({
   const pathname = usePathname();
   const isOwner = account?.role === 'OWNER';
 
+  // Icon-rail collapse (desktop only), persisted.
+  const [collapsed, setCollapsed] = useState(false);
+  // Which tree groups are expanded, persisted by group label.
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    try {
+      setCollapsed(window.localStorage.getItem(COLLAPSED_KEY) === '1');
+      const raw = window.localStorage.getItem(EXPANDED_KEY);
+      if (raw) setExpanded(JSON.parse(raw) as Record<string, boolean>);
+    } catch {
+      // ignore unavailable/corrupt storage
+    }
+    setHydrated(true);
+  }, []);
+
+  const toggleCollapsed = useCallback(() => {
+    setCollapsed((c) => {
+      const next = !c;
+      try {
+        window.localStorage.setItem(COLLAPSED_KEY, next ? '1' : '0');
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleGroup = useCallback((label: string, fallbackOpen: boolean) => {
+    setExpanded((prev) => {
+      const current = prev[label] ?? fallbackOpen;
+      const next = { ...prev, [label]: !current };
+      try {
+        window.localStorage.setItem(EXPANDED_KEY, JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  }, []);
+
   const nav: NavItem[] = [
     {
       label: 'Live Dashboard',
       icon: <IconLive />,
       basePath: '/dashboard/live',
+      href: '/dashboard/live',
       children: [
-        { href: '/dashboard/live/queues', label: 'Live Queues', icon: <IconList /> },
+        {
+          href: '/dashboard/live/queues',
+          label: 'Live Queues',
+          icon: <IconList />,
+        },
         {
           href: '/dashboard/live/reservations',
           label: 'Live Reservations',
@@ -52,8 +103,13 @@ export function Sidebar({
       label: 'Services Manager',
       icon: <IconServices />,
       basePath: '/dashboard/services',
+      href: '/dashboard/services',
       children: [
-        { href: '/dashboard/services/services', label: 'Services', icon: <IconServices /> },
+        {
+          href: '/dashboard/services/services',
+          label: 'Services',
+          icon: <IconServices />,
+        },
         {
           href: '/dashboard/services/reservations',
           label: 'Reservations',
@@ -75,8 +131,15 @@ export function Sidebar({
           },
         ]
       : []),
-    { href: '/dashboard/statistics', label: 'Daily Statistics', icon: <IconStats /> },
+    {
+      href: '/dashboard/statistics',
+      label: 'Daily Statistics',
+      icon: <IconStats />,
+    },
   ];
+
+  // When collapsed to the icon rail, groups render as icon-only links.
+  const railMode = collapsed;
 
   return (
     <>
@@ -84,21 +147,23 @@ export function Sidebar({
       <div
         onClick={onClose}
         className={`fixed inset-0 z-30 bg-black/40 transition-opacity lg:hidden ${
-          mobileOpen
-            ? 'opacity-100'
-            : 'pointer-events-none opacity-0'
+          mobileOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
         aria-hidden="true"
       />
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col bg-[var(--sidebar)] text-slate-300 transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col bg-[var(--sidebar)] text-slate-300 transition-all duration-200 lg:static lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        } ${railMode ? 'w-64 lg:w-[72px]' : 'w-64'}`}
       >
-        {/* Logo */}
-        <div className="flex items-center gap-2 px-6 py-5">
-          <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-white">
+        {/* Logo + collapse toggle */}
+        <div
+          className={`flex items-center gap-2 py-5 ${
+            railMode ? 'px-4 lg:justify-center' : 'px-6'
+          }`}
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
             <Image
               src="/logo.png"
               alt="LineFree"
@@ -108,10 +173,41 @@ export function Sidebar({
               priority
             />
           </span>
-          <span className="text-lg font-bold text-white">LineFree</span>
+          <span
+            className={`text-lg font-bold text-white ${
+              railMode ? 'lg:hidden' : ''
+            }`}
+          >
+            LineFree
+          </span>
+          {/* Desktop-only rail toggle */}
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className={`ml-auto hidden h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-white/10 hover:text-white lg:flex ${
+              railMode ? 'lg:hidden' : ''
+            }`}
+          >
+            <IconCollapse />
+          </button>
         </div>
 
-        {/* Nav */}
+        {/* Expand button shown when in rail mode (desktop) */}
+        {railMode && (
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label="Expand sidebar"
+            title="Expand sidebar"
+            className="mx-auto mb-2 hidden h-8 w-8 items-center justify-center rounded-md text-slate-400 hover:bg-white/10 hover:text-white lg:flex"
+          >
+            <IconExpand />
+          </button>
+        )}
+
+        {/* Nav tree */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
           {nav.map((item) =>
             isGroup(item) ? (
@@ -119,7 +215,16 @@ export function Sidebar({
                 key={item.label}
                 group={item}
                 pathname={pathname}
+                rail={railMode}
+                // Default: expanded when the group contains the active route.
+                open={
+                  expanded[item.label] ?? pathname.startsWith(item.basePath)
+                }
+                onToggle={() =>
+                  toggleGroup(item.label, pathname.startsWith(item.basePath))
+                }
                 onNavigate={onClose}
+                hydrated={hydrated}
               />
             ) : (
               <NavLink
@@ -127,75 +232,159 @@ export function Sidebar({
                 href={item.href}
                 label={item.label}
                 icon={item.icon}
-                active={pathname === item.href || pathname.startsWith(item.href + '/')}
+                rail={railMode}
+                active={
+                  pathname === item.href ||
+                  pathname.startsWith(item.href + '/')
+                }
                 onNavigate={onClose}
               />
             ),
           )}
         </nav>
 
-      {/* User footer */}
-      <div className="border-t border-white/10 px-4 py-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-600 text-sm font-semibold text-white">
-            {(account?.name ?? account?.email ?? '?').slice(0, 1).toUpperCase()}
+        {/* User footer */}
+        <div className="border-t border-white/10 px-4 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-600 text-sm font-semibold text-white">
+              {(account?.name ?? account?.email ?? '?')
+                .slice(0, 1)
+                .toUpperCase()}
+            </div>
+            <div className={`min-w-0 flex-1 ${railMode ? 'lg:hidden' : ''}`}>
+              <p className="truncate text-sm font-medium text-white">
+                {account?.name ?? account?.email}
+              </p>
+              <p className="truncate text-xs text-slate-400">
+                {roleLabel(account?.role)}
+              </p>
+            </div>
+            <button
+              onClick={logout}
+              aria-label="Sign out"
+              className={`text-slate-400 hover:text-white ${
+                railMode ? 'lg:hidden' : ''
+              }`}
+              title="Sign out"
+            >
+              <IconLogout />
+            </button>
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-white">
-              {account?.name ?? account?.email}
-            </p>
-            <p className="truncate text-xs text-slate-400">
-              {account?.role === 'OWNER' ? 'Owner' : 'Staff'}
-            </p>
-          </div>
-          <button
-            onClick={logout}
-            aria-label="Sign out"
-            className="text-slate-400 hover:text-white"
-            title="Sign out"
-          >
-            <IconLogout />
-          </button>
         </div>
-      </div>
       </aside>
     </>
   );
 }
 
+function roleLabel(role?: string): string {
+  switch (role) {
+    case 'OWNER':
+      return 'Owner';
+    case 'MANAGER':
+      return 'Manager';
+    default:
+      return 'Staff';
+  }
+}
+
+/** A collapsible tree group: clickable header + chevron + indented children. */
 function NavGroupBlock({
   group,
   pathname,
+  open,
+  onToggle,
   onNavigate,
+  rail,
+  hydrated,
 }: {
   group: NavGroup;
   pathname: string;
+  open: boolean;
+  onToggle: () => void;
   onNavigate?: () => void;
+  rail: boolean;
+  hydrated: boolean;
 }) {
   const groupActive = pathname.startsWith(group.basePath);
+
+  // In rail mode the group collapses to a single icon linking to its overview.
+  if (rail) {
+    return (
+      <Link
+        href={group.href ?? group.children[0].href}
+        onClick={onNavigate}
+        title={group.label}
+        className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition lg:justify-center ${
+          groupActive
+            ? 'bg-[var(--sidebar-active)] text-white'
+            : 'text-slate-300 hover:bg-white/5 hover:text-white'
+        }`}
+      >
+        <span
+          className={groupActive ? 'text-[var(--accent)]' : 'text-slate-400'}
+        >
+          {group.icon}
+        </span>
+        <span className="lg:hidden">{group.label}</span>
+      </Link>
+    );
+  }
+
   return (
     <div>
       <div
-        className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${
+        className={`flex items-center rounded-lg ${
           groupActive ? 'text-white' : 'text-slate-300'
         }`}
       >
-        <span className="text-slate-400">{group.icon}</span>
-        {group.label}
+        {/* Header navigates to the group's overview page */}
+        <Link
+          href={group.href ?? group.children[0].href}
+          onClick={onNavigate}
+          className={`flex flex-1 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-white/5 hover:text-white ${
+            pathname === group.href
+              ? 'bg-[var(--sidebar-active)] text-white'
+              : ''
+          }`}
+        >
+          <span
+            className={groupActive ? 'text-[var(--accent)]' : 'text-slate-400'}
+          >
+            {group.icon}
+          </span>
+          {group.label}
+        </Link>
+        {/* Chevron toggles the subtree */}
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={`${open ? 'Collapse' : 'Expand'} ${group.label}`}
+          aria-expanded={open}
+          className="mr-1 flex h-7 w-7 items-center justify-center rounded-md text-slate-400 transition hover:bg-white/10 hover:text-white"
+        >
+          <IconChevron open={open} />
+        </button>
       </div>
-      <div className="mt-1 space-y-1 pl-4">
-        {group.children.map((c) => (
-          <NavLink
-            key={c.href}
-            href={c.href}
-            label={c.label}
-            icon={c.icon}
-            active={pathname === c.href || pathname.startsWith(c.href + '/')}
-            small
-            onNavigate={onNavigate}
-          />
-        ))}
-      </div>
+
+      {/* Children: hidden until hydrated to avoid a flash of the wrong state */}
+      {open && hydrated && (
+        <div className="mt-1 space-y-1 border-l border-white/10 pl-3 ml-4">
+          {group.children.map((c) => (
+            <NavLink
+              key={c.href}
+              href={c.href}
+              label={c.label}
+              icon={c.icon}
+              active={
+                pathname === c.href || pathname.startsWith(c.href + '/')
+              }
+              small
+              onNavigate={onNavigate}
+              rail={false}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -207,6 +396,7 @@ function NavLink({
   active,
   small,
   onNavigate,
+  rail,
 }: {
   href: string;
   label: string;
@@ -214,14 +404,16 @@ function NavLink({
   active: boolean;
   small?: boolean;
   onNavigate?: () => void;
+  rail?: boolean;
 }) {
   return (
     <Link
       href={href}
       onClick={onNavigate}
+      title={rail ? label : undefined}
       className={`flex items-center gap-3 rounded-lg px-3 py-2 ${
         small ? 'text-[13px]' : 'text-sm font-medium'
-      } transition ${
+      } transition ${rail ? 'lg:justify-center' : ''} ${
         active
           ? 'bg-[var(--sidebar-active)] text-white'
           : 'text-slate-300 hover:bg-white/5 hover:text-white'
@@ -230,7 +422,7 @@ function NavLink({
       <span className={active ? 'text-[var(--accent)]' : 'text-slate-400'}>
         {icon}
       </span>
-      {label}
+      <span className={rail ? 'lg:hidden' : ''}>{label}</span>
     </Link>
   );
 }
@@ -246,6 +438,34 @@ const sv = {
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
 };
+function IconChevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      {...sv}
+      width="16"
+      height="16"
+      className={`transition-transform ${open ? 'rotate-90' : ''}`}
+    >
+      <polyline points="9 18 15 12 9 6" />
+    </svg>
+  );
+}
+function IconCollapse() {
+  return (
+    <svg {...sv} width="16" height="16">
+      <polyline points="11 17 6 12 11 7" />
+      <polyline points="18 17 13 12 18 7" />
+    </svg>
+  );
+}
+function IconExpand() {
+  return (
+    <svg {...sv} width="16" height="16">
+      <polyline points="13 17 18 12 13 7" />
+      <polyline points="6 17 11 12 6 7" />
+    </svg>
+  );
+}
 function IconLive() {
   return (
     <svg {...sv}>

@@ -178,12 +178,21 @@ export interface ServiceBreakdownRow {
   count: number;
 }
 
+export type ActivityCategory =
+  | 'Reservations'
+  | 'Queues'
+  | 'Catalog'
+  | 'Complaints'
+  | 'Business'
+  | 'Other';
+
 export interface ActivityLogEntry {
   id: string;
   action: string;
   message: string;
   actor: string | null;
   createdAt: string;
+  category: ActivityCategory;
 }
 
 export interface StatsSummary {

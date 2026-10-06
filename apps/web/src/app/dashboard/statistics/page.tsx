@@ -6,7 +6,7 @@ import {
   getPeakHours,
   getStatsSummary,
 } from '@/lib/dashboard-api';
-import { getActivityLogs } from '@/lib/activity-api';
+import { ACTIVITY_CATEGORIES, getActivityLogs } from '@/lib/activity-api';
 import { useBusinessName } from '@/lib/use-business';
 import { useAuth } from '@/lib/auth-context';
 import { Card, PageHeader } from '@/components/ui';
@@ -18,6 +18,8 @@ const RANGES = [
   { label: '30 days', days: 30 },
 ];
 
+const LOG_FILTERS = ['All', ...ACTIVITY_CATEGORIES] as const;
+
 export default function StatisticsPage() {
   const businessName = useBusinessName();
   const { account } = useAuth();
@@ -26,6 +28,7 @@ export default function StatisticsPage() {
   const [summary, setSummary] = useState<StatsSummary | null>(null);
   const [hours, setHours] = useState<HourCount[]>([]);
   const [logs, setLogs] = useState<ActivityLogEntry[]>([]);
+  const [logCategory, setLogCategory] = useState<string>('All');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -43,12 +46,12 @@ export default function StatisticsPage() {
   // Owner-only activity log.
   useEffect(() => {
     if (!isOwner) return;
-    getActivityLogs(100)
+    getActivityLogs(100, logCategory)
       .then(setLogs)
       .catch(() => {
         /* non-owners get 403; ignore */
       });
-  }, [isOwner]);
+  }, [isOwner, logCategory]);
 
   const completionPct = summary
     ? Math.round(summary.completionRate * 100)
@@ -137,19 +140,51 @@ export default function StatisticsPage() {
           <h2 className="mb-1 text-lg font-semibold text-slate-900">
             Activity Log
           </h2>
-          <p className="mb-4 text-xs text-slate-400">
+          <p className="mb-3 text-xs text-slate-400">
             Recent reservation, service, walk-in, and complaint events.
           </p>
-          <ActivityLog logs={logs} />
+          <div
+            className="mb-4 flex flex-wrap gap-2"
+            role="group"
+            aria-label="Filter activity log by category"
+          >
+            {LOG_FILTERS.map((c) => (
+              <button
+                key={c}
+                onClick={() => setLogCategory(c)}
+                aria-pressed={logCategory === c}
+                className={`rounded-full px-3 py-1 text-xs font-medium ${
+                  logCategory === c
+                    ? 'bg-[var(--accent)] text-white'
+                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+          <ActivityLog logs={logs} category={logCategory} />
         </Card>
       )}
     </div>
   );
 }
 
-function ActivityLog({ logs }: { logs: ActivityLogEntry[] }) {
+function ActivityLog({
+  logs,
+  category,
+}: {
+  logs: ActivityLogEntry[];
+  category: string;
+}) {
   if (logs.length === 0) {
-    return <p className="text-sm text-slate-400">No activity recorded yet.</p>;
+    return (
+      <p className="text-sm text-slate-400">
+        {category === 'All'
+          ? 'No activity recorded yet.'
+          : `No ${category} activity recorded yet.`}
+      </p>
+    );
   }
   return (
     <ul className="divide-y divide-slate-50">
@@ -159,7 +194,7 @@ function ActivityLog({ logs }: { logs: ActivityLogEntry[] }) {
           <div className="min-w-0 flex-1">
             <p className="text-sm text-slate-700">{l.message}</p>
             <p className="text-xs text-slate-400">
-              {l.actor ? `${l.actor} · ` : ''}
+              {l.category} · {l.actor ? `${l.actor} · ` : ''}
               {formatLogTime(l.createdAt)}
             </p>
           </div>
