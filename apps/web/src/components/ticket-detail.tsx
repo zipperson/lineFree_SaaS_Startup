@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import {
+  callNext,
   completeTicket,
   getTicketDetail,
   noShowTicket,
@@ -126,6 +127,7 @@ export function TicketDetailView({
     ticket.status !== 'DONE' &&
     ticket.status !== 'CANCELLED' &&
     ticket.status !== 'NO_SHOW';
+  const isWaiting = ticket?.status === 'WAITING';
   const canServe = ticket?.status === 'CALLED';
   const canComplete = ticket?.status === 'SERVING';
 
@@ -133,11 +135,6 @@ export function TicketDetailView({
     return (
       <Card>
         <p className="text-sm text-red-700">{error}</p>
-        {onBack && (
-          <div className="mt-4">
-            <GhostButton onClick={onBack}>{backLabel}</GhostButton>
-          </div>
-        )}
       </Card>
     );
   }
@@ -152,6 +149,11 @@ export function TicketDetailView({
 
   return (
     <>
+      {onBack && (
+        <div className="mb-4">
+          <GhostButton onClick={onBack}>{backLabel}</GhostButton>
+        </div>
+      )}
       {error && (
         <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
@@ -261,7 +263,14 @@ export function TicketDetailView({
               <span />
             )}
             <div className="flex gap-2">
-              {onBack && <GhostButton onClick={onBack}>{backLabel}</GhostButton>}
+              {isWaiting && (
+                <PrimaryButton
+                  disabled={busy}
+                  onClick={() => act(() => callNext(ticket.queue.id))}
+                >
+                  Call Next
+                </PrimaryButton>
+              )}
               {canServe && (
                 <PrimaryButton
                   disabled={busy}
@@ -286,45 +295,4 @@ export function TicketDetailView({
   );
 }
 
-/**
- * Modal wrapper around TicketDetailView (used by the Live Queues table).
- */
-export function TicketDetailModal({
-  ticketId,
-  onClose,
-  onChanged,
-}: {
-  ticketId: string;
-  onClose: () => void;
-  onChanged?: () => void;
-}) {
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/30 p-4 sm:p-8"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Ticket detail"
-    >
-      <div className="w-full max-w-4xl">
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-slate-900">
-              Ticket Detail Manager
-            </h2>
-            <p className="text-sm text-slate-500">
-              Review the status timeline, jot notes, and finalize checkout.
-            </p>
-          </div>
-          <GhostButton onClick={onClose}>Close</GhostButton>
-        </div>
-        <TicketDetailView
-          ticketId={ticketId}
-          backLabel="Close"
-          onBack={onClose}
-          onChanged={onChanged}
-          onDone={onClose}
-        />
-      </div>
-    </div>
-  );
-}
+

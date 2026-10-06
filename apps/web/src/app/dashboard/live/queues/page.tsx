@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type MouseEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import { ApiError } from '@/lib/api';
 import {
   addWalkIn,
@@ -22,7 +23,6 @@ import {
   PrimaryButton,
   StatusPill,
 } from '@/components/ui';
-import { TicketDetailModal } from '@/components/ticket-detail';
 import type {
   QueueDetail,
   QueueSummary,
@@ -38,6 +38,7 @@ function minutesSince(iso: string): number {
 
 export default function LiveQueuesPage() {
   const businessName = useBusinessName();
+  const router = useRouter();
   const [queues, setQueues] = useState<QueueSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<QueueDetail | null>(null);
@@ -45,7 +46,6 @@ export default function LiveQueuesPage() {
   const [busy, setBusy] = useState(false);
   const [showWalkIn, setShowWalkIn] = useState(false);
   const [services, setServices] = useState<Service[]>([]);
-  const [detailTicketId, setDetailTicketId] = useState<string | null>(null);
 
   const { state } = useQueueSocket(selectedId);
 
@@ -231,7 +231,7 @@ export default function LiveQueuesPage() {
                     t.service?.name ?? detail?.queue.service?.name ?? '—'
                   }
                   busy={busy}
-                  onOpen={() => setDetailTicketId(t.id)}
+                  onOpen={() => router.push(`/dashboard/live/tickets/${t.id}`)}
                   onCallNow={() => selectedId && act(() => callNext(selectedId))}
                   onServe={() => act(() => serveTicket(t.id))}
                   onComplete={() => act(() => completeTicket(t.id))}
@@ -261,13 +261,6 @@ export default function LiveQueuesPage() {
         />
       )}
 
-      {detailTicketId && (
-        <TicketDetailModal
-          ticketId={detailTicketId}
-          onClose={() => setDetailTicketId(null)}
-          onChanged={() => selectedId && loadDetail(selectedId)}
-        />
-      )}
     </div>
   );
 }

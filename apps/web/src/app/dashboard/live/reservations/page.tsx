@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { ApiError } from '@/lib/api';
 import {
   acceptReservation,
@@ -21,7 +22,6 @@ import {
   PrimaryButton,
   StatusPill,
 } from '@/components/ui';
-import { ReservationDetailModal } from '@/components/reservation-detail';
 import type {
   AvailableSlot,
   BusinessReservation,
@@ -55,11 +55,14 @@ function customerLabel(r: BusinessReservation): string {
 
 export default function LiveReservationsPage() {
   const businessName = useBusinessName();
+  const router = useRouter();
   const [reservations, setReservations] = useState<BusinessReservation[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
-  const [detailId, setDetailId] = useState<string | null>(null);
+
+  const openDetail = (id: string) =>
+    router.push(`/dashboard/live/reservations/${id}`);
 
   const load = useCallback(() => {
     listBusinessReservations()
@@ -199,7 +202,7 @@ export default function LiveReservationsPage() {
                 <tr
                   key={r.id}
                   className="cursor-pointer border-b border-slate-50 hover:bg-slate-50"
-                  onClick={() => setDetailId(r.id)}
+                  onClick={() => openDetail(r.id)}
                   title="View reservation details"
                 >
                   <td className="py-3 font-semibold text-slate-900">
@@ -291,7 +294,7 @@ export default function LiveReservationsPage() {
                 <tr
                   key={r.id}
                   className="cursor-pointer border-b border-slate-50 hover:bg-slate-50"
-                  onClick={() => setDetailId(r.id)}
+                  onClick={() => openDetail(r.id)}
                   title="View reservation details"
                 >
                   <td className="py-3 font-medium text-slate-700">
@@ -358,13 +361,6 @@ export default function LiveReservationsPage() {
         />
       )}
 
-      {detailId && (
-        <ReservationDetailModal
-          reservationId={detailId}
-          onClose={() => setDetailId(null)}
-          onChanged={load}
-        />
-      )}
     </div>
   );
 }
