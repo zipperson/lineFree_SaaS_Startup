@@ -35,7 +35,15 @@ class LineFreeApp extends StatelessWidget {
     return MaterialApp(
       title: 'LineFree',
       debugShowCheckedModeBanner: false,
-      theme: buildLineFreeTheme(dyslexiaFont: settings.dyslexiaFont),
+      theme: buildLineFreeTheme(
+        dyslexiaFont: settings.dyslexiaFont,
+        brightness: Brightness.light,
+      ),
+      darkTheme: buildLineFreeTheme(
+        dyslexiaFont: settings.dyslexiaFont,
+        brightness: Brightness.dark,
+      ),
+      themeMode: settings.themeMode,
       builder: (context, child) {
         // Apply the user's accessibility text scale app-wide.
         final mq = MediaQuery.of(context);

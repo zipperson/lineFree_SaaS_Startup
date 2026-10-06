@@ -14,18 +14,47 @@ class LFColors {
   static const success = Color(0xFF12B76A);
   static const amber = Color(0xFFF79009);
   static const blueChip = Color(0xFFEFF4FF);
+
+  // Dark-theme surface equivalents.
+  static const inkDark = Color(0xFF0B0F17); // scaffold background (dark)
+  static const cardDark = Color(0xFF141A24); // cards / bars (dark)
+  static const borderDark = Color(0xFF273040);
+  static const textDark = Color(0xFFE5E7EB); // primary text (dark)
+  static const slateDark = Color(0xFF93A0B4); // secondary text (dark)
+
+  // Theme-aware resolvers: pass the BuildContext and get the right color for
+  // the active brightness. Used by shared widgets so surfaces flip in dark.
+  static bool _dark(BuildContext c) =>
+      Theme.of(c).brightness == Brightness.dark;
+  static Color surface(BuildContext c) => _dark(c) ? cardDark : card;
+  static Color background(BuildContext c) => _dark(c) ? inkDark : bg;
+  static Color text(BuildContext c) => _dark(c) ? textDark : ink;
+  static Color subtle(BuildContext c) => _dark(c) ? slateDark : slate;
+  static Color line(BuildContext c) => _dark(c) ? borderDark : border;
 }
 
 /// Builds the app ThemeData. `dyslexiaFont` swaps in a more readable,
 /// wider-tracking type treatment; `textScale` is applied at the MaterialApp
 /// level (see main.dart) via MediaQuery, not here.
-ThemeData buildLineFreeTheme({bool dyslexiaFont = false}) {
+ThemeData buildLineFreeTheme({
+  bool dyslexiaFont = false,
+  Brightness brightness = Brightness.light,
+}) {
+  final isDark = brightness == Brightness.dark;
+  final scaffoldBg = isDark ? LFColors.inkDark : LFColors.bg;
+  final surface = isDark ? LFColors.cardDark : LFColors.card;
+  final textColor = isDark ? LFColors.textDark : LFColors.ink;
+  final borderColor = isDark ? LFColors.borderDark : LFColors.border;
+
   final base = ThemeData(
     useMaterial3: true,
-    scaffoldBackgroundColor: LFColors.bg,
+    brightness: brightness,
+    scaffoldBackgroundColor: scaffoldBg,
     colorScheme: ColorScheme.fromSeed(
       seedColor: LFColors.teal,
       primary: LFColors.teal,
+      brightness: brightness,
+      surface: surface,
     ),
   );
 
@@ -35,26 +64,26 @@ ThemeData buildLineFreeTheme({bool dyslexiaFont = false}) {
   final textTheme = dyslexiaFont
       ? base.textTheme.apply(
           fontFamilyFallback: const ['Comic Sans MS', 'Verdana', 'Arial'],
-          bodyColor: LFColors.ink,
-          displayColor: LFColors.ink,
+          bodyColor: textColor,
+          displayColor: textColor,
         )
-      : base.textTheme.apply(bodyColor: LFColors.ink, displayColor: LFColors.ink);
+      : base.textTheme.apply(bodyColor: textColor, displayColor: textColor);
 
   return base.copyWith(
     textTheme: dyslexiaFont ? _spaced(textTheme) : textTheme,
-    appBarTheme: const AppBarTheme(
-      backgroundColor: LFColors.bg,
-      foregroundColor: LFColors.ink,
+    appBarTheme: AppBarTheme(
+      backgroundColor: scaffoldBg,
+      foregroundColor: textColor,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
     ),
     cardTheme: CardThemeData(
-      color: LFColors.card,
+      color: surface,
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: LFColors.border),
+        side: BorderSide(color: borderColor),
       ),
       margin: EdgeInsets.zero,
     ),
@@ -82,15 +111,15 @@ ThemeData buildLineFreeTheme({bool dyslexiaFont = false}) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white,
+      fillColor: surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: LFColors.border),
+        borderSide: BorderSide(color: borderColor),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: LFColors.border),
+        borderSide: BorderSide(color: borderColor),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),

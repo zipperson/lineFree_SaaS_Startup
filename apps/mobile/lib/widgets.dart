@@ -18,7 +18,7 @@ class LFCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: LFColors.card,
+      color: LFColors.surface(context),
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
@@ -27,7 +27,7 @@ class LFCard extends StatelessWidget {
           padding: padding,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: borderColor ?? LFColors.border),
+            border: Border.all(color: borderColor ?? LFColors.line(context)),
           ),
           child: child,
         ),
@@ -52,9 +52,9 @@ class RatingBadge extends StatelessWidget {
           const SizedBox(width: 2),
           Text(
             rating.toStringAsFixed(1),
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
-              color: LFColors.ink,
+              color: LFColors.text(context),
             ),
           ),
         ],
@@ -123,16 +123,16 @@ class CategoryChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
           decoration: BoxDecoration(
-            color: selected ? LFColors.teal : Colors.white,
+            color: selected ? LFColors.teal : LFColors.surface(context),
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: selected ? LFColors.teal : LFColors.border,
+              color: selected ? LFColors.teal : LFColors.line(context),
             ),
           ),
           child: Text(
             label,
             style: TextStyle(
-              color: selected ? Colors.white : LFColors.slate,
+              color: selected ? Colors.white : LFColors.subtle(context),
               fontWeight: FontWeight.w600,
               fontSize: 14,
             ),
@@ -151,10 +151,10 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 18,
         fontWeight: FontWeight.w800,
-        color: LFColors.ink,
+        color: LFColors.text(context),
       ),
     );
   }

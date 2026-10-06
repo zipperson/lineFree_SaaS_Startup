@@ -77,6 +77,24 @@ class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
 
+          _groupLabel('APPEARANCE'),
+          LFCard(
+            padding: EdgeInsets.zero,
+            child: SwitchListTile(
+              value: settings.isDark,
+              onChanged: settings.setDarkMode,
+              activeThumbColor: LFColors.teal,
+              title: const Text('Dark mode'),
+              subtitle: const Text('Use a dark theme throughout the app'),
+              secondary: Icon(
+                settings.isDark
+                    ? Icons.dark_mode_rounded
+                    : Icons.light_mode_rounded,
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+
           _groupLabel('ACCESSIBILITY'),
           LFCard(
             padding: EdgeInsets.zero,
