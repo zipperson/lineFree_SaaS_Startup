@@ -185,11 +185,23 @@ export default function LiveOverviewPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Live Dashboard"
-        subtitle="Everything happening right now — incoming queues and reservation requests."
-        businessName={businessName ?? undefined}
-      />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <PageHeader
+          title="Live Dashboard"
+          subtitle="Everything happening right now — incoming queues and reservation requests."
+          businessName={businessName ?? undefined}
+        />
+        <a
+          href="/monitor"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white transition hover:opacity-90"
+          title="Open a full-screen queue display for customers in your location"
+        >
+          <MonitorIcon />
+          Open Ticket Monitor
+        </a>
+      </div>
 
       {error && (
         <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -575,5 +587,23 @@ function StatCard({ label, value }: { label: string; value: string }) {
       <p className="text-sm text-slate-500">{label}</p>
       <p className="mt-2 text-3xl font-bold text-slate-900">{value}</p>
     </Card>
+  );
+}
+
+function MonitorIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="2" y="3" width="20" height="14" rx="2" />
+      <path d="M8 21h8M12 17v4" />
+    </svg>
   );
 }

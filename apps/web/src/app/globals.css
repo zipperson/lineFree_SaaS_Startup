@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Enable class-based dark mode: `.dark` on <html> toggles the variant. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* LineFree design tokens (from Figma) */
 :root {
   --background: #f6f7f9;      /* app light-gray background */
@@ -7,6 +10,22 @@
   --sidebar: #0f1420;         /* dark navy sidebar */
   --sidebar-active: #1b2233;  /* active/hover nav block */
   --accent: #6d4aff;          /* violet primary */
+  /* Semantic surface tokens (used by shared components) */
+  --surface: #ffffff;         /* cards / bars */
+  --surface-2: #f1f5f9;       /* subtle fills (slate-100-ish) */
+  --border: #e2e8f0;          /* slate-200 */
+}
+
+/* Dark theme overrides. Applied when <html class="dark">. */
+.dark {
+  --background: #0b0f17;
+  --foreground: #e5e7eb;
+  --sidebar: #0a0e16;
+  --sidebar-active: #1b2233;
+  --accent: #7c5cff;
+  --surface: #141a24;
+  --surface-2: #1e2633;
+  --border: #273040;
 }
 
 @theme inline {
@@ -15,6 +34,9 @@
   --color-sidebar: var(--sidebar);
   --color-sidebar-active: var(--sidebar-active);
   --color-accent: var(--accent);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border-token: var(--border);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -23,4 +45,37 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/*
+ * Dark-mode compatibility layer.
+ *
+ * Most pages were authored with hardcoded light utilities (bg-white,
+ * text-slate-*, border-slate-*). Rather than rewrite every page, we remap the
+ * common ones to the semantic dark tokens when `.dark` is active. Shared
+ * components (Card, buttons, sidebar) also carry explicit dark: classes, but
+ * this keeps one-off page markup consistent too.
+ */
+.dark .bg-white { background-color: var(--surface) !important; }
+.dark .bg-slate-50 { background-color: var(--surface-2) !important; }
+.dark .bg-slate-100 { background-color: var(--surface-2) !important; }
+
+.dark .text-slate-900 { color: #f1f5f9 !important; }
+.dark .text-slate-800 { color: #e5e7eb !important; }
+.dark .text-slate-700 { color: #cbd5e1 !important; }
+.dark .text-slate-600 { color: #aab4c4 !important; }
+.dark .text-slate-500 { color: #93a0b4 !important; }
+.dark .text-slate-400 { color: #7b8798 !important; }
+
+.dark .border-slate-200 { border-color: var(--border) !important; }
+.dark .border-slate-100 { border-color: var(--border) !important; }
+.dark .border-slate-50 { border-color: #1a2230 !important; }
+
+/* Hover fills that assume a white base */
+.dark .hover\:bg-slate-50:hover { background-color: var(--surface-2) !important; }
+.dark .hover\:bg-slate-100:hover { background-color: #243041 !important; }
+
+/* Divide borders used in lists */
+.dark .divide-slate-50 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1a2230 !important;
 }

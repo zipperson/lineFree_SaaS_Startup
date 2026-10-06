@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import { useTheme } from '@/lib/theme-context';
 
 interface NavLeaf {
   href: string;
@@ -35,6 +36,7 @@ export function Sidebar({
   onClose?: () => void;
 }) {
   const { account, logout } = useAuth();
+  const { theme, toggle: toggleTheme } = useTheme();
   const pathname = usePathname();
   const isOwner = account?.role === 'OWNER';
 
@@ -242,6 +244,30 @@ export function Sidebar({
             ),
           )}
         </nav>
+
+        {/* Theme toggle */}
+        <div className="px-3 pb-1">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={
+              theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            }
+            title={
+              theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+            }
+            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white ${
+              railMode ? 'lg:justify-center' : ''
+            }`}
+          >
+            <span className="text-slate-400">
+              {theme === 'dark' ? <IconSun /> : <IconMoon />}
+            </span>
+            <span className={railMode ? 'lg:hidden' : ''}>
+              {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            </span>
+          </button>
+        </div>
 
         {/* User footer */}
         <div className="border-t border-white/10 px-4 py-4">
@@ -516,6 +542,21 @@ function IconStats() {
       <line x1="18" y1="20" x2="18" y2="10" />
       <line x1="12" y1="20" x2="12" y2="4" />
       <line x1="6" y1="20" x2="6" y2="14" />
+    </svg>
+  );
+}
+function IconMoon() {
+  return (
+    <svg {...sv}>
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+  );
+}
+function IconSun() {
+  return (
+    <svg {...sv}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
     </svg>
   );
 }
