@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { getLiveCounts } from '@/lib/dashboard-api';
@@ -21,8 +22,6 @@ import {
   PrimaryButton,
   StatusPill,
 } from '@/components/ui';
-import { TicketDetailModal } from '@/components/ticket-detail';
-import { ReservationDetailModal } from '@/components/reservation-detail';
 import type {
   BusinessReservation,
   LiveCounts,
@@ -30,6 +29,10 @@ import type {
   TicketHistoryRow,
   TicketWithCustomer,
 } from '@/lib/types';
+
+// Dedicated detail-page routes opened from the Live Dashboard.
+const ticketHref = (id: string) => `/dashboard/live/tickets/${id}`;
+const reservationHref = (id: string) => `/dashboard/live/reservations/${id}`;
 
 interface QueueBundle {
   queue: QueueSummary;
@@ -71,6 +74,7 @@ function customerLabel(r: BusinessReservation): string {
  */
 export default function LiveOverviewPage() {
   const businessName = useBusinessName();
+  const router = useRouter();
   const { account } = useAuth();
   // Owners and managers can review the full history (incl. completed items).
   const canSeeHistory =
@@ -88,8 +92,6 @@ export default function LiveOverviewPage() {
   const [resHistory, setResHistory] = useState<BusinessReservation[]>([]);
   const [histLoading, setHistLoading] = useState(false);
   const [histError, setHistError] = useState<string | null>(null);
-  const [detailTicketId, setDetailTicketId] = useState<string | null>(null);
-  const [detailResId, setDetailResId] = useState<string | null>(null);
 
   const loadHistory = useCallback(() => {
     setHistLoading(true);
@@ -242,35 +244,46 @@ export default function LiveOverviewPage() {
                         {b.waiting.length} waiting · {b.active.length} in service
                       </p>
                     </div>
-                    <Link
-                      href="/dashboard/live/queues"
-                      className="text-xs font-semibold text-[var(--accent)] hover:underline"
-                    >
-                      Open
-                    </Link>
+                    {b.waiting[0] ? (
+                      <Link
+                        href={ticketHref(b.waiting[0].id)}
+                        className="text-xs font-semibold text-[var(--accent)] hover:underline"
+                      >
+                        Open next →
+                      </Link>
+                    ) : (
+                      <Link
+                        href="/dashboard/live/queues"
+                        className="text-xs font-semibold text-[var(--accent)] hover:underline"
+                      >
+                        Open
+                      </Link>
+                    )}
                   </div>
 
-                  {/* Next few waiting customers */}
+                  {/* Next few waiting customers — each opens its own ticket page */}
                   {b.waiting.length > 0 ? (
-                    <ul className="mt-3 space-y-2">
+                    <ul className="mt-3 space-y-1">
                       {b.waiting.slice(0, 3).map((t) => (
-                        <li
-                          key={t.id}
-                          className="flex items-center justify-between gap-3 text-sm"
-                        >
-                          <span className="min-w-0 truncate text-slate-700">
-                            <span className="font-semibold text-slate-900">
-                              #Q-{t.number}
-                            </span>{' '}
-                            {t.customer.name || t.customer.phone}
-                          </span>
-                          <span className="shrink-0 text-xs text-slate-400">
-                            {minutesSince(t.createdAt)} mins
-                          </span>
+                        <li key={t.id}>
+                          <Link
+                            href={ticketHref(t.id)}
+                            className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-slate-50"
+                          >
+                            <span className="min-w-0 truncate text-slate-700">
+                              <span className="font-semibold text-slate-900">
+                                #Q-{t.number}
+                              </span>{' '}
+                              {t.customer.name || t.customer.phone}
+                            </span>
+                            <span className="shrink-0 text-xs text-slate-400">
+                              {minutesSince(t.createdAt)} mins
+                            </span>
+                          </Link>
                         </li>
                       ))}
                       {b.waiting.length > 3 && (
-                        <li className="text-xs text-slate-400">
+                        <li className="px-2 text-xs text-slate-400">
                           +{b.waiting.length - 3} more waiting
                         </li>
                       )}
@@ -311,7 +324,10 @@ export default function LiveOverviewPage() {
                   key={r.id}
                   className="rounded-xl border border-slate-100 p-4"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
+                  <Link
+                    href={reservationHref(r.id)}
+                    className="-m-2 flex flex-wrap items-start justify-between gap-2 rounded-lg p-2 hover:bg-slate-50"
+                  >
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-900">
                         {customerLabel(r)}
@@ -322,7 +338,7 @@ export default function LiveOverviewPage() {
                       </p>
                     </div>
                     <StatusPill status={r.status} />
-                  </div>
+                  </Link>
                   <div className="mt-3 flex gap-2">
                     <GhostButton
                       tone="danger"
@@ -409,38 +425,17 @@ export default function LiveOverviewPage() {
               ) : histTab === 'queues' ? (
                 <TicketHistoryTable
                   rows={ticketHistory}
-                  onOpen={setDetailTicketId}
+                  onOpen={(id) => router.push(ticketHref(id))}
                 />
               ) : (
                 <ReservationHistoryTable
                   rows={resHistory}
-                  onOpen={setDetailResId}
+                  onOpen={(id) => router.push(reservationHref(id))}
                 />
               )}
             </div>
           )}
         </Card>
-      )}
-
-      {detailTicketId && (
-        <TicketDetailModal
-          ticketId={detailTicketId}
-          onClose={() => setDetailTicketId(null)}
-          onChanged={() => {
-            load();
-            loadHistory();
-          }}
-        />
-      )}
-      {detailResId && (
-        <ReservationDetailModal
-          reservationId={detailResId}
-          onClose={() => setDetailResId(null)}
-          onChanged={() => {
-            load();
-            loadHistory();
-          }}
-        />
       )}
     </div>
   );
