@@ -35,6 +35,7 @@ export type ReservationMinAggregateOutputType = {
   updatedAt: Date | null
   resourceId: string | null
   businessId: string | null
+  branchId: string | null
   customerId: string | null
 }
 
@@ -49,6 +50,7 @@ export type ReservationMaxAggregateOutputType = {
   updatedAt: Date | null
   resourceId: string | null
   businessId: string | null
+  branchId: string | null
   customerId: string | null
 }
 
@@ -63,6 +65,7 @@ export type ReservationCountAggregateOutputType = {
   updatedAt: number
   resourceId: number
   businessId: number
+  branchId: number
   customerId: number
   _all: number
 }
@@ -79,6 +82,7 @@ export type ReservationMinAggregateInputType = {
   updatedAt?: true
   resourceId?: true
   businessId?: true
+  branchId?: true
   customerId?: true
 }
 
@@ -93,6 +97,7 @@ export type ReservationMaxAggregateInputType = {
   updatedAt?: true
   resourceId?: true
   businessId?: true
+  branchId?: true
   customerId?: true
 }
 
@@ -107,6 +112,7 @@ export type ReservationCountAggregateInputType = {
   updatedAt?: true
   resourceId?: true
   businessId?: true
+  branchId?: true
   customerId?: true
   _all?: true
 }
@@ -194,6 +200,7 @@ export type ReservationGroupByOutputType = {
   updatedAt: Date
   resourceId: string
   businessId: string
+  branchId: string
   customerId: string | null
   _count: ReservationCountAggregateOutputType | null
   _min: ReservationMinAggregateOutputType | null
@@ -229,9 +236,11 @@ export type ReservationWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Reservation"> | Date | string
   resourceId?: Prisma.StringFilter<"Reservation"> | string
   businessId?: Prisma.StringFilter<"Reservation"> | string
+  branchId?: Prisma.StringFilter<"Reservation"> | string
   customerId?: Prisma.StringNullableFilter<"Reservation"> | string | null
   resource?: Prisma.XOR<Prisma.ResourceScalarRelationFilter, Prisma.ResourceWhereInput>
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
 }
 
@@ -246,9 +255,11 @@ export type ReservationOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   resourceId?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
   resource?: Prisma.ResourceOrderByWithRelationInput
   business?: Prisma.BusinessOrderByWithRelationInput
+  branch?: Prisma.BranchOrderByWithRelationInput
   customer?: Prisma.CustomerOrderByWithRelationInput
 }
 
@@ -267,9 +278,11 @@ export type ReservationWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Reservation"> | Date | string
   resourceId?: Prisma.StringFilter<"Reservation"> | string
   businessId?: Prisma.StringFilter<"Reservation"> | string
+  branchId?: Prisma.StringFilter<"Reservation"> | string
   customerId?: Prisma.StringNullableFilter<"Reservation"> | string | null
   resource?: Prisma.XOR<Prisma.ResourceScalarRelationFilter, Prisma.ResourceWhereInput>
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
 }, "id" | "resourceId_startTime">
 
@@ -284,6 +297,7 @@ export type ReservationOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   resourceId?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ReservationCountOrderByAggregateInput
   _max?: Prisma.ReservationMaxOrderByAggregateInput
@@ -304,6 +318,7 @@ export type ReservationScalarWhereWithAggregatesInput = {
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Reservation"> | Date | string
   resourceId?: Prisma.StringWithAggregatesFilter<"Reservation"> | string
   businessId?: Prisma.StringWithAggregatesFilter<"Reservation"> | string
+  branchId?: Prisma.StringWithAggregatesFilter<"Reservation"> | string
   customerId?: Prisma.StringNullableWithAggregatesFilter<"Reservation"> | string | null
 }
 
@@ -318,6 +333,7 @@ export type ReservationCreateInput = {
   updatedAt?: Date | string
   resource: Prisma.ResourceCreateNestedOneWithoutReservationsInput
   business: Prisma.BusinessCreateNestedOneWithoutReservationsInput
+  branch: Prisma.BranchCreateNestedOneWithoutReservationsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutReservationsInput
 }
 
@@ -332,6 +348,7 @@ export type ReservationUncheckedCreateInput = {
   updatedAt?: Date | string
   resourceId: string
   businessId: string
+  branchId: string
   customerId?: string | null
 }
 
@@ -346,6 +363,7 @@ export type ReservationUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resource?: Prisma.ResourceUpdateOneRequiredWithoutReservationsNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutReservationsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutReservationsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutReservationsNestedInput
 }
 
@@ -360,6 +378,7 @@ export type ReservationUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -374,6 +393,7 @@ export type ReservationCreateManyInput = {
   updatedAt?: Date | string
   resourceId: string
   businessId: string
+  branchId: string
   customerId?: string | null
 }
 
@@ -399,6 +419,7 @@ export type ReservationUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -428,6 +449,7 @@ export type ReservationCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   resourceId?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
 }
 
@@ -442,6 +464,7 @@ export type ReservationMaxOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   resourceId?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
 }
 
@@ -456,6 +479,7 @@ export type ReservationMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   resourceId?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
 }
 
@@ -498,6 +522,48 @@ export type ReservationUncheckedUpdateManyWithoutBusinessNestedInput = {
   connect?: Prisma.ReservationWhereUniqueInput | Prisma.ReservationWhereUniqueInput[]
   update?: Prisma.ReservationUpdateWithWhereUniqueWithoutBusinessInput | Prisma.ReservationUpdateWithWhereUniqueWithoutBusinessInput[]
   updateMany?: Prisma.ReservationUpdateManyWithWhereWithoutBusinessInput | Prisma.ReservationUpdateManyWithWhereWithoutBusinessInput[]
+  deleteMany?: Prisma.ReservationScalarWhereInput | Prisma.ReservationScalarWhereInput[]
+}
+
+export type ReservationCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.ReservationCreateWithoutBranchInput, Prisma.ReservationUncheckedCreateWithoutBranchInput> | Prisma.ReservationCreateWithoutBranchInput[] | Prisma.ReservationUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ReservationCreateOrConnectWithoutBranchInput | Prisma.ReservationCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.ReservationCreateManyBranchInputEnvelope
+  connect?: Prisma.ReservationWhereUniqueInput | Prisma.ReservationWhereUniqueInput[]
+}
+
+export type ReservationUncheckedCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.ReservationCreateWithoutBranchInput, Prisma.ReservationUncheckedCreateWithoutBranchInput> | Prisma.ReservationCreateWithoutBranchInput[] | Prisma.ReservationUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ReservationCreateOrConnectWithoutBranchInput | Prisma.ReservationCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.ReservationCreateManyBranchInputEnvelope
+  connect?: Prisma.ReservationWhereUniqueInput | Prisma.ReservationWhereUniqueInput[]
+}
+
+export type ReservationUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.ReservationCreateWithoutBranchInput, Prisma.ReservationUncheckedCreateWithoutBranchInput> | Prisma.ReservationCreateWithoutBranchInput[] | Prisma.ReservationUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ReservationCreateOrConnectWithoutBranchInput | Prisma.ReservationCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.ReservationUpsertWithWhereUniqueWithoutBranchInput | Prisma.ReservationUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.ReservationCreateManyBranchInputEnvelope
+  set?: Prisma.ReservationWhereUniqueInput | Prisma.ReservationWhereUniqueInput[]
+  disconnect?: Prisma.ReservationWhereUniqueInput | Prisma.ReservationWhereUniqueInput[]
+  delete?: Prisma.ReservationWhereUniqueInput | Prisma.ReservationWhereUniqueInput[]
+  connect?: Prisma.ReservationWhereUniqueInput | Prisma.ReservationWhereUniqueInput[]
+  update?: Prisma.ReservationUpdateWithWhereUniqueWithoutBranchInput | Prisma.ReservationUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.ReservationUpdateManyWithWhereWithoutBranchInput | Prisma.ReservationUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.ReservationScalarWhereInput | Prisma.ReservationScalarWhereInput[]
+}
+
+export type ReservationUncheckedUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.ReservationCreateWithoutBranchInput, Prisma.ReservationUncheckedCreateWithoutBranchInput> | Prisma.ReservationCreateWithoutBranchInput[] | Prisma.ReservationUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ReservationCreateOrConnectWithoutBranchInput | Prisma.ReservationCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.ReservationUpsertWithWhereUniqueWithoutBranchInput | Prisma.ReservationUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.ReservationCreateManyBranchInputEnvelope
+  set?: Prisma.ReservationWhereUniqueInput | Prisma.ReservationWhereUniqueInput[]
+  disconnect?: Prisma.ReservationWhereUniqueInput | Prisma.ReservationWhereUniqueInput[]
+  delete?: Prisma.ReservationWhereUniqueInput | Prisma.ReservationWhereUniqueInput[]
+  connect?: Prisma.ReservationWhereUniqueInput | Prisma.ReservationWhereUniqueInput[]
+  update?: Prisma.ReservationUpdateWithWhereUniqueWithoutBranchInput | Prisma.ReservationUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.ReservationUpdateManyWithWhereWithoutBranchInput | Prisma.ReservationUpdateManyWithWhereWithoutBranchInput[]
   deleteMany?: Prisma.ReservationScalarWhereInput | Prisma.ReservationScalarWhereInput[]
 }
 
@@ -599,6 +665,7 @@ export type ReservationCreateWithoutBusinessInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   resource: Prisma.ResourceCreateNestedOneWithoutReservationsInput
+  branch: Prisma.BranchCreateNestedOneWithoutReservationsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutReservationsInput
 }
 
@@ -612,6 +679,7 @@ export type ReservationUncheckedCreateWithoutBusinessInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   resourceId: string
+  branchId: string
   customerId?: string | null
 }
 
@@ -655,7 +723,62 @@ export type ReservationScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Reservation"> | Date | string
   resourceId?: Prisma.StringFilter<"Reservation"> | string
   businessId?: Prisma.StringFilter<"Reservation"> | string
+  branchId?: Prisma.StringFilter<"Reservation"> | string
   customerId?: Prisma.StringNullableFilter<"Reservation"> | string | null
+}
+
+export type ReservationCreateWithoutBranchInput = {
+  id?: string
+  startTime: Date | string
+  endTime: Date | string
+  status?: $Enums.ReservationStatus
+  guestName?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  resource: Prisma.ResourceCreateNestedOneWithoutReservationsInput
+  business: Prisma.BusinessCreateNestedOneWithoutReservationsInput
+  customer?: Prisma.CustomerCreateNestedOneWithoutReservationsInput
+}
+
+export type ReservationUncheckedCreateWithoutBranchInput = {
+  id?: string
+  startTime: Date | string
+  endTime: Date | string
+  status?: $Enums.ReservationStatus
+  guestName?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  resourceId: string
+  businessId: string
+  customerId?: string | null
+}
+
+export type ReservationCreateOrConnectWithoutBranchInput = {
+  where: Prisma.ReservationWhereUniqueInput
+  create: Prisma.XOR<Prisma.ReservationCreateWithoutBranchInput, Prisma.ReservationUncheckedCreateWithoutBranchInput>
+}
+
+export type ReservationCreateManyBranchInputEnvelope = {
+  data: Prisma.ReservationCreateManyBranchInput | Prisma.ReservationCreateManyBranchInput[]
+  skipDuplicates?: boolean
+}
+
+export type ReservationUpsertWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.ReservationWhereUniqueInput
+  update: Prisma.XOR<Prisma.ReservationUpdateWithoutBranchInput, Prisma.ReservationUncheckedUpdateWithoutBranchInput>
+  create: Prisma.XOR<Prisma.ReservationCreateWithoutBranchInput, Prisma.ReservationUncheckedCreateWithoutBranchInput>
+}
+
+export type ReservationUpdateWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.ReservationWhereUniqueInput
+  data: Prisma.XOR<Prisma.ReservationUpdateWithoutBranchInput, Prisma.ReservationUncheckedUpdateWithoutBranchInput>
+}
+
+export type ReservationUpdateManyWithWhereWithoutBranchInput = {
+  where: Prisma.ReservationScalarWhereInput
+  data: Prisma.XOR<Prisma.ReservationUpdateManyMutationInput, Prisma.ReservationUncheckedUpdateManyWithoutBranchInput>
 }
 
 export type ReservationCreateWithoutCustomerInput = {
@@ -669,6 +792,7 @@ export type ReservationCreateWithoutCustomerInput = {
   updatedAt?: Date | string
   resource: Prisma.ResourceCreateNestedOneWithoutReservationsInput
   business: Prisma.BusinessCreateNestedOneWithoutReservationsInput
+  branch: Prisma.BranchCreateNestedOneWithoutReservationsInput
 }
 
 export type ReservationUncheckedCreateWithoutCustomerInput = {
@@ -682,6 +806,7 @@ export type ReservationUncheckedCreateWithoutCustomerInput = {
   updatedAt?: Date | string
   resourceId: string
   businessId: string
+  branchId: string
 }
 
 export type ReservationCreateOrConnectWithoutCustomerInput = {
@@ -720,6 +845,7 @@ export type ReservationCreateWithoutResourceInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   business: Prisma.BusinessCreateNestedOneWithoutReservationsInput
+  branch: Prisma.BranchCreateNestedOneWithoutReservationsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutReservationsInput
 }
 
@@ -733,6 +859,7 @@ export type ReservationUncheckedCreateWithoutResourceInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   businessId: string
+  branchId: string
   customerId?: string | null
 }
 
@@ -772,6 +899,7 @@ export type ReservationCreateManyBusinessInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   resourceId: string
+  branchId: string
   customerId?: string | null
 }
 
@@ -785,6 +913,7 @@ export type ReservationUpdateWithoutBusinessInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resource?: Prisma.ResourceUpdateOneRequiredWithoutReservationsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutReservationsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutReservationsNestedInput
 }
 
@@ -798,6 +927,7 @@ export type ReservationUncheckedUpdateWithoutBusinessInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -811,6 +941,63 @@ export type ReservationUncheckedUpdateManyWithoutBusinessInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type ReservationCreateManyBranchInput = {
+  id?: string
+  startTime: Date | string
+  endTime: Date | string
+  status?: $Enums.ReservationStatus
+  guestName?: string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  resourceId: string
+  businessId: string
+  customerId?: string | null
+}
+
+export type ReservationUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  resource?: Prisma.ResourceUpdateOneRequiredWithoutReservationsNestedInput
+  business?: Prisma.BusinessUpdateOneRequiredWithoutReservationsNestedInput
+  customer?: Prisma.CustomerUpdateOneWithoutReservationsNestedInput
+}
+
+export type ReservationUncheckedUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  resourceId?: Prisma.StringFieldUpdateOperationsInput | string
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type ReservationUncheckedUpdateManyWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  startTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endTime?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumReservationStatusFieldUpdateOperationsInput | $Enums.ReservationStatus
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  resourceId?: Prisma.StringFieldUpdateOperationsInput | string
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -825,6 +1012,7 @@ export type ReservationCreateManyCustomerInput = {
   updatedAt?: Date | string
   resourceId: string
   businessId: string
+  branchId: string
 }
 
 export type ReservationUpdateWithoutCustomerInput = {
@@ -838,6 +1026,7 @@ export type ReservationUpdateWithoutCustomerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resource?: Prisma.ResourceUpdateOneRequiredWithoutReservationsNestedInput
   business?: Prisma.BusinessUpdateOneRequiredWithoutReservationsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutReservationsNestedInput
 }
 
 export type ReservationUncheckedUpdateWithoutCustomerInput = {
@@ -851,6 +1040,7 @@ export type ReservationUncheckedUpdateWithoutCustomerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ReservationUncheckedUpdateManyWithoutCustomerInput = {
@@ -864,6 +1054,7 @@ export type ReservationUncheckedUpdateManyWithoutCustomerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resourceId?: Prisma.StringFieldUpdateOperationsInput | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ReservationCreateManyResourceInput = {
@@ -876,6 +1067,7 @@ export type ReservationCreateManyResourceInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   businessId: string
+  branchId: string
   customerId?: string | null
 }
 
@@ -889,6 +1081,7 @@ export type ReservationUpdateWithoutResourceInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   business?: Prisma.BusinessUpdateOneRequiredWithoutReservationsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutReservationsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutReservationsNestedInput
 }
 
@@ -902,6 +1095,7 @@ export type ReservationUncheckedUpdateWithoutResourceInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -915,6 +1109,7 @@ export type ReservationUncheckedUpdateManyWithoutResourceInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -931,9 +1126,11 @@ export type ReservationSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   updatedAt?: boolean
   resourceId?: boolean
   businessId?: boolean
+  branchId?: boolean
   customerId?: boolean
   resource?: boolean | Prisma.ResourceDefaultArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Reservation$customerArgs<ExtArgs>
 }, ExtArgs["result"]["reservation"]>
 
@@ -948,9 +1145,11 @@ export type ReservationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   updatedAt?: boolean
   resourceId?: boolean
   businessId?: boolean
+  branchId?: boolean
   customerId?: boolean
   resource?: boolean | Prisma.ResourceDefaultArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Reservation$customerArgs<ExtArgs>
 }, ExtArgs["result"]["reservation"]>
 
@@ -965,9 +1164,11 @@ export type ReservationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   updatedAt?: boolean
   resourceId?: boolean
   businessId?: boolean
+  branchId?: boolean
   customerId?: boolean
   resource?: boolean | Prisma.ResourceDefaultArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Reservation$customerArgs<ExtArgs>
 }, ExtArgs["result"]["reservation"]>
 
@@ -982,23 +1183,27 @@ export type ReservationSelectScalar = {
   updatedAt?: boolean
   resourceId?: boolean
   businessId?: boolean
+  branchId?: boolean
   customerId?: boolean
 }
 
-export type ReservationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "startTime" | "endTime" | "status" | "guestName" | "notes" | "createdAt" | "updatedAt" | "resourceId" | "businessId" | "customerId", ExtArgs["result"]["reservation"]>
+export type ReservationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "startTime" | "endTime" | "status" | "guestName" | "notes" | "createdAt" | "updatedAt" | "resourceId" | "businessId" | "branchId" | "customerId", ExtArgs["result"]["reservation"]>
 export type ReservationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   resource?: boolean | Prisma.ResourceDefaultArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Reservation$customerArgs<ExtArgs>
 }
 export type ReservationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   resource?: boolean | Prisma.ResourceDefaultArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Reservation$customerArgs<ExtArgs>
 }
 export type ReservationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   resource?: boolean | Prisma.ResourceDefaultArgs<ExtArgs>
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Reservation$customerArgs<ExtArgs>
 }
 
@@ -1007,6 +1212,7 @@ export type $ReservationPayload<ExtArgs extends runtime.Types.Extensions.Interna
   objects: {
     resource: Prisma.$ResourcePayload<ExtArgs>
     business: Prisma.$BusinessPayload<ExtArgs>
+    branch: Prisma.$BranchPayload<ExtArgs>
     customer: Prisma.$CustomerPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1020,6 +1226,7 @@ export type $ReservationPayload<ExtArgs extends runtime.Types.Extensions.Interna
     updatedAt: Date
     resourceId: string
     businessId: string
+    branchId: string
     customerId: string | null
   }, ExtArgs["result"]["reservation"]>
   composites: {}
@@ -1417,6 +1624,7 @@ export interface Prisma__ReservationClient<T, Null = never, ExtArgs extends runt
   readonly [Symbol.toStringTag]: "PrismaPromise"
   resource<T extends Prisma.ResourceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ResourceDefaultArgs<ExtArgs>>): Prisma.Prisma__ResourceClient<runtime.Types.Result.GetResult<Prisma.$ResourcePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   business<T extends Prisma.BusinessDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessDefaultArgs<ExtArgs>>): Prisma.Prisma__BusinessClient<runtime.Types.Result.GetResult<Prisma.$BusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   customer<T extends Prisma.Reservation$customerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Reservation$customerArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1457,6 +1665,7 @@ export interface ReservationFieldRefs {
   readonly updatedAt: Prisma.FieldRef<"Reservation", 'DateTime'>
   readonly resourceId: Prisma.FieldRef<"Reservation", 'String'>
   readonly businessId: Prisma.FieldRef<"Reservation", 'String'>
+  readonly branchId: Prisma.FieldRef<"Reservation", 'String'>
   readonly customerId: Prisma.FieldRef<"Reservation", 'String'>
 }
     

@@ -9,6 +9,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Business.js'
+export type * from './models/Branch.js'
 export type * from './models/BusinessHours.js'
 export type * from './models/Staff.js'
 export type * from './models/Customer.js'

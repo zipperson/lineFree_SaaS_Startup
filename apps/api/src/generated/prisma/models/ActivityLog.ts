@@ -31,6 +31,7 @@ export type ActivityLogMinAggregateOutputType = {
   actor: string | null
   createdAt: Date | null
   businessId: string | null
+  branchId: string | null
 }
 
 export type ActivityLogMaxAggregateOutputType = {
@@ -40,6 +41,7 @@ export type ActivityLogMaxAggregateOutputType = {
   actor: string | null
   createdAt: Date | null
   businessId: string | null
+  branchId: string | null
 }
 
 export type ActivityLogCountAggregateOutputType = {
@@ -49,6 +51,7 @@ export type ActivityLogCountAggregateOutputType = {
   actor: number
   createdAt: number
   businessId: number
+  branchId: number
   _all: number
 }
 
@@ -60,6 +63,7 @@ export type ActivityLogMinAggregateInputType = {
   actor?: true
   createdAt?: true
   businessId?: true
+  branchId?: true
 }
 
 export type ActivityLogMaxAggregateInputType = {
@@ -69,6 +73,7 @@ export type ActivityLogMaxAggregateInputType = {
   actor?: true
   createdAt?: true
   businessId?: true
+  branchId?: true
 }
 
 export type ActivityLogCountAggregateInputType = {
@@ -78,6 +83,7 @@ export type ActivityLogCountAggregateInputType = {
   actor?: true
   createdAt?: true
   businessId?: true
+  branchId?: true
   _all?: true
 }
 
@@ -160,6 +166,7 @@ export type ActivityLogGroupByOutputType = {
   actor: string | null
   createdAt: Date
   businessId: string
+  branchId: string | null
   _count: ActivityLogCountAggregateOutputType | null
   _min: ActivityLogMinAggregateOutputType | null
   _max: ActivityLogMaxAggregateOutputType | null
@@ -190,7 +197,9 @@ export type ActivityLogWhereInput = {
   actor?: Prisma.StringNullableFilter<"ActivityLog"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ActivityLog"> | Date | string
   businessId?: Prisma.StringFilter<"ActivityLog"> | string
+  branchId?: Prisma.StringNullableFilter<"ActivityLog"> | string | null
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
+  branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
 }
 
 export type ActivityLogOrderByWithRelationInput = {
@@ -200,7 +209,9 @@ export type ActivityLogOrderByWithRelationInput = {
   actor?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrderInput | Prisma.SortOrder
   business?: Prisma.BusinessOrderByWithRelationInput
+  branch?: Prisma.BranchOrderByWithRelationInput
 }
 
 export type ActivityLogWhereUniqueInput = Prisma.AtLeast<{
@@ -213,7 +224,9 @@ export type ActivityLogWhereUniqueInput = Prisma.AtLeast<{
   actor?: Prisma.StringNullableFilter<"ActivityLog"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ActivityLog"> | Date | string
   businessId?: Prisma.StringFilter<"ActivityLog"> | string
+  branchId?: Prisma.StringNullableFilter<"ActivityLog"> | string | null
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
+  branch?: Prisma.XOR<Prisma.BranchNullableScalarRelationFilter, Prisma.BranchWhereInput> | null
 }, "id">
 
 export type ActivityLogOrderByWithAggregationInput = {
@@ -223,6 +236,7 @@ export type ActivityLogOrderByWithAggregationInput = {
   actor?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ActivityLogCountOrderByAggregateInput
   _max?: Prisma.ActivityLogMaxOrderByAggregateInput
   _min?: Prisma.ActivityLogMinOrderByAggregateInput
@@ -238,6 +252,7 @@ export type ActivityLogScalarWhereWithAggregatesInput = {
   actor?: Prisma.StringNullableWithAggregatesFilter<"ActivityLog"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ActivityLog"> | Date | string
   businessId?: Prisma.StringWithAggregatesFilter<"ActivityLog"> | string
+  branchId?: Prisma.StringNullableWithAggregatesFilter<"ActivityLog"> | string | null
 }
 
 export type ActivityLogCreateInput = {
@@ -247,6 +262,7 @@ export type ActivityLogCreateInput = {
   actor?: string | null
   createdAt?: Date | string
   business: Prisma.BusinessCreateNestedOneWithoutActivityLogsInput
+  branch?: Prisma.BranchCreateNestedOneWithoutActivityLogsInput
 }
 
 export type ActivityLogUncheckedCreateInput = {
@@ -256,6 +272,7 @@ export type ActivityLogUncheckedCreateInput = {
   actor?: string | null
   createdAt?: Date | string
   businessId: string
+  branchId?: string | null
 }
 
 export type ActivityLogUpdateInput = {
@@ -265,6 +282,7 @@ export type ActivityLogUpdateInput = {
   actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   business?: Prisma.BusinessUpdateOneRequiredWithoutActivityLogsNestedInput
+  branch?: Prisma.BranchUpdateOneWithoutActivityLogsNestedInput
 }
 
 export type ActivityLogUncheckedUpdateInput = {
@@ -274,6 +292,7 @@ export type ActivityLogUncheckedUpdateInput = {
   actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ActivityLogCreateManyInput = {
@@ -283,6 +302,7 @@ export type ActivityLogCreateManyInput = {
   actor?: string | null
   createdAt?: Date | string
   businessId: string
+  branchId?: string | null
 }
 
 export type ActivityLogUpdateManyMutationInput = {
@@ -300,6 +320,7 @@ export type ActivityLogUncheckedUpdateManyInput = {
   actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ActivityLogListRelationFilter = {
@@ -319,6 +340,7 @@ export type ActivityLogCountOrderByAggregateInput = {
   actor?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
 }
 
 export type ActivityLogMaxOrderByAggregateInput = {
@@ -328,6 +350,7 @@ export type ActivityLogMaxOrderByAggregateInput = {
   actor?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
 }
 
 export type ActivityLogMinOrderByAggregateInput = {
@@ -337,6 +360,7 @@ export type ActivityLogMinOrderByAggregateInput = {
   actor?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
 }
 
 export type ActivityLogCreateNestedManyWithoutBusinessInput = {
@@ -381,12 +405,55 @@ export type ActivityLogUncheckedUpdateManyWithoutBusinessNestedInput = {
   deleteMany?: Prisma.ActivityLogScalarWhereInput | Prisma.ActivityLogScalarWhereInput[]
 }
 
+export type ActivityLogCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.ActivityLogCreateWithoutBranchInput, Prisma.ActivityLogUncheckedCreateWithoutBranchInput> | Prisma.ActivityLogCreateWithoutBranchInput[] | Prisma.ActivityLogUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ActivityLogCreateOrConnectWithoutBranchInput | Prisma.ActivityLogCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.ActivityLogCreateManyBranchInputEnvelope
+  connect?: Prisma.ActivityLogWhereUniqueInput | Prisma.ActivityLogWhereUniqueInput[]
+}
+
+export type ActivityLogUncheckedCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.ActivityLogCreateWithoutBranchInput, Prisma.ActivityLogUncheckedCreateWithoutBranchInput> | Prisma.ActivityLogCreateWithoutBranchInput[] | Prisma.ActivityLogUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ActivityLogCreateOrConnectWithoutBranchInput | Prisma.ActivityLogCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.ActivityLogCreateManyBranchInputEnvelope
+  connect?: Prisma.ActivityLogWhereUniqueInput | Prisma.ActivityLogWhereUniqueInput[]
+}
+
+export type ActivityLogUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityLogCreateWithoutBranchInput, Prisma.ActivityLogUncheckedCreateWithoutBranchInput> | Prisma.ActivityLogCreateWithoutBranchInput[] | Prisma.ActivityLogUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ActivityLogCreateOrConnectWithoutBranchInput | Prisma.ActivityLogCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.ActivityLogUpsertWithWhereUniqueWithoutBranchInput | Prisma.ActivityLogUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.ActivityLogCreateManyBranchInputEnvelope
+  set?: Prisma.ActivityLogWhereUniqueInput | Prisma.ActivityLogWhereUniqueInput[]
+  disconnect?: Prisma.ActivityLogWhereUniqueInput | Prisma.ActivityLogWhereUniqueInput[]
+  delete?: Prisma.ActivityLogWhereUniqueInput | Prisma.ActivityLogWhereUniqueInput[]
+  connect?: Prisma.ActivityLogWhereUniqueInput | Prisma.ActivityLogWhereUniqueInput[]
+  update?: Prisma.ActivityLogUpdateWithWhereUniqueWithoutBranchInput | Prisma.ActivityLogUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.ActivityLogUpdateManyWithWhereWithoutBranchInput | Prisma.ActivityLogUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.ActivityLogScalarWhereInput | Prisma.ActivityLogScalarWhereInput[]
+}
+
+export type ActivityLogUncheckedUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.ActivityLogCreateWithoutBranchInput, Prisma.ActivityLogUncheckedCreateWithoutBranchInput> | Prisma.ActivityLogCreateWithoutBranchInput[] | Prisma.ActivityLogUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ActivityLogCreateOrConnectWithoutBranchInput | Prisma.ActivityLogCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.ActivityLogUpsertWithWhereUniqueWithoutBranchInput | Prisma.ActivityLogUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.ActivityLogCreateManyBranchInputEnvelope
+  set?: Prisma.ActivityLogWhereUniqueInput | Prisma.ActivityLogWhereUniqueInput[]
+  disconnect?: Prisma.ActivityLogWhereUniqueInput | Prisma.ActivityLogWhereUniqueInput[]
+  delete?: Prisma.ActivityLogWhereUniqueInput | Prisma.ActivityLogWhereUniqueInput[]
+  connect?: Prisma.ActivityLogWhereUniqueInput | Prisma.ActivityLogWhereUniqueInput[]
+  update?: Prisma.ActivityLogUpdateWithWhereUniqueWithoutBranchInput | Prisma.ActivityLogUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.ActivityLogUpdateManyWithWhereWithoutBranchInput | Prisma.ActivityLogUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.ActivityLogScalarWhereInput | Prisma.ActivityLogScalarWhereInput[]
+}
+
 export type ActivityLogCreateWithoutBusinessInput = {
   id?: string
   action: string
   message: string
   actor?: string | null
   createdAt?: Date | string
+  branch?: Prisma.BranchCreateNestedOneWithoutActivityLogsInput
 }
 
 export type ActivityLogUncheckedCreateWithoutBusinessInput = {
@@ -395,6 +462,7 @@ export type ActivityLogUncheckedCreateWithoutBusinessInput = {
   message: string
   actor?: string | null
   createdAt?: Date | string
+  branchId?: string | null
 }
 
 export type ActivityLogCreateOrConnectWithoutBusinessInput = {
@@ -433,6 +501,51 @@ export type ActivityLogScalarWhereInput = {
   actor?: Prisma.StringNullableFilter<"ActivityLog"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ActivityLog"> | Date | string
   businessId?: Prisma.StringFilter<"ActivityLog"> | string
+  branchId?: Prisma.StringNullableFilter<"ActivityLog"> | string | null
+}
+
+export type ActivityLogCreateWithoutBranchInput = {
+  id?: string
+  action: string
+  message: string
+  actor?: string | null
+  createdAt?: Date | string
+  business: Prisma.BusinessCreateNestedOneWithoutActivityLogsInput
+}
+
+export type ActivityLogUncheckedCreateWithoutBranchInput = {
+  id?: string
+  action: string
+  message: string
+  actor?: string | null
+  createdAt?: Date | string
+  businessId: string
+}
+
+export type ActivityLogCreateOrConnectWithoutBranchInput = {
+  where: Prisma.ActivityLogWhereUniqueInput
+  create: Prisma.XOR<Prisma.ActivityLogCreateWithoutBranchInput, Prisma.ActivityLogUncheckedCreateWithoutBranchInput>
+}
+
+export type ActivityLogCreateManyBranchInputEnvelope = {
+  data: Prisma.ActivityLogCreateManyBranchInput | Prisma.ActivityLogCreateManyBranchInput[]
+  skipDuplicates?: boolean
+}
+
+export type ActivityLogUpsertWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.ActivityLogWhereUniqueInput
+  update: Prisma.XOR<Prisma.ActivityLogUpdateWithoutBranchInput, Prisma.ActivityLogUncheckedUpdateWithoutBranchInput>
+  create: Prisma.XOR<Prisma.ActivityLogCreateWithoutBranchInput, Prisma.ActivityLogUncheckedCreateWithoutBranchInput>
+}
+
+export type ActivityLogUpdateWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.ActivityLogWhereUniqueInput
+  data: Prisma.XOR<Prisma.ActivityLogUpdateWithoutBranchInput, Prisma.ActivityLogUncheckedUpdateWithoutBranchInput>
+}
+
+export type ActivityLogUpdateManyWithWhereWithoutBranchInput = {
+  where: Prisma.ActivityLogScalarWhereInput
+  data: Prisma.XOR<Prisma.ActivityLogUpdateManyMutationInput, Prisma.ActivityLogUncheckedUpdateManyWithoutBranchInput>
 }
 
 export type ActivityLogCreateManyBusinessInput = {
@@ -441,6 +554,7 @@ export type ActivityLogCreateManyBusinessInput = {
   message: string
   actor?: string | null
   createdAt?: Date | string
+  branchId?: string | null
 }
 
 export type ActivityLogUpdateWithoutBusinessInput = {
@@ -449,6 +563,7 @@ export type ActivityLogUpdateWithoutBusinessInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branch?: Prisma.BranchUpdateOneWithoutActivityLogsNestedInput
 }
 
 export type ActivityLogUncheckedUpdateWithoutBusinessInput = {
@@ -457,6 +572,7 @@ export type ActivityLogUncheckedUpdateWithoutBusinessInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ActivityLogUncheckedUpdateManyWithoutBusinessInput = {
@@ -465,6 +581,43 @@ export type ActivityLogUncheckedUpdateManyWithoutBusinessInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type ActivityLogCreateManyBranchInput = {
+  id?: string
+  action: string
+  message: string
+  actor?: string | null
+  createdAt?: Date | string
+  businessId: string
+}
+
+export type ActivityLogUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  action?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  business?: Prisma.BusinessUpdateOneRequiredWithoutActivityLogsNestedInput
+}
+
+export type ActivityLogUncheckedUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  action?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type ActivityLogUncheckedUpdateManyWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  action?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -476,7 +629,9 @@ export type ActivityLogSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   actor?: boolean
   createdAt?: boolean
   businessId?: boolean
+  branchId?: boolean
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.ActivityLog$branchArgs<ExtArgs>
 }, ExtArgs["result"]["activityLog"]>
 
 export type ActivityLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -486,7 +641,9 @@ export type ActivityLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   actor?: boolean
   createdAt?: boolean
   businessId?: boolean
+  branchId?: boolean
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.ActivityLog$branchArgs<ExtArgs>
 }, ExtArgs["result"]["activityLog"]>
 
 export type ActivityLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -496,7 +653,9 @@ export type ActivityLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   actor?: boolean
   createdAt?: boolean
   businessId?: boolean
+  branchId?: boolean
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.ActivityLog$branchArgs<ExtArgs>
 }, ExtArgs["result"]["activityLog"]>
 
 export type ActivityLogSelectScalar = {
@@ -506,23 +665,28 @@ export type ActivityLogSelectScalar = {
   actor?: boolean
   createdAt?: boolean
   businessId?: boolean
+  branchId?: boolean
 }
 
-export type ActivityLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "action" | "message" | "actor" | "createdAt" | "businessId", ExtArgs["result"]["activityLog"]>
+export type ActivityLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "action" | "message" | "actor" | "createdAt" | "businessId" | "branchId", ExtArgs["result"]["activityLog"]>
 export type ActivityLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.ActivityLog$branchArgs<ExtArgs>
 }
 export type ActivityLogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.ActivityLog$branchArgs<ExtArgs>
 }
 export type ActivityLogIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.ActivityLog$branchArgs<ExtArgs>
 }
 
 export type $ActivityLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ActivityLog"
   objects: {
     business: Prisma.$BusinessPayload<ExtArgs>
+    branch: Prisma.$BranchPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -531,6 +695,7 @@ export type $ActivityLogPayload<ExtArgs extends runtime.Types.Extensions.Interna
     actor: string | null
     createdAt: Date
     businessId: string
+    branchId: string | null
   }, ExtArgs["result"]["activityLog"]>
   composites: {}
 }
@@ -926,6 +1091,7 @@ readonly fields: ActivityLogFieldRefs;
 export interface Prisma__ActivityLogClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   business<T extends Prisma.BusinessDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessDefaultArgs<ExtArgs>>): Prisma.Prisma__BusinessClient<runtime.Types.Result.GetResult<Prisma.$BusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  branch<T extends Prisma.ActivityLog$branchArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ActivityLog$branchArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -961,6 +1127,7 @@ export interface ActivityLogFieldRefs {
   readonly actor: Prisma.FieldRef<"ActivityLog", 'String'>
   readonly createdAt: Prisma.FieldRef<"ActivityLog", 'DateTime'>
   readonly businessId: Prisma.FieldRef<"ActivityLog", 'String'>
+  readonly branchId: Prisma.FieldRef<"ActivityLog", 'String'>
 }
     
 
@@ -1359,6 +1526,25 @@ export type ActivityLogDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many ActivityLogs to delete.
    */
   limit?: number
+}
+
+/**
+ * ActivityLog.branch
+ */
+export type ActivityLog$branchArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Branch
+   */
+  select?: Prisma.BranchSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Branch
+   */
+  omit?: Prisma.BranchOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BranchInclude<ExtArgs> | null
+  where?: Prisma.BranchWhereInput
 }
 
 /**

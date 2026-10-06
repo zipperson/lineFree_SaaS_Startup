@@ -149,6 +149,7 @@ export class QueueService {
         data: {
           queueId,
           businessId: queue.businessId,
+          branchId: queue.branchId,
           customerId,
           number,
           position: waitingCount + 1,

@@ -44,6 +44,7 @@ export type BusinessHoursMinAggregateOutputType = {
   openMinute: number | null
   closeMinute: number | null
   businessId: string | null
+  branchId: string | null
 }
 
 export type BusinessHoursMaxAggregateOutputType = {
@@ -52,6 +53,7 @@ export type BusinessHoursMaxAggregateOutputType = {
   openMinute: number | null
   closeMinute: number | null
   businessId: string | null
+  branchId: string | null
 }
 
 export type BusinessHoursCountAggregateOutputType = {
@@ -60,6 +62,7 @@ export type BusinessHoursCountAggregateOutputType = {
   openMinute: number
   closeMinute: number
   businessId: number
+  branchId: number
   _all: number
 }
 
@@ -82,6 +85,7 @@ export type BusinessHoursMinAggregateInputType = {
   openMinute?: true
   closeMinute?: true
   businessId?: true
+  branchId?: true
 }
 
 export type BusinessHoursMaxAggregateInputType = {
@@ -90,6 +94,7 @@ export type BusinessHoursMaxAggregateInputType = {
   openMinute?: true
   closeMinute?: true
   businessId?: true
+  branchId?: true
 }
 
 export type BusinessHoursCountAggregateInputType = {
@@ -98,6 +103,7 @@ export type BusinessHoursCountAggregateInputType = {
   openMinute?: true
   closeMinute?: true
   businessId?: true
+  branchId?: true
   _all?: true
 }
 
@@ -193,6 +199,7 @@ export type BusinessHoursGroupByOutputType = {
   openMinute: number
   closeMinute: number
   businessId: string
+  branchId: string
   _count: BusinessHoursCountAggregateOutputType | null
   _avg: BusinessHoursAvgAggregateOutputType | null
   _sum: BusinessHoursSumAggregateOutputType | null
@@ -224,7 +231,9 @@ export type BusinessHoursWhereInput = {
   openMinute?: Prisma.IntFilter<"BusinessHours"> | number
   closeMinute?: Prisma.IntFilter<"BusinessHours"> | number
   businessId?: Prisma.StringFilter<"BusinessHours"> | string
+  branchId?: Prisma.StringFilter<"BusinessHours"> | string
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
 }
 
 export type BusinessHoursOrderByWithRelationInput = {
@@ -233,12 +242,14 @@ export type BusinessHoursOrderByWithRelationInput = {
   openMinute?: Prisma.SortOrder
   closeMinute?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   business?: Prisma.BusinessOrderByWithRelationInput
+  branch?: Prisma.BranchOrderByWithRelationInput
 }
 
 export type BusinessHoursWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  businessId_dayOfWeek?: Prisma.BusinessHoursBusinessIdDayOfWeekCompoundUniqueInput
+  branchId_dayOfWeek?: Prisma.BusinessHoursBranchIdDayOfWeekCompoundUniqueInput
   AND?: Prisma.BusinessHoursWhereInput | Prisma.BusinessHoursWhereInput[]
   OR?: Prisma.BusinessHoursWhereInput[]
   NOT?: Prisma.BusinessHoursWhereInput | Prisma.BusinessHoursWhereInput[]
@@ -246,8 +257,10 @@ export type BusinessHoursWhereUniqueInput = Prisma.AtLeast<{
   openMinute?: Prisma.IntFilter<"BusinessHours"> | number
   closeMinute?: Prisma.IntFilter<"BusinessHours"> | number
   businessId?: Prisma.StringFilter<"BusinessHours"> | string
+  branchId?: Prisma.StringFilter<"BusinessHours"> | string
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
-}, "id" | "businessId_dayOfWeek">
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
+}, "id" | "branchId_dayOfWeek">
 
 export type BusinessHoursOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -255,6 +268,7 @@ export type BusinessHoursOrderByWithAggregationInput = {
   openMinute?: Prisma.SortOrder
   closeMinute?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   _count?: Prisma.BusinessHoursCountOrderByAggregateInput
   _avg?: Prisma.BusinessHoursAvgOrderByAggregateInput
   _max?: Prisma.BusinessHoursMaxOrderByAggregateInput
@@ -271,6 +285,7 @@ export type BusinessHoursScalarWhereWithAggregatesInput = {
   openMinute?: Prisma.IntWithAggregatesFilter<"BusinessHours"> | number
   closeMinute?: Prisma.IntWithAggregatesFilter<"BusinessHours"> | number
   businessId?: Prisma.StringWithAggregatesFilter<"BusinessHours"> | string
+  branchId?: Prisma.StringWithAggregatesFilter<"BusinessHours"> | string
 }
 
 export type BusinessHoursCreateInput = {
@@ -279,6 +294,7 @@ export type BusinessHoursCreateInput = {
   openMinute: number
   closeMinute: number
   business: Prisma.BusinessCreateNestedOneWithoutHoursInput
+  branch: Prisma.BranchCreateNestedOneWithoutHoursInput
 }
 
 export type BusinessHoursUncheckedCreateInput = {
@@ -287,6 +303,7 @@ export type BusinessHoursUncheckedCreateInput = {
   openMinute: number
   closeMinute: number
   businessId: string
+  branchId: string
 }
 
 export type BusinessHoursUpdateInput = {
@@ -295,6 +312,7 @@ export type BusinessHoursUpdateInput = {
   openMinute?: Prisma.IntFieldUpdateOperationsInput | number
   closeMinute?: Prisma.IntFieldUpdateOperationsInput | number
   business?: Prisma.BusinessUpdateOneRequiredWithoutHoursNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutHoursNestedInput
 }
 
 export type BusinessHoursUncheckedUpdateInput = {
@@ -303,6 +321,7 @@ export type BusinessHoursUncheckedUpdateInput = {
   openMinute?: Prisma.IntFieldUpdateOperationsInput | number
   closeMinute?: Prisma.IntFieldUpdateOperationsInput | number
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type BusinessHoursCreateManyInput = {
@@ -311,6 +330,7 @@ export type BusinessHoursCreateManyInput = {
   openMinute: number
   closeMinute: number
   businessId: string
+  branchId: string
 }
 
 export type BusinessHoursUpdateManyMutationInput = {
@@ -326,6 +346,7 @@ export type BusinessHoursUncheckedUpdateManyInput = {
   openMinute?: Prisma.IntFieldUpdateOperationsInput | number
   closeMinute?: Prisma.IntFieldUpdateOperationsInput | number
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type BusinessHoursListRelationFilter = {
@@ -338,8 +359,8 @@ export type BusinessHoursOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type BusinessHoursBusinessIdDayOfWeekCompoundUniqueInput = {
-  businessId: string
+export type BusinessHoursBranchIdDayOfWeekCompoundUniqueInput = {
+  branchId: string
   dayOfWeek: number
 }
 
@@ -349,6 +370,7 @@ export type BusinessHoursCountOrderByAggregateInput = {
   openMinute?: Prisma.SortOrder
   closeMinute?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
 }
 
 export type BusinessHoursAvgOrderByAggregateInput = {
@@ -363,6 +385,7 @@ export type BusinessHoursMaxOrderByAggregateInput = {
   openMinute?: Prisma.SortOrder
   closeMinute?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
 }
 
 export type BusinessHoursMinOrderByAggregateInput = {
@@ -371,6 +394,7 @@ export type BusinessHoursMinOrderByAggregateInput = {
   openMinute?: Prisma.SortOrder
   closeMinute?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
 }
 
 export type BusinessHoursSumOrderByAggregateInput = {
@@ -421,6 +445,48 @@ export type BusinessHoursUncheckedUpdateManyWithoutBusinessNestedInput = {
   deleteMany?: Prisma.BusinessHoursScalarWhereInput | Prisma.BusinessHoursScalarWhereInput[]
 }
 
+export type BusinessHoursCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.BusinessHoursCreateWithoutBranchInput, Prisma.BusinessHoursUncheckedCreateWithoutBranchInput> | Prisma.BusinessHoursCreateWithoutBranchInput[] | Prisma.BusinessHoursUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.BusinessHoursCreateOrConnectWithoutBranchInput | Prisma.BusinessHoursCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.BusinessHoursCreateManyBranchInputEnvelope
+  connect?: Prisma.BusinessHoursWhereUniqueInput | Prisma.BusinessHoursWhereUniqueInput[]
+}
+
+export type BusinessHoursUncheckedCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.BusinessHoursCreateWithoutBranchInput, Prisma.BusinessHoursUncheckedCreateWithoutBranchInput> | Prisma.BusinessHoursCreateWithoutBranchInput[] | Prisma.BusinessHoursUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.BusinessHoursCreateOrConnectWithoutBranchInput | Prisma.BusinessHoursCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.BusinessHoursCreateManyBranchInputEnvelope
+  connect?: Prisma.BusinessHoursWhereUniqueInput | Prisma.BusinessHoursWhereUniqueInput[]
+}
+
+export type BusinessHoursUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.BusinessHoursCreateWithoutBranchInput, Prisma.BusinessHoursUncheckedCreateWithoutBranchInput> | Prisma.BusinessHoursCreateWithoutBranchInput[] | Prisma.BusinessHoursUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.BusinessHoursCreateOrConnectWithoutBranchInput | Prisma.BusinessHoursCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.BusinessHoursUpsertWithWhereUniqueWithoutBranchInput | Prisma.BusinessHoursUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.BusinessHoursCreateManyBranchInputEnvelope
+  set?: Prisma.BusinessHoursWhereUniqueInput | Prisma.BusinessHoursWhereUniqueInput[]
+  disconnect?: Prisma.BusinessHoursWhereUniqueInput | Prisma.BusinessHoursWhereUniqueInput[]
+  delete?: Prisma.BusinessHoursWhereUniqueInput | Prisma.BusinessHoursWhereUniqueInput[]
+  connect?: Prisma.BusinessHoursWhereUniqueInput | Prisma.BusinessHoursWhereUniqueInput[]
+  update?: Prisma.BusinessHoursUpdateWithWhereUniqueWithoutBranchInput | Prisma.BusinessHoursUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.BusinessHoursUpdateManyWithWhereWithoutBranchInput | Prisma.BusinessHoursUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.BusinessHoursScalarWhereInput | Prisma.BusinessHoursScalarWhereInput[]
+}
+
+export type BusinessHoursUncheckedUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.BusinessHoursCreateWithoutBranchInput, Prisma.BusinessHoursUncheckedCreateWithoutBranchInput> | Prisma.BusinessHoursCreateWithoutBranchInput[] | Prisma.BusinessHoursUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.BusinessHoursCreateOrConnectWithoutBranchInput | Prisma.BusinessHoursCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.BusinessHoursUpsertWithWhereUniqueWithoutBranchInput | Prisma.BusinessHoursUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.BusinessHoursCreateManyBranchInputEnvelope
+  set?: Prisma.BusinessHoursWhereUniqueInput | Prisma.BusinessHoursWhereUniqueInput[]
+  disconnect?: Prisma.BusinessHoursWhereUniqueInput | Prisma.BusinessHoursWhereUniqueInput[]
+  delete?: Prisma.BusinessHoursWhereUniqueInput | Prisma.BusinessHoursWhereUniqueInput[]
+  connect?: Prisma.BusinessHoursWhereUniqueInput | Prisma.BusinessHoursWhereUniqueInput[]
+  update?: Prisma.BusinessHoursUpdateWithWhereUniqueWithoutBranchInput | Prisma.BusinessHoursUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.BusinessHoursUpdateManyWithWhereWithoutBranchInput | Prisma.BusinessHoursUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.BusinessHoursScalarWhereInput | Prisma.BusinessHoursScalarWhereInput[]
+}
+
 export type IntFieldUpdateOperationsInput = {
   set?: number
   increment?: number
@@ -434,6 +500,7 @@ export type BusinessHoursCreateWithoutBusinessInput = {
   dayOfWeek: number
   openMinute: number
   closeMinute: number
+  branch: Prisma.BranchCreateNestedOneWithoutHoursInput
 }
 
 export type BusinessHoursUncheckedCreateWithoutBusinessInput = {
@@ -441,6 +508,7 @@ export type BusinessHoursUncheckedCreateWithoutBusinessInput = {
   dayOfWeek: number
   openMinute: number
   closeMinute: number
+  branchId: string
 }
 
 export type BusinessHoursCreateOrConnectWithoutBusinessInput = {
@@ -478,6 +546,49 @@ export type BusinessHoursScalarWhereInput = {
   openMinute?: Prisma.IntFilter<"BusinessHours"> | number
   closeMinute?: Prisma.IntFilter<"BusinessHours"> | number
   businessId?: Prisma.StringFilter<"BusinessHours"> | string
+  branchId?: Prisma.StringFilter<"BusinessHours"> | string
+}
+
+export type BusinessHoursCreateWithoutBranchInput = {
+  id?: string
+  dayOfWeek: number
+  openMinute: number
+  closeMinute: number
+  business: Prisma.BusinessCreateNestedOneWithoutHoursInput
+}
+
+export type BusinessHoursUncheckedCreateWithoutBranchInput = {
+  id?: string
+  dayOfWeek: number
+  openMinute: number
+  closeMinute: number
+  businessId: string
+}
+
+export type BusinessHoursCreateOrConnectWithoutBranchInput = {
+  where: Prisma.BusinessHoursWhereUniqueInput
+  create: Prisma.XOR<Prisma.BusinessHoursCreateWithoutBranchInput, Prisma.BusinessHoursUncheckedCreateWithoutBranchInput>
+}
+
+export type BusinessHoursCreateManyBranchInputEnvelope = {
+  data: Prisma.BusinessHoursCreateManyBranchInput | Prisma.BusinessHoursCreateManyBranchInput[]
+  skipDuplicates?: boolean
+}
+
+export type BusinessHoursUpsertWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.BusinessHoursWhereUniqueInput
+  update: Prisma.XOR<Prisma.BusinessHoursUpdateWithoutBranchInput, Prisma.BusinessHoursUncheckedUpdateWithoutBranchInput>
+  create: Prisma.XOR<Prisma.BusinessHoursCreateWithoutBranchInput, Prisma.BusinessHoursUncheckedCreateWithoutBranchInput>
+}
+
+export type BusinessHoursUpdateWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.BusinessHoursWhereUniqueInput
+  data: Prisma.XOR<Prisma.BusinessHoursUpdateWithoutBranchInput, Prisma.BusinessHoursUncheckedUpdateWithoutBranchInput>
+}
+
+export type BusinessHoursUpdateManyWithWhereWithoutBranchInput = {
+  where: Prisma.BusinessHoursScalarWhereInput
+  data: Prisma.XOR<Prisma.BusinessHoursUpdateManyMutationInput, Prisma.BusinessHoursUncheckedUpdateManyWithoutBranchInput>
 }
 
 export type BusinessHoursCreateManyBusinessInput = {
@@ -485,6 +596,7 @@ export type BusinessHoursCreateManyBusinessInput = {
   dayOfWeek: number
   openMinute: number
   closeMinute: number
+  branchId: string
 }
 
 export type BusinessHoursUpdateWithoutBusinessInput = {
@@ -492,6 +604,7 @@ export type BusinessHoursUpdateWithoutBusinessInput = {
   dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   openMinute?: Prisma.IntFieldUpdateOperationsInput | number
   closeMinute?: Prisma.IntFieldUpdateOperationsInput | number
+  branch?: Prisma.BranchUpdateOneRequiredWithoutHoursNestedInput
 }
 
 export type BusinessHoursUncheckedUpdateWithoutBusinessInput = {
@@ -499,6 +612,7 @@ export type BusinessHoursUncheckedUpdateWithoutBusinessInput = {
   dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   openMinute?: Prisma.IntFieldUpdateOperationsInput | number
   closeMinute?: Prisma.IntFieldUpdateOperationsInput | number
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type BusinessHoursUncheckedUpdateManyWithoutBusinessInput = {
@@ -506,6 +620,39 @@ export type BusinessHoursUncheckedUpdateManyWithoutBusinessInput = {
   dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
   openMinute?: Prisma.IntFieldUpdateOperationsInput | number
   closeMinute?: Prisma.IntFieldUpdateOperationsInput | number
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type BusinessHoursCreateManyBranchInput = {
+  id?: string
+  dayOfWeek: number
+  openMinute: number
+  closeMinute: number
+  businessId: string
+}
+
+export type BusinessHoursUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  openMinute?: Prisma.IntFieldUpdateOperationsInput | number
+  closeMinute?: Prisma.IntFieldUpdateOperationsInput | number
+  business?: Prisma.BusinessUpdateOneRequiredWithoutHoursNestedInput
+}
+
+export type BusinessHoursUncheckedUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  openMinute?: Prisma.IntFieldUpdateOperationsInput | number
+  closeMinute?: Prisma.IntFieldUpdateOperationsInput | number
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type BusinessHoursUncheckedUpdateManyWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  dayOfWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  openMinute?: Prisma.IntFieldUpdateOperationsInput | number
+  closeMinute?: Prisma.IntFieldUpdateOperationsInput | number
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -516,7 +663,9 @@ export type BusinessHoursSelect<ExtArgs extends runtime.Types.Extensions.Interna
   openMinute?: boolean
   closeMinute?: boolean
   businessId?: boolean
+  branchId?: boolean
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["businessHours"]>
 
 export type BusinessHoursSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -525,7 +674,9 @@ export type BusinessHoursSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   openMinute?: boolean
   closeMinute?: boolean
   businessId?: boolean
+  branchId?: boolean
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["businessHours"]>
 
 export type BusinessHoursSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -534,7 +685,9 @@ export type BusinessHoursSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   openMinute?: boolean
   closeMinute?: boolean
   businessId?: boolean
+  branchId?: boolean
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["businessHours"]>
 
 export type BusinessHoursSelectScalar = {
@@ -543,23 +696,28 @@ export type BusinessHoursSelectScalar = {
   openMinute?: boolean
   closeMinute?: boolean
   businessId?: boolean
+  branchId?: boolean
 }
 
-export type BusinessHoursOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "dayOfWeek" | "openMinute" | "closeMinute" | "businessId", ExtArgs["result"]["businessHours"]>
+export type BusinessHoursOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "dayOfWeek" | "openMinute" | "closeMinute" | "businessId" | "branchId", ExtArgs["result"]["businessHours"]>
 export type BusinessHoursInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 export type BusinessHoursIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 export type BusinessHoursIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 
 export type $BusinessHoursPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "BusinessHours"
   objects: {
     business: Prisma.$BusinessPayload<ExtArgs>
+    branch: Prisma.$BranchPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -567,6 +725,7 @@ export type $BusinessHoursPayload<ExtArgs extends runtime.Types.Extensions.Inter
     openMinute: number
     closeMinute: number
     businessId: string
+    branchId: string
   }, ExtArgs["result"]["businessHours"]>
   composites: {}
 }
@@ -962,6 +1121,7 @@ readonly fields: BusinessHoursFieldRefs;
 export interface Prisma__BusinessHoursClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   business<T extends Prisma.BusinessDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessDefaultArgs<ExtArgs>>): Prisma.Prisma__BusinessClient<runtime.Types.Result.GetResult<Prisma.$BusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -996,6 +1156,7 @@ export interface BusinessHoursFieldRefs {
   readonly openMinute: Prisma.FieldRef<"BusinessHours", 'Int'>
   readonly closeMinute: Prisma.FieldRef<"BusinessHours", 'Int'>
   readonly businessId: Prisma.FieldRef<"BusinessHours", 'String'>
+  readonly branchId: Prisma.FieldRef<"BusinessHours", 'String'>
 }
     
 

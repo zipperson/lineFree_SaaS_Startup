@@ -44,10 +44,11 @@ export class BusinessService {
       if (h.closeMinute > h.openMinute) byDay.set(h.dayOfWeek, h);
     }
     const rows = [...byDay.values()];
+    const branchId = await this.prisma.resolveBranchId(businessId);
     await this.prisma.$transaction([
-      this.prisma.businessHours.deleteMany({ where: { businessId } }),
+      this.prisma.businessHours.deleteMany({ where: { branchId } }),
       this.prisma.businessHours.createMany({
-        data: rows.map((h) => ({ ...h, businessId })),
+        data: rows.map((h) => ({ ...h, businessId, branchId })),
       }),
     ]);
     void this.activity.record(

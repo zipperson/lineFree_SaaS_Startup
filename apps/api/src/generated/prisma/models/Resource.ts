@@ -49,6 +49,7 @@ export type ResourceMinAggregateOutputType = {
   createdAt: Date | null
   updatedAt: Date | null
   businessId: string | null
+  branchId: string | null
 }
 
 export type ResourceMaxAggregateOutputType = {
@@ -62,6 +63,7 @@ export type ResourceMaxAggregateOutputType = {
   createdAt: Date | null
   updatedAt: Date | null
   businessId: string | null
+  branchId: string | null
 }
 
 export type ResourceCountAggregateOutputType = {
@@ -75,6 +77,7 @@ export type ResourceCountAggregateOutputType = {
   createdAt: number
   updatedAt: number
   businessId: number
+  branchId: number
   _all: number
 }
 
@@ -102,6 +105,7 @@ export type ResourceMinAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   businessId?: true
+  branchId?: true
 }
 
 export type ResourceMaxAggregateInputType = {
@@ -115,6 +119,7 @@ export type ResourceMaxAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   businessId?: true
+  branchId?: true
 }
 
 export type ResourceCountAggregateInputType = {
@@ -128,6 +133,7 @@ export type ResourceCountAggregateInputType = {
   createdAt?: true
   updatedAt?: true
   businessId?: true
+  branchId?: true
   _all?: true
 }
 
@@ -228,6 +234,7 @@ export type ResourceGroupByOutputType = {
   createdAt: Date
   updatedAt: Date
   businessId: string
+  branchId: string
   _count: ResourceCountAggregateOutputType | null
   _avg: ResourceAvgAggregateOutputType | null
   _sum: ResourceSumAggregateOutputType | null
@@ -264,7 +271,9 @@ export type ResourceWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Resource"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Resource"> | Date | string
   businessId?: Prisma.StringFilter<"Resource"> | string
+  branchId?: Prisma.StringFilter<"Resource"> | string
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   openingHours?: Prisma.OpeningHoursListRelationFilter
   reservations?: Prisma.ReservationListRelationFilter
 }
@@ -280,7 +289,9 @@ export type ResourceOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   business?: Prisma.BusinessOrderByWithRelationInput
+  branch?: Prisma.BranchOrderByWithRelationInput
   openingHours?: Prisma.OpeningHoursOrderByRelationAggregateInput
   reservations?: Prisma.ReservationOrderByRelationAggregateInput
 }
@@ -299,7 +310,9 @@ export type ResourceWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Resource"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Resource"> | Date | string
   businessId?: Prisma.StringFilter<"Resource"> | string
+  branchId?: Prisma.StringFilter<"Resource"> | string
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   openingHours?: Prisma.OpeningHoursListRelationFilter
   reservations?: Prisma.ReservationListRelationFilter
 }, "id">
@@ -315,6 +328,7 @@ export type ResourceOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   _count?: Prisma.ResourceCountOrderByAggregateInput
   _avg?: Prisma.ResourceAvgOrderByAggregateInput
   _max?: Prisma.ResourceMaxOrderByAggregateInput
@@ -336,6 +350,7 @@ export type ResourceScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Resource"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Resource"> | Date | string
   businessId?: Prisma.StringWithAggregatesFilter<"Resource"> | string
+  branchId?: Prisma.StringWithAggregatesFilter<"Resource"> | string
 }
 
 export type ResourceCreateInput = {
@@ -349,6 +364,7 @@ export type ResourceCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   business: Prisma.BusinessCreateNestedOneWithoutResourcesInput
+  branch: Prisma.BranchCreateNestedOneWithoutResourcesInput
   openingHours?: Prisma.OpeningHoursCreateNestedManyWithoutResourceInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutResourceInput
 }
@@ -364,6 +380,7 @@ export type ResourceUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   businessId: string
+  branchId: string
   openingHours?: Prisma.OpeningHoursUncheckedCreateNestedManyWithoutResourceInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutResourceInput
 }
@@ -379,6 +396,7 @@ export type ResourceUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   business?: Prisma.BusinessUpdateOneRequiredWithoutResourcesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutResourcesNestedInput
   openingHours?: Prisma.OpeningHoursUpdateManyWithoutResourceNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutResourceNestedInput
 }
@@ -394,6 +412,7 @@ export type ResourceUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   openingHours?: Prisma.OpeningHoursUncheckedUpdateManyWithoutResourceNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutResourceNestedInput
 }
@@ -409,6 +428,7 @@ export type ResourceCreateManyInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   businessId: string
+  branchId: string
 }
 
 export type ResourceUpdateManyMutationInput = {
@@ -434,6 +454,7 @@ export type ResourceUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ResourceListRelationFilter = {
@@ -457,6 +478,7 @@ export type ResourceCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
 }
 
 export type ResourceAvgOrderByAggregateInput = {
@@ -476,6 +498,7 @@ export type ResourceMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
 }
 
 export type ResourceMinOrderByAggregateInput = {
@@ -489,6 +512,7 @@ export type ResourceMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
 }
 
 export type ResourceSumOrderByAggregateInput = {
@@ -544,6 +568,48 @@ export type ResourceUncheckedUpdateManyWithoutBusinessNestedInput = {
   deleteMany?: Prisma.ResourceScalarWhereInput | Prisma.ResourceScalarWhereInput[]
 }
 
+export type ResourceCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.ResourceCreateWithoutBranchInput, Prisma.ResourceUncheckedCreateWithoutBranchInput> | Prisma.ResourceCreateWithoutBranchInput[] | Prisma.ResourceUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ResourceCreateOrConnectWithoutBranchInput | Prisma.ResourceCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.ResourceCreateManyBranchInputEnvelope
+  connect?: Prisma.ResourceWhereUniqueInput | Prisma.ResourceWhereUniqueInput[]
+}
+
+export type ResourceUncheckedCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.ResourceCreateWithoutBranchInput, Prisma.ResourceUncheckedCreateWithoutBranchInput> | Prisma.ResourceCreateWithoutBranchInput[] | Prisma.ResourceUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ResourceCreateOrConnectWithoutBranchInput | Prisma.ResourceCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.ResourceCreateManyBranchInputEnvelope
+  connect?: Prisma.ResourceWhereUniqueInput | Prisma.ResourceWhereUniqueInput[]
+}
+
+export type ResourceUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.ResourceCreateWithoutBranchInput, Prisma.ResourceUncheckedCreateWithoutBranchInput> | Prisma.ResourceCreateWithoutBranchInput[] | Prisma.ResourceUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ResourceCreateOrConnectWithoutBranchInput | Prisma.ResourceCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.ResourceUpsertWithWhereUniqueWithoutBranchInput | Prisma.ResourceUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.ResourceCreateManyBranchInputEnvelope
+  set?: Prisma.ResourceWhereUniqueInput | Prisma.ResourceWhereUniqueInput[]
+  disconnect?: Prisma.ResourceWhereUniqueInput | Prisma.ResourceWhereUniqueInput[]
+  delete?: Prisma.ResourceWhereUniqueInput | Prisma.ResourceWhereUniqueInput[]
+  connect?: Prisma.ResourceWhereUniqueInput | Prisma.ResourceWhereUniqueInput[]
+  update?: Prisma.ResourceUpdateWithWhereUniqueWithoutBranchInput | Prisma.ResourceUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.ResourceUpdateManyWithWhereWithoutBranchInput | Prisma.ResourceUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.ResourceScalarWhereInput | Prisma.ResourceScalarWhereInput[]
+}
+
+export type ResourceUncheckedUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.ResourceCreateWithoutBranchInput, Prisma.ResourceUncheckedCreateWithoutBranchInput> | Prisma.ResourceCreateWithoutBranchInput[] | Prisma.ResourceUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ResourceCreateOrConnectWithoutBranchInput | Prisma.ResourceCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.ResourceUpsertWithWhereUniqueWithoutBranchInput | Prisma.ResourceUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.ResourceCreateManyBranchInputEnvelope
+  set?: Prisma.ResourceWhereUniqueInput | Prisma.ResourceWhereUniqueInput[]
+  disconnect?: Prisma.ResourceWhereUniqueInput | Prisma.ResourceWhereUniqueInput[]
+  delete?: Prisma.ResourceWhereUniqueInput | Prisma.ResourceWhereUniqueInput[]
+  connect?: Prisma.ResourceWhereUniqueInput | Prisma.ResourceWhereUniqueInput[]
+  update?: Prisma.ResourceUpdateWithWhereUniqueWithoutBranchInput | Prisma.ResourceUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.ResourceUpdateManyWithWhereWithoutBranchInput | Prisma.ResourceUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.ResourceScalarWhereInput | Prisma.ResourceScalarWhereInput[]
+}
+
 export type ResourceCreateNestedOneWithoutOpeningHoursInput = {
   create?: Prisma.XOR<Prisma.ResourceCreateWithoutOpeningHoursInput, Prisma.ResourceUncheckedCreateWithoutOpeningHoursInput>
   connectOrCreate?: Prisma.ResourceCreateOrConnectWithoutOpeningHoursInput
@@ -582,6 +648,7 @@ export type ResourceCreateWithoutBusinessInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  branch: Prisma.BranchCreateNestedOneWithoutResourcesInput
   openingHours?: Prisma.OpeningHoursCreateNestedManyWithoutResourceInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutResourceInput
 }
@@ -596,6 +663,7 @@ export type ResourceUncheckedCreateWithoutBusinessInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  branchId: string
   openingHours?: Prisma.OpeningHoursUncheckedCreateNestedManyWithoutResourceInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutResourceInput
 }
@@ -640,6 +708,63 @@ export type ResourceScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Resource"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Resource"> | Date | string
   businessId?: Prisma.StringFilter<"Resource"> | string
+  branchId?: Prisma.StringFilter<"Resource"> | string
+}
+
+export type ResourceCreateWithoutBranchInput = {
+  id?: string
+  name: string
+  description?: string | null
+  slotMinutes?: number
+  capacity?: number
+  price?: number
+  active?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  business: Prisma.BusinessCreateNestedOneWithoutResourcesInput
+  openingHours?: Prisma.OpeningHoursCreateNestedManyWithoutResourceInput
+  reservations?: Prisma.ReservationCreateNestedManyWithoutResourceInput
+}
+
+export type ResourceUncheckedCreateWithoutBranchInput = {
+  id?: string
+  name: string
+  description?: string | null
+  slotMinutes?: number
+  capacity?: number
+  price?: number
+  active?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  businessId: string
+  openingHours?: Prisma.OpeningHoursUncheckedCreateNestedManyWithoutResourceInput
+  reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutResourceInput
+}
+
+export type ResourceCreateOrConnectWithoutBranchInput = {
+  where: Prisma.ResourceWhereUniqueInput
+  create: Prisma.XOR<Prisma.ResourceCreateWithoutBranchInput, Prisma.ResourceUncheckedCreateWithoutBranchInput>
+}
+
+export type ResourceCreateManyBranchInputEnvelope = {
+  data: Prisma.ResourceCreateManyBranchInput | Prisma.ResourceCreateManyBranchInput[]
+  skipDuplicates?: boolean
+}
+
+export type ResourceUpsertWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.ResourceWhereUniqueInput
+  update: Prisma.XOR<Prisma.ResourceUpdateWithoutBranchInput, Prisma.ResourceUncheckedUpdateWithoutBranchInput>
+  create: Prisma.XOR<Prisma.ResourceCreateWithoutBranchInput, Prisma.ResourceUncheckedCreateWithoutBranchInput>
+}
+
+export type ResourceUpdateWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.ResourceWhereUniqueInput
+  data: Prisma.XOR<Prisma.ResourceUpdateWithoutBranchInput, Prisma.ResourceUncheckedUpdateWithoutBranchInput>
+}
+
+export type ResourceUpdateManyWithWhereWithoutBranchInput = {
+  where: Prisma.ResourceScalarWhereInput
+  data: Prisma.XOR<Prisma.ResourceUpdateManyMutationInput, Prisma.ResourceUncheckedUpdateManyWithoutBranchInput>
 }
 
 export type ResourceCreateWithoutOpeningHoursInput = {
@@ -653,6 +778,7 @@ export type ResourceCreateWithoutOpeningHoursInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   business: Prisma.BusinessCreateNestedOneWithoutResourcesInput
+  branch: Prisma.BranchCreateNestedOneWithoutResourcesInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutResourceInput
 }
 
@@ -667,6 +793,7 @@ export type ResourceUncheckedCreateWithoutOpeningHoursInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   businessId: string
+  branchId: string
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutResourceInput
 }
 
@@ -697,6 +824,7 @@ export type ResourceUpdateWithoutOpeningHoursInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   business?: Prisma.BusinessUpdateOneRequiredWithoutResourcesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutResourcesNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutResourceNestedInput
 }
 
@@ -711,6 +839,7 @@ export type ResourceUncheckedUpdateWithoutOpeningHoursInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutResourceNestedInput
 }
 
@@ -725,6 +854,7 @@ export type ResourceCreateWithoutReservationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   business: Prisma.BusinessCreateNestedOneWithoutResourcesInput
+  branch: Prisma.BranchCreateNestedOneWithoutResourcesInput
   openingHours?: Prisma.OpeningHoursCreateNestedManyWithoutResourceInput
 }
 
@@ -739,6 +869,7 @@ export type ResourceUncheckedCreateWithoutReservationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   businessId: string
+  branchId: string
   openingHours?: Prisma.OpeningHoursUncheckedCreateNestedManyWithoutResourceInput
 }
 
@@ -769,6 +900,7 @@ export type ResourceUpdateWithoutReservationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   business?: Prisma.BusinessUpdateOneRequiredWithoutResourcesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutResourcesNestedInput
   openingHours?: Prisma.OpeningHoursUpdateManyWithoutResourceNestedInput
 }
 
@@ -783,6 +915,7 @@ export type ResourceUncheckedUpdateWithoutReservationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   openingHours?: Prisma.OpeningHoursUncheckedUpdateManyWithoutResourceNestedInput
 }
 
@@ -796,6 +929,7 @@ export type ResourceCreateManyBusinessInput = {
   active?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  branchId: string
 }
 
 export type ResourceUpdateWithoutBusinessInput = {
@@ -808,6 +942,7 @@ export type ResourceUpdateWithoutBusinessInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branch?: Prisma.BranchUpdateOneRequiredWithoutResourcesNestedInput
   openingHours?: Prisma.OpeningHoursUpdateManyWithoutResourceNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutResourceNestedInput
 }
@@ -822,6 +957,7 @@ export type ResourceUncheckedUpdateWithoutBusinessInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   openingHours?: Prisma.OpeningHoursUncheckedUpdateManyWithoutResourceNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutResourceNestedInput
 }
@@ -836,6 +972,63 @@ export type ResourceUncheckedUpdateManyWithoutBusinessInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+}
+
+export type ResourceCreateManyBranchInput = {
+  id?: string
+  name: string
+  description?: string | null
+  slotMinutes?: number
+  capacity?: number
+  price?: number
+  active?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  businessId: string
+}
+
+export type ResourceUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  business?: Prisma.BusinessUpdateOneRequiredWithoutResourcesNestedInput
+  openingHours?: Prisma.OpeningHoursUpdateManyWithoutResourceNestedInput
+  reservations?: Prisma.ReservationUpdateManyWithoutResourceNestedInput
+}
+
+export type ResourceUncheckedUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  openingHours?: Prisma.OpeningHoursUncheckedUpdateManyWithoutResourceNestedInput
+  reservations?: Prisma.ReservationUncheckedUpdateManyWithoutResourceNestedInput
+}
+
+export type ResourceUncheckedUpdateManyWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  capacity?: Prisma.IntFieldUpdateOperationsInput | number
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -889,7 +1082,9 @@ export type ResourceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   createdAt?: boolean
   updatedAt?: boolean
   businessId?: boolean
+  branchId?: boolean
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   openingHours?: boolean | Prisma.Resource$openingHoursArgs<ExtArgs>
   reservations?: boolean | Prisma.Resource$reservationsArgs<ExtArgs>
   _count?: boolean | Prisma.ResourceCountOutputTypeDefaultArgs<ExtArgs>
@@ -906,7 +1101,9 @@ export type ResourceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   createdAt?: boolean
   updatedAt?: boolean
   businessId?: boolean
+  branchId?: boolean
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["resource"]>
 
 export type ResourceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -920,7 +1117,9 @@ export type ResourceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   createdAt?: boolean
   updatedAt?: boolean
   businessId?: boolean
+  branchId?: boolean
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["resource"]>
 
 export type ResourceSelectScalar = {
@@ -934,26 +1133,31 @@ export type ResourceSelectScalar = {
   createdAt?: boolean
   updatedAt?: boolean
   businessId?: boolean
+  branchId?: boolean
 }
 
-export type ResourceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "slotMinutes" | "capacity" | "price" | "active" | "createdAt" | "updatedAt" | "businessId", ExtArgs["result"]["resource"]>
+export type ResourceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "slotMinutes" | "capacity" | "price" | "active" | "createdAt" | "updatedAt" | "businessId" | "branchId", ExtArgs["result"]["resource"]>
 export type ResourceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   openingHours?: boolean | Prisma.Resource$openingHoursArgs<ExtArgs>
   reservations?: boolean | Prisma.Resource$reservationsArgs<ExtArgs>
   _count?: boolean | Prisma.ResourceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ResourceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 export type ResourceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
 }
 
 export type $ResourcePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Resource"
   objects: {
     business: Prisma.$BusinessPayload<ExtArgs>
+    branch: Prisma.$BranchPayload<ExtArgs>
     openingHours: Prisma.$OpeningHoursPayload<ExtArgs>[]
     reservations: Prisma.$ReservationPayload<ExtArgs>[]
   }
@@ -968,6 +1172,7 @@ export type $ResourcePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     createdAt: Date
     updatedAt: Date
     businessId: string
+    branchId: string
   }, ExtArgs["result"]["resource"]>
   composites: {}
 }
@@ -1363,6 +1568,7 @@ readonly fields: ResourceFieldRefs;
 export interface Prisma__ResourceClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   business<T extends Prisma.BusinessDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessDefaultArgs<ExtArgs>>): Prisma.Prisma__BusinessClient<runtime.Types.Result.GetResult<Prisma.$BusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   openingHours<T extends Prisma.Resource$openingHoursArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Resource$openingHoursArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OpeningHoursPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reservations<T extends Prisma.Resource$reservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Resource$reservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1404,6 +1610,7 @@ export interface ResourceFieldRefs {
   readonly createdAt: Prisma.FieldRef<"Resource", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Resource", 'DateTime'>
   readonly businessId: Prisma.FieldRef<"Resource", 'String'>
+  readonly branchId: Prisma.FieldRef<"Resource", 'String'>
 }
     
 

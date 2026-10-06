@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Business: 'Business',
+  Branch: 'Branch',
   BusinessHours: 'BusinessHours',
   Staff: 'Staff',
   Customer: 'Customer',
@@ -98,12 +99,28 @@ export const BusinessScalarFieldEnum = {
 export type BusinessScalarFieldEnum = (typeof BusinessScalarFieldEnum)[keyof typeof BusinessScalarFieldEnum]
 
 
+export const BranchScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  address: 'address',
+  phone: 'phone',
+  active: 'active',
+  isPrimary: 'isPrimary',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  businessId: 'businessId'
+} as const
+
+export type BranchScalarFieldEnum = (typeof BranchScalarFieldEnum)[keyof typeof BranchScalarFieldEnum]
+
+
 export const BusinessHoursScalarFieldEnum = {
   id: 'id',
   dayOfWeek: 'dayOfWeek',
   openMinute: 'openMinute',
   closeMinute: 'closeMinute',
-  businessId: 'businessId'
+  businessId: 'businessId',
+  branchId: 'branchId'
 } as const
 
 export type BusinessHoursScalarFieldEnum = (typeof BusinessHoursScalarFieldEnum)[keyof typeof BusinessHoursScalarFieldEnum]
@@ -117,7 +134,8 @@ export const StaffScalarFieldEnum = {
   role: 'role',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  businessId: 'businessId'
+  businessId: 'businessId',
+  branchId: 'branchId'
 } as const
 
 export type StaffScalarFieldEnum = (typeof StaffScalarFieldEnum)[keyof typeof StaffScalarFieldEnum]
@@ -147,7 +165,8 @@ export const ServiceScalarFieldEnum = {
   active: 'active',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  businessId: 'businessId'
+  businessId: 'businessId',
+  branchId: 'branchId'
 } as const
 
 export type ServiceScalarFieldEnum = (typeof ServiceScalarFieldEnum)[keyof typeof ServiceScalarFieldEnum]
@@ -160,6 +179,7 @@ export const QueueScalarFieldEnum = {
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   businessId: 'businessId',
+  branchId: 'branchId',
   serviceId: 'serviceId'
 } as const
 
@@ -178,6 +198,7 @@ export const TicketScalarFieldEnum = {
   doneAt: 'doneAt',
   queueId: 'queueId',
   businessId: 'businessId',
+  branchId: 'branchId',
   customerId: 'customerId',
   serviceId: 'serviceId'
 } as const
@@ -195,7 +216,8 @@ export const ResourceScalarFieldEnum = {
   active: 'active',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
-  businessId: 'businessId'
+  businessId: 'businessId',
+  branchId: 'branchId'
 } as const
 
 export type ResourceScalarFieldEnum = (typeof ResourceScalarFieldEnum)[keyof typeof ResourceScalarFieldEnum]
@@ -223,6 +245,7 @@ export const ReservationScalarFieldEnum = {
   updatedAt: 'updatedAt',
   resourceId: 'resourceId',
   businessId: 'businessId',
+  branchId: 'branchId',
   customerId: 'customerId'
 } as const
 
@@ -237,6 +260,7 @@ export const ComplaintScalarFieldEnum = {
   createdAt: 'createdAt',
   resolvedAt: 'resolvedAt',
   businessId: 'businessId',
+  branchId: 'branchId',
   customerId: 'customerId'
 } as const
 
@@ -249,7 +273,8 @@ export const ActivityLogScalarFieldEnum = {
   message: 'message',
   actor: 'actor',
   createdAt: 'createdAt',
-  businessId: 'businessId'
+  businessId: 'businessId',
+  branchId: 'branchId'
 } as const
 
 export type ActivityLogScalarFieldEnum = (typeof ActivityLogScalarFieldEnum)[keyof typeof ActivityLogScalarFieldEnum]

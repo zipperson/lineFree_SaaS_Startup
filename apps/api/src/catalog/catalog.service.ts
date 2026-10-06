@@ -30,9 +30,11 @@ export class CatalogService {
   }
 
   async createService(businessId: string, dto: CreateServiceDto) {
+    const branchId = await this.prisma.resolveBranchId(businessId);
     const created = await this.prisma.service.create({
       data: {
         businessId,
+        branchId,
         name: dto.name,
         description: dto.description ?? null,
         durationMinutes: dto.durationMinutes ?? 15,
@@ -114,9 +116,11 @@ export class CatalogService {
   }
 
   async createResource(businessId: string, dto: CreateResourceDto) {
+    const branchId = await this.prisma.resolveBranchId(businessId);
     const created = await this.prisma.resource.create({
       data: {
         businessId,
+        branchId,
         name: dto.name,
         description: dto.description ?? null,
         slotMinutes: dto.slotMinutes ?? 60,

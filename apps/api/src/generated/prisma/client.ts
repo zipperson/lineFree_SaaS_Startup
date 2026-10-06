@@ -47,6 +47,11 @@ export { Prisma }
  */
 export type Business = Prisma.BusinessModel
 /**
+ * Model Branch
+ * 
+ */
+export type Branch = Prisma.BranchModel
+/**
  * Model BusinessHours
  * 
  */

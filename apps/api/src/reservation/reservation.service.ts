@@ -167,6 +167,7 @@ export class ReservationService {
         data: {
           resourceId,
           businessId: resource.businessId,
+          branchId: resource.branchId,
           customerId,
           startTime: start,
           endTime: end,
@@ -450,6 +451,7 @@ export class ReservationService {
         data: {
           resourceId,
           businessId: resource.businessId,
+          branchId: resource.branchId,
           customerId: null,
           guestName: customerName,
           startTime: start,

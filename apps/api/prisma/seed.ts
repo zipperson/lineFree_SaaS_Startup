@@ -29,7 +29,9 @@ async function main() {
   await prisma.ticket.deleteMany();
   await prisma.queue.deleteMany();
   await prisma.service.deleteMany();
+  await prisma.businessHours.deleteMany();
   await prisma.staff.deleteMany();
+  await prisma.branch.deleteMany();
   await prisma.customer.deleteMany();
   await prisma.business.deleteMany();
 
@@ -55,37 +57,50 @@ async function main() {
       rating: 4.7,
       imageUrl:
         'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=800&q=60',
-      staff: {
-        create: [
-          {
-            email: 'owner@clinic.test',
-            passwordHash: password,
-            name: 'DEMO CLINIC OWNER',
-            role: 'OWNER',
-          },
-          {
-            email: 'staff@clinic.test',
-            passwordHash: password,
-            name: 'DEMO CLINIC STAFF',
-            role: 'STAFF',
-          },
-        ],
-      },
-      services: {
-        create: [
-          { name: 'General Consultation' },
-          { name: 'Laboratory Test' },
-        ],
-      },
     },
-    include: { services: true },
   });
+  const clinicBranch = await prisma.branch.create({
+    data: {
+      name: 'Main Branch',
+      address: clinic.address,
+      phone: clinic.phone,
+      isPrimary: true,
+      businessId: clinic.id,
+    },
+  });
+  await prisma.staff.createMany({
+    data: [
+      {
+        email: 'owner@clinic.test',
+        passwordHash: password,
+        name: 'DEMO CLINIC OWNER',
+        role: 'OWNER',
+        businessId: clinic.id,
+      },
+      {
+        email: 'staff@clinic.test',
+        passwordHash: password,
+        name: 'DEMO CLINIC STAFF',
+        role: 'STAFF',
+        businessId: clinic.id,
+        branchId: clinicBranch.id,
+      },
+    ],
+  });
+  const clinicServices = await Promise.all(
+    ['General Consultation', 'Laboratory Test'].map((name) =>
+      prisma.service.create({
+        data: { name, businessId: clinic.id, branchId: clinicBranch.id },
+      }),
+    ),
+  );
 
   await prisma.queue.create({
     data: {
       name: 'Consultation Queue',
       businessId: clinic.id,
-      serviceId: clinic.services[0]?.id ?? null,
+      branchId: clinicBranch.id,
+      serviceId: clinicServices[0]?.id ?? null,
     },
   });
 
@@ -102,31 +117,47 @@ async function main() {
       rating: 4.6,
       imageUrl:
         'https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=800&q=60',
-      staff: {
-        create: [
-          {
-            email: 'owner@ace.test',
-            passwordHash: password,
-            name: 'DEMO SPORT OWNER',
-            role: 'OWNER',
-          },
-          {
-            email: 'staff@ace.test',
-            passwordHash: password,
-            name: 'DEMO SPORT STAFF',
-            role: 'STAFF',
-          },
-        ],
-      },
-      services: {
-        create: [{ name: 'Court Booking' }],
-      },
     },
+  });
+  const venueBranch = await prisma.branch.create({
+    data: {
+      name: 'Main Branch',
+      address: venue.address,
+      phone: venue.phone,
+      isPrimary: true,
+      businessId: venue.id,
+    },
+  });
+  await prisma.staff.createMany({
+    data: [
+      {
+        email: 'owner@ace.test',
+        passwordHash: password,
+        name: 'DEMO SPORT OWNER',
+        role: 'OWNER',
+        businessId: venue.id,
+      },
+      {
+        email: 'staff@ace.test',
+        passwordHash: password,
+        name: 'DEMO SPORT STAFF',
+        role: 'STAFF',
+        businessId: venue.id,
+        branchId: venueBranch.id,
+      },
+    ],
+  });
+  await prisma.service.create({
+    data: { name: 'Court Booking', businessId: venue.id, branchId: venueBranch.id },
   });
 
   // A walk-in queue for the venue too (equipment rental line).
   await prisma.queue.create({
-    data: { name: 'Equipment Rental', businessId: venue.id },
+    data: {
+      name: 'Equipment Rental',
+      businessId: venue.id,
+      branchId: venueBranch.id,
+    },
   });
 
   // Two bookable courts, each open all week 8:00-20:00, 60-min slots.
@@ -136,6 +167,7 @@ async function main() {
         name: courtName,
         slotMinutes: 60,
         businessId: venue.id,
+        branchId: venueBranch.id,
         openingHours: { create: openingHoursForAllWeek },
       },
     });
@@ -235,25 +267,34 @@ async function main() {
         category: d.category,
         rating: d.rating,
         imageUrl: d.imageUrl,
-        staff: {
-          create: [
-            {
-              email: d.email,
-              passwordHash: password,
-              name: `${d.name} Owner`,
-              role: 'OWNER',
-            },
-          ],
-        },
-        services: { create: [{ name: d.serviceName }] },
       },
-      include: { services: true },
+    });
+    const branch = await prisma.branch.create({
+      data: {
+        name: 'Main Branch',
+        address: d.address,
+        isPrimary: true,
+        businessId: biz.id,
+      },
+    });
+    await prisma.staff.create({
+      data: {
+        email: d.email,
+        passwordHash: password,
+        name: `${d.name} Owner`,
+        role: 'OWNER',
+        businessId: biz.id,
+      },
+    });
+    const service = await prisma.service.create({
+      data: { name: d.serviceName, businessId: biz.id, branchId: branch.id },
     });
     await prisma.queue.create({
       data: {
         name: d.queueName,
         businessId: biz.id,
-        serviceId: biz.services[0]?.id ?? null,
+        branchId: branch.id,
+        serviceId: service.id,
       },
     });
     await prisma.resource.create({
@@ -261,6 +302,7 @@ async function main() {
         name: d.resourceName,
         slotMinutes: 60,
         businessId: biz.id,
+        branchId: branch.id,
         openingHours: { create: openingHoursForAllWeek },
       },
     });

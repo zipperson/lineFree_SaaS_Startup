@@ -11,6 +11,7 @@
 
 export const StaffRole = {
   OWNER: 'OWNER',
+  MANAGER: 'MANAGER',
   STAFF: 'STAFF'
 } as const
 

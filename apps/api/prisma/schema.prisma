@@ -17,6 +17,7 @@ datasource db {
 
 enum StaffRole {
   OWNER
+  MANAGER
   STAFF
 }
 
@@ -62,6 +63,7 @@ model Business {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  branches     Branch[]
   staff        Staff[]
   services     Service[]
   queues       Queue[]
@@ -71,6 +73,43 @@ model Business {
   complaints   Complaint[]
   hours        BusinessHours[]
   activityLogs ActivityLog[]
+}
+
+// ---------------------------------------------------------------------------
+// A physical location of a Business. The Business is the brand (name, logo,
+// category, rating, staff accounts); the Branch is where operations happen:
+// its own services, queues, resources, bookings, hours and complaints.
+// Every business has at least one branch — the primary one, created
+// automatically and not deletable.
+// ---------------------------------------------------------------------------
+
+model Branch {
+  id        String   @id @default(cuid())
+  name      String // e.g. "Main Branch", "Makati", "BGC"
+  address   String?
+  phone     String?
+  active    Boolean  @default(true)
+  // The branch a business falls back to when no branch is specified.
+  // Exactly one per business; cannot be deleted.
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  staff        Staff[]
+  services     Service[]
+  queues       Queue[]
+  resources    Resource[]
+  tickets      Ticket[]
+  reservations Reservation[]
+  complaints   Complaint[]
+  hours        BusinessHours[]
+  activityLogs ActivityLog[]
+
+  @@unique([businessId, name])
+  @@index([businessId])
 }
 
 // Weekly operating hours for the business as a whole (shown in Business Profile).
@@ -84,8 +123,13 @@ model BusinessHours {
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
-  @@unique([businessId, dayOfWeek])
+  // Hours are kept per branch; each branch can open at different times.
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, dayOfWeek])
   @@index([businessId])
+  @@index([branchId])
 }
 
 // Business-side users (owner or staff). Separate from Customer accounts.
@@ -101,7 +145,13 @@ model Staff {
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
+  // Which branch this account manages/works at. Owners span every branch and
+  // leave this null; managers and staff are scoped to one branch.
+  branchId String?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
   @@index([businessId])
+  @@index([branchId])
 }
 
 // Customer accounts (mobile app). Phone-based identity + mocked OTP for MVP.
@@ -141,10 +191,15 @@ model Service {
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
+  // Services belong to a branch: each location sets its own menu and prices.
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
   queues  Queue[]  @relation("QueueService")
   tickets Ticket[] @relation("TicketService")
 
   @@index([businessId])
+  @@index([branchId])
 }
 
 // ---------------------------------------------------------------------------
@@ -161,12 +216,16 @@ model Queue {
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
   serviceId String?
   service   Service? @relation("QueueService", fields: [serviceId], references: [id], onDelete: SetNull)
 
   tickets Ticket[]
 
   @@index([businessId])
+  @@index([branchId])
 }
 
 model Ticket {
@@ -186,6 +245,9 @@ model Ticket {
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
   customerId String
   customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
@@ -198,6 +260,7 @@ model Ticket {
   @@index([queueId, status])
   @@index([customerId])
   @@index([businessId])
+  @@index([branchId])
 }
 
 // ---------------------------------------------------------------------------
@@ -220,10 +283,15 @@ model Resource {
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
+  // Bookable resources live at a specific branch (Court 1 at the Makati site).
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
   openingHours OpeningHours[]
   reservations Reservation[]
 
   @@index([businessId])
+  @@index([branchId])
 }
 
 // Weekly opening hours for a resource. dayOfWeek: 0 = Sunday .. 6 = Saturday.
@@ -259,6 +327,9 @@ model Reservation {
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
   // Optional: staff-created reservations have no linked customer account.
   customerId String?
   customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
@@ -269,6 +340,7 @@ model Reservation {
   @@index([resourceId, startTime])
   @@index([customerId])
   @@index([businessId])
+  @@index([branchId])
 }
 
 // ---------------------------------------------------------------------------
@@ -286,11 +358,16 @@ model Complaint {
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
+  // Which branch the complaint is about.
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
   // Optional: keep the complaint if the customer account is removed.
   customerId String?
   customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
 
   @@index([businessId, status])
+  @@index([branchId, status])
   @@index([customerId])
 }
 
@@ -309,5 +386,11 @@ model ActivityLog {
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
+  // Null for business-wide events (e.g. brand profile edits); set for events
+  // that happened at one branch.
+  branchId String?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
   @@index([businessId, createdAt])
+  @@index([branchId, createdAt])
 }

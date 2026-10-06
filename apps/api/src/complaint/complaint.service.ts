@@ -24,9 +24,11 @@ export class ComplaintService {
     });
     if (!business) throw new BadRequestException('Business not found');
 
+    const branchId = await this.prisma.resolveBranchId(dto.businessId);
     const created = await this.prisma.complaint.create({
       data: {
         businessId: dto.businessId,
+        branchId,
         customerId,
         subject: dto.subject,
         message: dto.message,

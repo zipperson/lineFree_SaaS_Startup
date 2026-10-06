@@ -32,6 +32,7 @@ export type ComplaintMinAggregateOutputType = {
   createdAt: Date | null
   resolvedAt: Date | null
   businessId: string | null
+  branchId: string | null
   customerId: string | null
 }
 
@@ -43,6 +44,7 @@ export type ComplaintMaxAggregateOutputType = {
   createdAt: Date | null
   resolvedAt: Date | null
   businessId: string | null
+  branchId: string | null
   customerId: string | null
 }
 
@@ -54,6 +56,7 @@ export type ComplaintCountAggregateOutputType = {
   createdAt: number
   resolvedAt: number
   businessId: number
+  branchId: number
   customerId: number
   _all: number
 }
@@ -67,6 +70,7 @@ export type ComplaintMinAggregateInputType = {
   createdAt?: true
   resolvedAt?: true
   businessId?: true
+  branchId?: true
   customerId?: true
 }
 
@@ -78,6 +82,7 @@ export type ComplaintMaxAggregateInputType = {
   createdAt?: true
   resolvedAt?: true
   businessId?: true
+  branchId?: true
   customerId?: true
 }
 
@@ -89,6 +94,7 @@ export type ComplaintCountAggregateInputType = {
   createdAt?: true
   resolvedAt?: true
   businessId?: true
+  branchId?: true
   customerId?: true
   _all?: true
 }
@@ -173,6 +179,7 @@ export type ComplaintGroupByOutputType = {
   createdAt: Date
   resolvedAt: Date | null
   businessId: string
+  branchId: string
   customerId: string | null
   _count: ComplaintCountAggregateOutputType | null
   _min: ComplaintMinAggregateOutputType | null
@@ -205,8 +212,10 @@ export type ComplaintWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Complaint"> | Date | string
   resolvedAt?: Prisma.DateTimeNullableFilter<"Complaint"> | Date | string | null
   businessId?: Prisma.StringFilter<"Complaint"> | string
+  branchId?: Prisma.StringFilter<"Complaint"> | string
   customerId?: Prisma.StringNullableFilter<"Complaint"> | string | null
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
 }
 
@@ -218,8 +227,10 @@ export type ComplaintOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
   business?: Prisma.BusinessOrderByWithRelationInput
+  branch?: Prisma.BranchOrderByWithRelationInput
   customer?: Prisma.CustomerOrderByWithRelationInput
 }
 
@@ -234,8 +245,10 @@ export type ComplaintWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Complaint"> | Date | string
   resolvedAt?: Prisma.DateTimeNullableFilter<"Complaint"> | Date | string | null
   businessId?: Prisma.StringFilter<"Complaint"> | string
+  branchId?: Prisma.StringFilter<"Complaint"> | string
   customerId?: Prisma.StringNullableFilter<"Complaint"> | string | null
   business?: Prisma.XOR<Prisma.BusinessScalarRelationFilter, Prisma.BusinessWhereInput>
+  branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
 }, "id">
 
@@ -247,6 +260,7 @@ export type ComplaintOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ComplaintCountOrderByAggregateInput
   _max?: Prisma.ComplaintMaxOrderByAggregateInput
@@ -264,6 +278,7 @@ export type ComplaintScalarWhereWithAggregatesInput = {
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Complaint"> | Date | string
   resolvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Complaint"> | Date | string | null
   businessId?: Prisma.StringWithAggregatesFilter<"Complaint"> | string
+  branchId?: Prisma.StringWithAggregatesFilter<"Complaint"> | string
   customerId?: Prisma.StringNullableWithAggregatesFilter<"Complaint"> | string | null
 }
 
@@ -275,6 +290,7 @@ export type ComplaintCreateInput = {
   createdAt?: Date | string
   resolvedAt?: Date | string | null
   business: Prisma.BusinessCreateNestedOneWithoutComplaintsInput
+  branch: Prisma.BranchCreateNestedOneWithoutComplaintsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutComplaintsInput
 }
 
@@ -286,6 +302,7 @@ export type ComplaintUncheckedCreateInput = {
   createdAt?: Date | string
   resolvedAt?: Date | string | null
   businessId: string
+  branchId: string
   customerId?: string | null
 }
 
@@ -297,6 +314,7 @@ export type ComplaintUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   business?: Prisma.BusinessUpdateOneRequiredWithoutComplaintsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutComplaintsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutComplaintsNestedInput
 }
 
@@ -308,6 +326,7 @@ export type ComplaintUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -319,6 +338,7 @@ export type ComplaintCreateManyInput = {
   createdAt?: Date | string
   resolvedAt?: Date | string | null
   businessId: string
+  branchId: string
   customerId?: string | null
 }
 
@@ -339,6 +359,7 @@ export type ComplaintUncheckedUpdateManyInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -360,6 +381,7 @@ export type ComplaintCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
 }
 
@@ -371,6 +393,7 @@ export type ComplaintMaxOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
 }
 
@@ -382,6 +405,7 @@ export type ComplaintMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
+  branchId?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
 }
 
@@ -424,6 +448,48 @@ export type ComplaintUncheckedUpdateManyWithoutBusinessNestedInput = {
   connect?: Prisma.ComplaintWhereUniqueInput | Prisma.ComplaintWhereUniqueInput[]
   update?: Prisma.ComplaintUpdateWithWhereUniqueWithoutBusinessInput | Prisma.ComplaintUpdateWithWhereUniqueWithoutBusinessInput[]
   updateMany?: Prisma.ComplaintUpdateManyWithWhereWithoutBusinessInput | Prisma.ComplaintUpdateManyWithWhereWithoutBusinessInput[]
+  deleteMany?: Prisma.ComplaintScalarWhereInput | Prisma.ComplaintScalarWhereInput[]
+}
+
+export type ComplaintCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.ComplaintCreateWithoutBranchInput, Prisma.ComplaintUncheckedCreateWithoutBranchInput> | Prisma.ComplaintCreateWithoutBranchInput[] | Prisma.ComplaintUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ComplaintCreateOrConnectWithoutBranchInput | Prisma.ComplaintCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.ComplaintCreateManyBranchInputEnvelope
+  connect?: Prisma.ComplaintWhereUniqueInput | Prisma.ComplaintWhereUniqueInput[]
+}
+
+export type ComplaintUncheckedCreateNestedManyWithoutBranchInput = {
+  create?: Prisma.XOR<Prisma.ComplaintCreateWithoutBranchInput, Prisma.ComplaintUncheckedCreateWithoutBranchInput> | Prisma.ComplaintCreateWithoutBranchInput[] | Prisma.ComplaintUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ComplaintCreateOrConnectWithoutBranchInput | Prisma.ComplaintCreateOrConnectWithoutBranchInput[]
+  createMany?: Prisma.ComplaintCreateManyBranchInputEnvelope
+  connect?: Prisma.ComplaintWhereUniqueInput | Prisma.ComplaintWhereUniqueInput[]
+}
+
+export type ComplaintUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.ComplaintCreateWithoutBranchInput, Prisma.ComplaintUncheckedCreateWithoutBranchInput> | Prisma.ComplaintCreateWithoutBranchInput[] | Prisma.ComplaintUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ComplaintCreateOrConnectWithoutBranchInput | Prisma.ComplaintCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.ComplaintUpsertWithWhereUniqueWithoutBranchInput | Prisma.ComplaintUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.ComplaintCreateManyBranchInputEnvelope
+  set?: Prisma.ComplaintWhereUniqueInput | Prisma.ComplaintWhereUniqueInput[]
+  disconnect?: Prisma.ComplaintWhereUniqueInput | Prisma.ComplaintWhereUniqueInput[]
+  delete?: Prisma.ComplaintWhereUniqueInput | Prisma.ComplaintWhereUniqueInput[]
+  connect?: Prisma.ComplaintWhereUniqueInput | Prisma.ComplaintWhereUniqueInput[]
+  update?: Prisma.ComplaintUpdateWithWhereUniqueWithoutBranchInput | Prisma.ComplaintUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.ComplaintUpdateManyWithWhereWithoutBranchInput | Prisma.ComplaintUpdateManyWithWhereWithoutBranchInput[]
+  deleteMany?: Prisma.ComplaintScalarWhereInput | Prisma.ComplaintScalarWhereInput[]
+}
+
+export type ComplaintUncheckedUpdateManyWithoutBranchNestedInput = {
+  create?: Prisma.XOR<Prisma.ComplaintCreateWithoutBranchInput, Prisma.ComplaintUncheckedCreateWithoutBranchInput> | Prisma.ComplaintCreateWithoutBranchInput[] | Prisma.ComplaintUncheckedCreateWithoutBranchInput[]
+  connectOrCreate?: Prisma.ComplaintCreateOrConnectWithoutBranchInput | Prisma.ComplaintCreateOrConnectWithoutBranchInput[]
+  upsert?: Prisma.ComplaintUpsertWithWhereUniqueWithoutBranchInput | Prisma.ComplaintUpsertWithWhereUniqueWithoutBranchInput[]
+  createMany?: Prisma.ComplaintCreateManyBranchInputEnvelope
+  set?: Prisma.ComplaintWhereUniqueInput | Prisma.ComplaintWhereUniqueInput[]
+  disconnect?: Prisma.ComplaintWhereUniqueInput | Prisma.ComplaintWhereUniqueInput[]
+  delete?: Prisma.ComplaintWhereUniqueInput | Prisma.ComplaintWhereUniqueInput[]
+  connect?: Prisma.ComplaintWhereUniqueInput | Prisma.ComplaintWhereUniqueInput[]
+  update?: Prisma.ComplaintUpdateWithWhereUniqueWithoutBranchInput | Prisma.ComplaintUpdateWithWhereUniqueWithoutBranchInput[]
+  updateMany?: Prisma.ComplaintUpdateManyWithWhereWithoutBranchInput | Prisma.ComplaintUpdateManyWithWhereWithoutBranchInput[]
   deleteMany?: Prisma.ComplaintScalarWhereInput | Prisma.ComplaintScalarWhereInput[]
 }
 
@@ -480,6 +546,7 @@ export type ComplaintCreateWithoutBusinessInput = {
   status?: $Enums.ComplaintStatus
   createdAt?: Date | string
   resolvedAt?: Date | string | null
+  branch: Prisma.BranchCreateNestedOneWithoutComplaintsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutComplaintsInput
 }
 
@@ -490,6 +557,7 @@ export type ComplaintUncheckedCreateWithoutBusinessInput = {
   status?: $Enums.ComplaintStatus
   createdAt?: Date | string
   resolvedAt?: Date | string | null
+  branchId: string
   customerId?: string | null
 }
 
@@ -530,7 +598,56 @@ export type ComplaintScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Complaint"> | Date | string
   resolvedAt?: Prisma.DateTimeNullableFilter<"Complaint"> | Date | string | null
   businessId?: Prisma.StringFilter<"Complaint"> | string
+  branchId?: Prisma.StringFilter<"Complaint"> | string
   customerId?: Prisma.StringNullableFilter<"Complaint"> | string | null
+}
+
+export type ComplaintCreateWithoutBranchInput = {
+  id?: string
+  subject: string
+  message: string
+  status?: $Enums.ComplaintStatus
+  createdAt?: Date | string
+  resolvedAt?: Date | string | null
+  business: Prisma.BusinessCreateNestedOneWithoutComplaintsInput
+  customer?: Prisma.CustomerCreateNestedOneWithoutComplaintsInput
+}
+
+export type ComplaintUncheckedCreateWithoutBranchInput = {
+  id?: string
+  subject: string
+  message: string
+  status?: $Enums.ComplaintStatus
+  createdAt?: Date | string
+  resolvedAt?: Date | string | null
+  businessId: string
+  customerId?: string | null
+}
+
+export type ComplaintCreateOrConnectWithoutBranchInput = {
+  where: Prisma.ComplaintWhereUniqueInput
+  create: Prisma.XOR<Prisma.ComplaintCreateWithoutBranchInput, Prisma.ComplaintUncheckedCreateWithoutBranchInput>
+}
+
+export type ComplaintCreateManyBranchInputEnvelope = {
+  data: Prisma.ComplaintCreateManyBranchInput | Prisma.ComplaintCreateManyBranchInput[]
+  skipDuplicates?: boolean
+}
+
+export type ComplaintUpsertWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.ComplaintWhereUniqueInput
+  update: Prisma.XOR<Prisma.ComplaintUpdateWithoutBranchInput, Prisma.ComplaintUncheckedUpdateWithoutBranchInput>
+  create: Prisma.XOR<Prisma.ComplaintCreateWithoutBranchInput, Prisma.ComplaintUncheckedCreateWithoutBranchInput>
+}
+
+export type ComplaintUpdateWithWhereUniqueWithoutBranchInput = {
+  where: Prisma.ComplaintWhereUniqueInput
+  data: Prisma.XOR<Prisma.ComplaintUpdateWithoutBranchInput, Prisma.ComplaintUncheckedUpdateWithoutBranchInput>
+}
+
+export type ComplaintUpdateManyWithWhereWithoutBranchInput = {
+  where: Prisma.ComplaintScalarWhereInput
+  data: Prisma.XOR<Prisma.ComplaintUpdateManyMutationInput, Prisma.ComplaintUncheckedUpdateManyWithoutBranchInput>
 }
 
 export type ComplaintCreateWithoutCustomerInput = {
@@ -541,6 +658,7 @@ export type ComplaintCreateWithoutCustomerInput = {
   createdAt?: Date | string
   resolvedAt?: Date | string | null
   business: Prisma.BusinessCreateNestedOneWithoutComplaintsInput
+  branch: Prisma.BranchCreateNestedOneWithoutComplaintsInput
 }
 
 export type ComplaintUncheckedCreateWithoutCustomerInput = {
@@ -551,6 +669,7 @@ export type ComplaintUncheckedCreateWithoutCustomerInput = {
   createdAt?: Date | string
   resolvedAt?: Date | string | null
   businessId: string
+  branchId: string
 }
 
 export type ComplaintCreateOrConnectWithoutCustomerInput = {
@@ -586,6 +705,7 @@ export type ComplaintCreateManyBusinessInput = {
   status?: $Enums.ComplaintStatus
   createdAt?: Date | string
   resolvedAt?: Date | string | null
+  branchId: string
   customerId?: string | null
 }
 
@@ -596,6 +716,7 @@ export type ComplaintUpdateWithoutBusinessInput = {
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  branch?: Prisma.BranchUpdateOneRequiredWithoutComplaintsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutComplaintsNestedInput
 }
 
@@ -606,6 +727,7 @@ export type ComplaintUncheckedUpdateWithoutBusinessInput = {
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -616,6 +738,51 @@ export type ComplaintUncheckedUpdateManyWithoutBusinessInput = {
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type ComplaintCreateManyBranchInput = {
+  id?: string
+  subject: string
+  message: string
+  status?: $Enums.ComplaintStatus
+  createdAt?: Date | string
+  resolvedAt?: Date | string | null
+  businessId: string
+  customerId?: string | null
+}
+
+export type ComplaintUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  business?: Prisma.BusinessUpdateOneRequiredWithoutComplaintsNestedInput
+  customer?: Prisma.CustomerUpdateOneWithoutComplaintsNestedInput
+}
+
+export type ComplaintUncheckedUpdateWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type ComplaintUncheckedUpdateManyWithoutBranchInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  subject?: Prisma.StringFieldUpdateOperationsInput | string
+  message?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
@@ -627,6 +794,7 @@ export type ComplaintCreateManyCustomerInput = {
   createdAt?: Date | string
   resolvedAt?: Date | string | null
   businessId: string
+  branchId: string
 }
 
 export type ComplaintUpdateWithoutCustomerInput = {
@@ -637,6 +805,7 @@ export type ComplaintUpdateWithoutCustomerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   business?: Prisma.BusinessUpdateOneRequiredWithoutComplaintsNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutComplaintsNestedInput
 }
 
 export type ComplaintUncheckedUpdateWithoutCustomerInput = {
@@ -647,6 +816,7 @@ export type ComplaintUncheckedUpdateWithoutCustomerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type ComplaintUncheckedUpdateManyWithoutCustomerInput = {
@@ -657,6 +827,7 @@ export type ComplaintUncheckedUpdateManyWithoutCustomerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -669,8 +840,10 @@ export type ComplaintSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   createdAt?: boolean
   resolvedAt?: boolean
   businessId?: boolean
+  branchId?: boolean
   customerId?: boolean
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Complaint$customerArgs<ExtArgs>
 }, ExtArgs["result"]["complaint"]>
 
@@ -682,8 +855,10 @@ export type ComplaintSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   createdAt?: boolean
   resolvedAt?: boolean
   businessId?: boolean
+  branchId?: boolean
   customerId?: boolean
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Complaint$customerArgs<ExtArgs>
 }, ExtArgs["result"]["complaint"]>
 
@@ -695,8 +870,10 @@ export type ComplaintSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   createdAt?: boolean
   resolvedAt?: boolean
   businessId?: boolean
+  branchId?: boolean
   customerId?: boolean
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Complaint$customerArgs<ExtArgs>
 }, ExtArgs["result"]["complaint"]>
 
@@ -708,20 +885,24 @@ export type ComplaintSelectScalar = {
   createdAt?: boolean
   resolvedAt?: boolean
   businessId?: boolean
+  branchId?: boolean
   customerId?: boolean
 }
 
-export type ComplaintOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "subject" | "message" | "status" | "createdAt" | "resolvedAt" | "businessId" | "customerId", ExtArgs["result"]["complaint"]>
+export type ComplaintOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "subject" | "message" | "status" | "createdAt" | "resolvedAt" | "businessId" | "branchId" | "customerId", ExtArgs["result"]["complaint"]>
 export type ComplaintInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Complaint$customerArgs<ExtArgs>
 }
 export type ComplaintIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Complaint$customerArgs<ExtArgs>
 }
 export type ComplaintIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
+  branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Complaint$customerArgs<ExtArgs>
 }
 
@@ -729,6 +910,7 @@ export type $ComplaintPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   name: "Complaint"
   objects: {
     business: Prisma.$BusinessPayload<ExtArgs>
+    branch: Prisma.$BranchPayload<ExtArgs>
     customer: Prisma.$CustomerPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -739,6 +921,7 @@ export type $ComplaintPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     createdAt: Date
     resolvedAt: Date | null
     businessId: string
+    branchId: string
     customerId: string | null
   }, ExtArgs["result"]["complaint"]>
   composites: {}
@@ -1135,6 +1318,7 @@ readonly fields: ComplaintFieldRefs;
 export interface Prisma__ComplaintClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   business<T extends Prisma.BusinessDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BusinessDefaultArgs<ExtArgs>>): Prisma.Prisma__BusinessClient<runtime.Types.Result.GetResult<Prisma.$BusinessPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   customer<T extends Prisma.Complaint$customerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Complaint$customerArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1172,6 +1356,7 @@ export interface ComplaintFieldRefs {
   readonly createdAt: Prisma.FieldRef<"Complaint", 'DateTime'>
   readonly resolvedAt: Prisma.FieldRef<"Complaint", 'DateTime'>
   readonly businessId: Prisma.FieldRef<"Complaint", 'String'>
+  readonly branchId: Prisma.FieldRef<"Complaint", 'String'>
   readonly customerId: Prisma.FieldRef<"Complaint", 'String'>
 }
     
