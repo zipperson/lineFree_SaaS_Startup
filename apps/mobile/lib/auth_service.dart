@@ -19,9 +19,15 @@ class AuthService extends ChangeNotifier {
 
   /// Restore a persisted session on app start.
   Future<void> restore() async {
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString(_tokenKey);
-    if (token != null) {
+    SharedPreferences? prefs;
+    try {
+      prefs = await SharedPreferences.getInstance();
+    } catch (e) {
+      // Storage unavailable (e.g. desktop plugin not registered): start fresh.
+      debugPrint('[Auth] restore: storage unavailable: $e');
+    }
+    final token = prefs?.getString(_tokenKey);
+    if (token != null && prefs != null) {
       api.setToken(token);
       try {
         final me = await api.get('/auth/me');
@@ -48,26 +54,42 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> verifyOtp(String phone, String code, {String? name}) async {
+    debugPrint('[Auth] verifyOtp: posting…');
     final res = await api.post('/auth/customer/verify-otp', {
       'phone': phone,
       'code': code,
       if (name != null && name.isNotEmpty) 'name': name,
     });
+    debugPrint('[Auth] verifyOtp: response ok, parsing…');
     final token = res['accessToken'] as String;
     api.setToken(token);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_tokenKey, token);
+    // Persisting the session is best-effort: if the platform's storage is
+    // unavailable (e.g. a desktop plugin not registered) we still complete the
+    // sign-in for this run instead of failing the whole login.
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_tokenKey, token);
+    } catch (e) {
+      debugPrint('[Auth] verifyOtp: could not persist token: $e');
+    }
     _customer = CustomerAccount.fromJson(
       (res['account'] as Map).cast<String, dynamic>(),
     );
+    debugPrint('[Auth] verifyOtp: signed in as ${_customer?.phone}');
     // Register this device for push once we're authenticated.
     PushService.registerForCustomer(api);
     notifyListeners();
   }
 
   Future<void> logout() async {
-    final prefs = await SharedPreferences.getInstance();
-    await _clear(prefs);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_tokenKey);
+    } catch (e) {
+      debugPrint('[Auth] logout: could not clear storage: $e');
+    }
+    api.setToken(null);
+    _customer = null;
     notifyListeners();
   }
 

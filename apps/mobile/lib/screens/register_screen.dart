@@ -44,8 +44,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       setState(() => _otpSent = true);
     } on ApiException catch (e) {
       setState(() => _error = e.message);
-    } catch (_) {
-      setState(() => _error = 'Could not send the code. Check your connection.');
+    } catch (e) {
+      setState(() => _error = 'Could not send the code: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -63,10 +63,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
             name: _name.text.trim(),
           );
       // Auth state change bubbles up to _Root which shows the main shell.
+      // This screen was pushed onto the Navigator, so pop back to the root
+      // route to reveal MainShell instead of staying on the register page.
+      if (mounted) {
+        Navigator.of(context).popUntil((r) => r.isFirst);
+      }
     } on ApiException catch (e) {
       setState(() => _error = e.message);
-    } catch (_) {
-      setState(() => _error = 'Verification failed. Try again.');
+    } catch (e) {
+      setState(() => _error = 'Verification failed: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

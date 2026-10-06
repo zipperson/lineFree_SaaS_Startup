@@ -43,8 +43,8 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _otpSent = true);
     } on ApiException catch (e) {
       setState(() => _error = e.message);
-    } catch (_) {
-      setState(() => _error = 'Could not send the code. Check your connection.');
+    } catch (e) {
+      setState(() => _error = 'Could not send the code: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -59,10 +59,16 @@ class _LoginScreenState extends State<LoginScreen> {
       await context
           .read<AuthService>()
           .verifyOtp(_phone.text.trim(), _code.text.trim());
+      // Sign-in flips AuthService.isLoggedIn, so _Root rebuilds to MainShell.
+      // But this screen was pushed onto the Navigator, so pop back to the
+      // root route to reveal it; otherwise the login page stays on top.
+      if (mounted) {
+        Navigator.of(context).popUntil((r) => r.isFirst);
+      }
     } on ApiException catch (e) {
       setState(() => _error = e.message);
-    } catch (_) {
-      setState(() => _error = 'Verification failed. Try again.');
+    } catch (e) {
+      setState(() => _error = 'Verification failed: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'config.dart';
 
@@ -43,17 +46,54 @@ class ApiClient {
     throw ApiException(res.statusCode, message);
   }
 
+  static const Duration _timeout = Duration(seconds: 20);
+
+  /// Turn low-level networking failures into a clear, user-facing message
+  /// instead of letting them surface as an opaque generic error. This also
+  /// logs the underlying cause to the debug console, which is important on
+  /// desktop where connectivity problems are easy to misdiagnose.
+  Never _rethrowNetwork(Object e, String path) {
+    debugPrint('[ApiClient] ${AppConfig.apiUrl}$path failed: $e');
+    if (e is ApiException) throw e;
+    if (e is SocketException) {
+      throw ApiException(
+        0,
+        'Cannot reach the server. Check your internet connection and that '
+        'the API URL is correct (${AppConfig.apiUrl}).',
+      );
+    }
+    if (e is HandshakeException) {
+      throw ApiException(0, 'Secure connection to the server failed (TLS).');
+    }
+    if (e is TimeoutException) {
+      throw ApiException(0, 'The server took too long to respond. Try again.');
+    }
+    throw ApiException(0, 'Network error: $e');
+  }
+
   Future<dynamic> get(String path) async {
-    final res = await http.get(_uri(path), headers: _headers());
-    return _handle(res);
+    try {
+      final res = await http.get(_uri(path), headers: _headers()).timeout(
+            _timeout,
+          );
+      return await _handle(res);
+    } catch (e) {
+      _rethrowNetwork(e, path);
+    }
   }
 
   Future<dynamic> post(String path, [Map<String, dynamic>? body]) async {
-    final res = await http.post(
-      _uri(path),
-      headers: _headers(),
-      body: body == null ? null : jsonEncode(body),
-    );
-    return _handle(res);
+    try {
+      final res = await http
+          .post(
+            _uri(path),
+            headers: _headers(),
+            body: body == null ? null : jsonEncode(body),
+          )
+          .timeout(_timeout);
+      return await _handle(res);
+    } catch (e) {
+      _rethrowNetwork(e, path);
+    }
   }
 }
