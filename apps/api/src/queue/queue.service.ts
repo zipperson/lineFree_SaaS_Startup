@@ -93,6 +93,44 @@ export class QueueService {
     return { queue, tickets };
   }
 
+  // --- Staff: full ticket history for the business (any status) -------------
+  // Powers the manager "all queues incl. completed" view. Optionally filtered
+  // to one queue.
+  async listTicketHistoryForBusiness(
+    businessId: string,
+    opts: { queueId?: string; limit?: number } = {},
+  ) {
+    return this.prisma.ticket.findMany({
+      where: {
+        businessId,
+        ...(opts.queueId ? { queueId: opts.queueId } : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+      take: Math.min(opts.limit ?? 200, 500),
+      include: {
+        customer: { select: { id: true, name: true, phone: true } },
+        service: { select: { id: true, name: true } },
+        queue: { select: { id: true, name: true } },
+      },
+    });
+  }
+
+  // --- Staff: a single ticket's full detail (for the detail view) -----------
+  async getTicketDetail(ticketId: string, businessId: string) {
+    const ticket = await this.prisma.ticket.findUnique({
+      where: { id: ticketId },
+      include: {
+        customer: { select: { id: true, name: true, phone: true } },
+        service: { select: { id: true, name: true } },
+        queue: { select: { id: true, name: true } },
+      },
+    });
+    if (!ticket || ticket.businessId !== businessId) {
+      throw new NotFoundException('Ticket not found');
+    }
+    return ticket;
+  }
+
   // --- Customer: join a queue ------------------------------------------------
   async joinQueue(queueId: string, customerId: string, serviceId?: string) {
     const result = await this.prisma.$transaction(async (tx) => {

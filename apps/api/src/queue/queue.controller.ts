@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { QueueService } from './queue.service.js';
@@ -32,11 +33,32 @@ export class QueueController {
     return this.queue.listQueuesForBusiness(user.businessId);
   }
 
+  // Staff: full ticket history across all queues (any status). Manager view.
+  @StaffOnly()
+  @Get('business/queue-history')
+  queueHistory(
+    @CurrentUser() user: AuthUser,
+    @Query('queueId') queueId?: string,
+  ) {
+    if (!isStaff(user)) return [];
+    return this.queue.listTicketHistoryForBusiness(user.businessId, {
+      queueId,
+    });
+  }
+
   @StaffOnly()
   @Get('queues/:id')
   queueDetail(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     if (!isStaff(user)) return null;
     return this.queue.getQueueDetail(id, user.businessId);
+  }
+
+  // Staff: a single ticket's detail (for the ticket detail view).
+  @StaffOnly()
+  @Get('tickets/:id')
+  ticketDetail(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    if (!isStaff(user)) return null;
+    return this.queue.getTicketDetail(id, user.businessId);
   }
 
   @StaffOnly()

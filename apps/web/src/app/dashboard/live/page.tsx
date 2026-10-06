@@ -4,12 +4,14 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { getLiveCounts } from '@/lib/dashboard-api';
-import { getQueueDetail, listQueues } from '@/lib/queue-api';
+import { getQueueDetail, getQueueHistory, listQueues } from '@/lib/queue-api';
 import {
   acceptReservation,
   denyReservation,
   listBusinessReservations,
+  listReservationHistory,
 } from '@/lib/reservation-api';
+import { useAuth } from '@/lib/auth-context';
 import { useBusinessName } from '@/lib/use-business';
 import { usePoll } from '@/lib/use-poll';
 import {
@@ -19,10 +21,13 @@ import {
   PrimaryButton,
   StatusPill,
 } from '@/components/ui';
+import { TicketDetailModal } from '@/components/ticket-detail';
+import { ReservationDetailModal } from '@/components/reservation-detail';
 import type {
   BusinessReservation,
   LiveCounts,
   QueueSummary,
+  TicketHistoryRow,
   TicketWithCustomer,
 } from '@/lib/types';
 
@@ -66,11 +71,41 @@ function customerLabel(r: BusinessReservation): string {
  */
 export default function LiveOverviewPage() {
   const businessName = useBusinessName();
+  const { account } = useAuth();
+  // Owners and managers can review the full history (incl. completed items).
+  const canSeeHistory =
+    account?.role === 'OWNER' || account?.role === 'MANAGER';
   const [counts, setCounts] = useState<LiveCounts | null>(null);
   const [bundles, setBundles] = useState<QueueBundle[]>([]);
   const [reservations, setReservations] = useState<BusinessReservation[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Manager history view.
+  const [showHistory, setShowHistory] = useState(false);
+  const [histTab, setHistTab] = useState<'queues' | 'reservations'>('queues');
+  const [ticketHistory, setTicketHistory] = useState<TicketHistoryRow[]>([]);
+  const [resHistory, setResHistory] = useState<BusinessReservation[]>([]);
+  const [histLoading, setHistLoading] = useState(false);
+  const [histError, setHistError] = useState<string | null>(null);
+  const [detailTicketId, setDetailTicketId] = useState<string | null>(null);
+  const [detailResId, setDetailResId] = useState<string | null>(null);
+
+  const loadHistory = useCallback(() => {
+    setHistLoading(true);
+    setHistError(null);
+    Promise.all([getQueueHistory(), listReservationHistory()])
+      .then(([tickets, res]) => {
+        setTicketHistory(tickets);
+        setResHistory(res);
+      })
+      .catch((e) =>
+        setHistError(
+          e instanceof ApiError ? e.message : 'Failed to load history',
+        ),
+      )
+      .finally(() => setHistLoading(false));
+  }, []);
 
   const load = useCallback(() => {
     Promise.all([getLiveCounts(), listQueues(), listBusinessReservations()])
@@ -314,6 +349,227 @@ export default function LiveOverviewPage() {
           )}
         </Card>
       </div>
+
+      {/* Manager-only: full history across all queues and reservations */}
+      {canSeeHistory && (
+        <Card>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">
+                All Queues &amp; Reservations
+              </h2>
+              <p className="text-xs text-slate-400">
+                Manager view — includes completed, cancelled, and past records.
+              </p>
+            </div>
+            <GhostButton
+              onClick={() => {
+                const next = !showHistory;
+                setShowHistory(next);
+                if (next && ticketHistory.length === 0 && resHistory.length === 0) {
+                  loadHistory();
+                }
+              }}
+            >
+              {showHistory ? 'Hide history' : 'View all history'}
+            </GhostButton>
+          </div>
+
+          {showHistory && (
+            <div className="mt-4">
+              <div className="mb-3 flex items-center gap-2">
+                <HistTab
+                  label={`Queues (${ticketHistory.length})`}
+                  active={histTab === 'queues'}
+                  onClick={() => setHistTab('queues')}
+                />
+                <HistTab
+                  label={`Reservations (${resHistory.length})`}
+                  active={histTab === 'reservations'}
+                  onClick={() => setHistTab('reservations')}
+                />
+                <button
+                  onClick={loadHistory}
+                  className="ml-auto text-xs font-semibold text-[var(--accent)] hover:underline"
+                >
+                  Refresh
+                </button>
+              </div>
+
+              {histError && (
+                <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                  {histError}
+                </p>
+              )}
+
+              {histLoading ? (
+                <p className="py-6 text-center text-sm text-slate-400">
+                  Loading history…
+                </p>
+              ) : histTab === 'queues' ? (
+                <TicketHistoryTable
+                  rows={ticketHistory}
+                  onOpen={setDetailTicketId}
+                />
+              ) : (
+                <ReservationHistoryTable
+                  rows={resHistory}
+                  onOpen={setDetailResId}
+                />
+              )}
+            </div>
+          )}
+        </Card>
+      )}
+
+      {detailTicketId && (
+        <TicketDetailModal
+          ticketId={detailTicketId}
+          onClose={() => setDetailTicketId(null)}
+          onChanged={() => {
+            load();
+            loadHistory();
+          }}
+        />
+      )}
+      {detailResId && (
+        <ReservationDetailModal
+          reservationId={detailResId}
+          onClose={() => setDetailResId(null)}
+          onChanged={() => {
+            load();
+            loadHistory();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function HistTab({
+  label,
+  active,
+  onClick,
+}: {
+  label: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      aria-pressed={active}
+      className={`rounded-full px-3 py-1 text-xs font-medium ${
+        active
+          ? 'bg-[var(--accent)] text-white'
+          : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+      }`}
+    >
+      {label}
+    </button>
+  );
+}
+
+function TicketHistoryTable({
+  rows,
+  onOpen,
+}: {
+  rows: TicketHistoryRow[];
+  onOpen: (id: string) => void;
+}) {
+  if (rows.length === 0) {
+    return (
+      <p className="py-6 text-center text-sm text-slate-400">
+        No ticket history yet.
+      </p>
+    );
+  }
+  return (
+    <div className="-mx-5 overflow-x-auto px-5">
+      <table className="w-full min-w-[640px] text-sm">
+        <thead>
+          <tr className="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <th className="pb-2">Ticket</th>
+            <th className="pb-2">Customer</th>
+            <th className="pb-2">Queue</th>
+            <th className="pb-2">Service</th>
+            <th className="pb-2">Created</th>
+            <th className="pb-2">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((t) => (
+            <tr
+              key={t.id}
+              onClick={() => onOpen(t.id)}
+              className="cursor-pointer border-b border-slate-50 hover:bg-slate-50"
+              title="View ticket details"
+            >
+              <td className="py-3 font-semibold text-slate-900">
+                #Q-{t.number}
+              </td>
+              <td className="py-3 text-slate-700">
+                {t.customer.name || t.customer.phone}
+              </td>
+              <td className="py-3 text-slate-500">{t.queue.name}</td>
+              <td className="py-3 text-slate-500">{t.service?.name ?? '—'}</td>
+              <td className="py-3 text-slate-500">{fmtDate(t.createdAt)}</td>
+              <td className="py-3">
+                <StatusPill status={t.status} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function ReservationHistoryTable({
+  rows,
+  onOpen,
+}: {
+  rows: BusinessReservation[];
+  onOpen: (id: string) => void;
+}) {
+  if (rows.length === 0) {
+    return (
+      <p className="py-6 text-center text-sm text-slate-400">
+        No reservation history yet.
+      </p>
+    );
+  }
+  return (
+    <div className="-mx-5 overflow-x-auto px-5">
+      <table className="w-full min-w-[640px] text-sm">
+        <thead>
+          <tr className="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <th className="pb-2">Customer</th>
+            <th className="pb-2">Resource</th>
+            <th className="pb-2">Date &amp; Time</th>
+            <th className="pb-2">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr
+              key={r.id}
+              onClick={() => onOpen(r.id)}
+              className="cursor-pointer border-b border-slate-50 hover:bg-slate-50"
+              title="View reservation details"
+            >
+              <td className="py-3 text-slate-700">{customerLabel(r)}</td>
+              <td className="py-3 text-slate-500">{r.resource.name}</td>
+              <td className="py-3 text-slate-500">
+                {fmtDate(r.startTime)} {fmtTime(r.startTime)}
+              </td>
+              <td className="py-3">
+                <StatusPill status={r.status} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

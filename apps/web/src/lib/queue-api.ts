@@ -1,5 +1,11 @@
 import { apiFetch } from './api';
-import type { QueueDetail, QueueSummary, TicketWithCustomer } from './types';
+import type {
+  QueueDetail,
+  QueueSummary,
+  TicketDetail,
+  TicketHistoryRow,
+  TicketWithCustomer,
+} from './types';
 
 export function listQueues(): Promise<QueueSummary[]> {
   return apiFetch<QueueSummary[]>('/queues');
@@ -7,6 +13,15 @@ export function listQueues(): Promise<QueueSummary[]> {
 
 export function getQueueDetail(queueId: string): Promise<QueueDetail> {
   return apiFetch<QueueDetail>(`/queues/${queueId}`);
+}
+
+export function getTicketDetail(ticketId: string): Promise<TicketDetail> {
+  return apiFetch<TicketDetail>(`/tickets/${ticketId}`);
+}
+
+export function getQueueHistory(queueId?: string): Promise<TicketHistoryRow[]> {
+  const qs = queueId ? `?queueId=${encodeURIComponent(queueId)}` : '';
+  return apiFetch<TicketHistoryRow[]>(`/business/queue-history${qs}`);
 }
 
 export function callNext(queueId: string): Promise<TicketWithCustomer> {

@@ -22,6 +22,17 @@ export function listBusinessReservations(): Promise<BusinessReservation[]> {
   return apiFetch<BusinessReservation[]>('/business/reservations');
 }
 
+// Full reservation history (any status) for the manager "all" view.
+export function listReservationHistory(): Promise<BusinessReservation[]> {
+  return apiFetch<BusinessReservation[]>('/business/reservation-history');
+}
+
+export function getReservationDetail(
+  id: string,
+): Promise<BusinessReservation> {
+  return apiFetch<BusinessReservation>(`/business/reservations/${id}`);
+}
+
 export function acceptReservation(id: string): Promise<BusinessReservation> {
   return apiFetch<BusinessReservation>(`/business/reservations/${id}/accept`, {
     method: 'POST',

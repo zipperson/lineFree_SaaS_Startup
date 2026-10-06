@@ -87,6 +87,24 @@ export class ReservationController {
     return this.reservations.listReservationsForBusiness(user.businessId);
   }
 
+  // Staff: full reservation history (any status). Manager view.
+  @StaffOnly()
+  @Get('business/reservation-history')
+  reservationHistory(@CurrentUser() user: AuthUser) {
+    if (!isStaff(user)) return [];
+    return this.reservations.listReservationHistoryForBusiness(
+      user.businessId,
+    );
+  }
+
+  // Staff: a single reservation's detail (for the detail view).
+  @StaffOnly()
+  @Get('business/reservations/:id')
+  reservationDetail(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    if (!isStaff(user)) return null;
+    return this.reservations.getReservationDetail(id, user.businessId);
+  }
+
   // Staff: accept a pending reservation (-> BOOKED, notifies customer).
   @StaffOnly()
   @Post('business/reservations/:id/accept')

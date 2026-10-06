@@ -14,7 +14,7 @@
 // Types mirror the LineFree API contract (docs/api/auth-contract.md).
 // This app owns its own copies (apps are independent).
 
-export type StaffRole = 'OWNER' | 'STAFF';
+export type StaffRole = 'OWNER' | 'MANAGER' | 'STAFF';
 
 export type TicketStatus =
   | 'WAITING'
@@ -72,6 +72,32 @@ export interface QueueDetail {
     service: { id: string; name: string } | null;
   };
   tickets: TicketWithCustomer[];
+}
+
+// A single ticket with its full detail (status timeline + relations).
+export interface TicketDetail {
+  id: string;
+  number: number;
+  position: number;
+  status: TicketStatus;
+  createdAt: string;
+  calledAt: string | null;
+  servedAt: string | null;
+  doneAt: string | null;
+  customer: { id: string; name: string | null; phone: string };
+  service: { id: string; name: string } | null;
+  queue: { id: string; name: string };
+}
+
+// A history row (any status) across all queues for the business.
+export interface TicketHistoryRow {
+  id: string;
+  number: number;
+  status: TicketStatus;
+  createdAt: string;
+  customer: { id: string; name: string | null; phone: string };
+  service: { id: string; name: string } | null;
+  queue: { id: string; name: string };
 }
 
 export interface ResourceWithHours {

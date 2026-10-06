@@ -262,6 +262,38 @@ export class ReservationService {
     });
   }
 
+  // --- Staff: full reservation history (any status) ------------------------
+  // Powers the manager "all reservations incl. completed" view.
+  async listReservationHistoryForBusiness(
+    businessId: string,
+    limit = 200,
+  ) {
+    return this.prisma.reservation.findMany({
+      where: { businessId },
+      orderBy: { startTime: 'desc' },
+      take: Math.min(limit, 500),
+      include: {
+        resource: { select: { id: true, name: true } },
+        customer: { select: { id: true, name: true, phone: true } },
+      },
+    });
+  }
+
+  // --- Staff: a single reservation's detail (for the detail view) ----------
+  async getReservationDetail(reservationId: string, businessId: string) {
+    const reservation = await this.prisma.reservation.findUnique({
+      where: { id: reservationId },
+      include: {
+        resource: { select: { id: true, name: true } },
+        customer: { select: { id: true, name: true, phone: true } },
+      },
+    });
+    if (!reservation || reservation.businessId !== businessId) {
+      throw new NotFoundException('Reservation not found');
+    }
+    return reservation;
+  }
+
   // --- Staff: accept a pending reservation ---------------------------------
   async acceptReservation(reservationId: string, businessId: string) {
     const reservation = await this.prisma.reservation.findUnique({

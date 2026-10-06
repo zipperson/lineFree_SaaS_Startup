@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { ApiError } from '@/lib/api';
 import {
   addWalkIn,
@@ -22,6 +22,7 @@ import {
   PrimaryButton,
   StatusPill,
 } from '@/components/ui';
+import { TicketDetailModal } from '@/components/ticket-detail';
 import type {
   QueueDetail,
   QueueSummary,
@@ -44,6 +45,7 @@ export default function LiveQueuesPage() {
   const [busy, setBusy] = useState(false);
   const [showWalkIn, setShowWalkIn] = useState(false);
   const [services, setServices] = useState<Service[]>([]);
+  const [detailTicketId, setDetailTicketId] = useState<string | null>(null);
 
   const { state } = useQueueSocket(selectedId);
 
@@ -229,6 +231,7 @@ export default function LiveQueuesPage() {
                     t.service?.name ?? detail?.queue.service?.name ?? '—'
                   }
                   busy={busy}
+                  onOpen={() => setDetailTicketId(t.id)}
                   onCallNow={() => selectedId && act(() => callNext(selectedId))}
                   onServe={() => act(() => serveTicket(t.id))}
                   onComplete={() => act(() => completeTicket(t.id))}
@@ -257,6 +260,14 @@ export default function LiveQueuesPage() {
           }}
         />
       )}
+
+      {detailTicketId && (
+        <TicketDetailModal
+          ticketId={detailTicketId}
+          onClose={() => setDetailTicketId(null)}
+          onChanged={() => selectedId && loadDetail(selectedId)}
+        />
+      )}
     </div>
   );
 }
@@ -274,6 +285,7 @@ function TicketRow({
   ticket,
   serviceName,
   busy,
+  onOpen,
   onCallNow,
   onServe,
   onComplete,
@@ -282,6 +294,7 @@ function TicketRow({
   ticket: TicketWithCustomer;
   serviceName: string;
   busy: boolean;
+  onOpen: () => void;
   onCallNow: () => void;
   onServe: () => void;
   onComplete: () => void;
@@ -290,8 +303,14 @@ function TicketRow({
   const isWaiting = ticket.status === 'WAITING';
   const isCalled = ticket.status === 'CALLED';
   const isServing = ticket.status === 'SERVING';
+  // Clicking the row (anywhere but the action buttons) opens the detail view.
+  const stop = (e: MouseEvent) => e.stopPropagation();
   return (
-    <tr className="border-b border-slate-50">
+    <tr
+      className="cursor-pointer border-b border-slate-50 hover:bg-slate-50"
+      onClick={onOpen}
+      title="View ticket details"
+    >
       <td className="py-3 font-semibold text-slate-900">#Q-{ticket.number}</td>
       <td className="py-3 text-slate-700">
         {ticket.customer.name || ticket.customer.phone}
@@ -301,7 +320,7 @@ function TicketRow({
       <td className="py-3">
         <StatusPill status={ticket.status} />
       </td>
-      <td className="py-3">
+      <td className="py-3" onClick={stop}>
         <div className="flex justify-end gap-2">
           {isWaiting && (
             <>

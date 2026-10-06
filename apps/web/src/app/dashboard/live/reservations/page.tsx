@@ -21,6 +21,7 @@ import {
   PrimaryButton,
   StatusPill,
 } from '@/components/ui';
+import { ReservationDetailModal } from '@/components/reservation-detail';
 import type {
   AvailableSlot,
   BusinessReservation,
@@ -58,6 +59,7 @@ export default function LiveReservationsPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
+  const [detailId, setDetailId] = useState<string | null>(null);
 
   const load = useCallback(() => {
     listBusinessReservations()
@@ -194,7 +196,12 @@ export default function LiveReservationsPage() {
             </thead>
             <tbody>
               {pending.map((r, i) => (
-                <tr key={r.id} className="border-b border-slate-50">
+                <tr
+                  key={r.id}
+                  className="cursor-pointer border-b border-slate-50 hover:bg-slate-50"
+                  onClick={() => setDetailId(r.id)}
+                  title="View reservation details"
+                >
                   <td className="py-3 font-semibold text-slate-900">
                     #R-{i + 1}
                   </td>
@@ -213,7 +220,7 @@ export default function LiveReservationsPage() {
                   <td className="py-3">
                     <StatusPill status={r.status} />
                   </td>
-                  <td className="py-3">
+                  <td className="py-3" onClick={(e) => e.stopPropagation()}>
                     <div className="flex justify-end gap-2">
                       <GhostButton
                         tone="danger"
@@ -281,7 +288,12 @@ export default function LiveReservationsPage() {
             </thead>
             <tbody>
               {booked.map((r) => (
-                <tr key={r.id} className="border-b border-slate-50">
+                <tr
+                  key={r.id}
+                  className="cursor-pointer border-b border-slate-50 hover:bg-slate-50"
+                  onClick={() => setDetailId(r.id)}
+                  title="View reservation details"
+                >
                   <td className="py-3 font-medium text-slate-700">
                     {customerLabel(r)}
                     {r.notes && (
@@ -297,7 +309,7 @@ export default function LiveReservationsPage() {
                   <td className="py-3">
                     <StatusPill status={r.status} />
                   </td>
-                  <td className="py-3">
+                  <td className="py-3" onClick={(e) => e.stopPropagation()}>
                     <div className="flex justify-end gap-2">
                       <GhostButton
                         tone="danger"
@@ -343,6 +355,14 @@ export default function LiveReservationsPage() {
             setShowAdd(false);
             load();
           }}
+        />
+      )}
+
+      {detailId && (
+        <ReservationDetailModal
+          reservationId={detailId}
+          onClose={() => setDetailId(null)}
+          onChanged={load}
         />
       )}
     </div>
