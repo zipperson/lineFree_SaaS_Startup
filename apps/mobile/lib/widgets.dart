@@ -1,5 +1,43 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'api_client.dart';
+import 'favorites_service.dart';
 import 'theme.dart';
+
+/// A heart toggle that favorites/unfavorites a business. Reflects and updates
+/// the shared FavoritesService.
+class FavoriteButton extends StatelessWidget {
+  final String businessId;
+  final double size;
+  const FavoriteButton({super.key, required this.businessId, this.size = 22});
+
+  @override
+  Widget build(BuildContext context) {
+    final favorites = context.watch<FavoritesService>();
+    final isFav = favorites.isFavorite(businessId);
+    return IconButton(
+      visualDensity: VisualDensity.compact,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(),
+      tooltip: isFav ? 'Remove from favorites' : 'Add to favorites',
+      iconSize: size,
+      icon: Icon(
+        isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+        color: isFav ? LFColors.danger : LFColors.slate,
+      ),
+      onPressed: () async {
+        try {
+          await context.read<FavoritesService>().toggle(businessId);
+        } on ApiException catch (e) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(e.message)));
+          }
+        }
+      },
+    );
+  }
+}
 
 /// Rounded card used throughout the app.
 class LFCard extends StatelessWidget {

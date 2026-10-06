@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'api_client.dart';
 import 'auth_service.dart';
 import 'settings_service.dart';
+import 'action_guard.dart';
+import 'favorites_service.dart';
 import 'push_service.dart';
 import 'theme.dart';
 import 'screens/welcome_screen.dart';
@@ -20,6 +22,10 @@ void main() async {
         Provider<ApiClient>.value(value: api),
         ChangeNotifierProvider<AuthService>.value(value: auth),
         ChangeNotifierProvider<SettingsService>.value(value: settings),
+        ChangeNotifierProvider<FavoritesService>.value(
+          value: FavoritesService(api),
+        ),
+        Provider<ActionGuard>.value(value: ActionGuard()),
       ],
       child: const LineFreeApp(),
     ),
@@ -60,8 +66,15 @@ class LineFreeApp extends StatelessWidget {
 }
 
 /// Swaps between the welcome/auth flow and the signed-in shell.
-class _Root extends StatelessWidget {
+class _Root extends StatefulWidget {
   const _Root();
+
+  @override
+  State<_Root> createState() => _RootState();
+}
+
+class _RootState extends State<_Root> {
+  bool _favoritesLoadedFor = false;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +84,23 @@ class _Root extends StatelessWidget {
         body: Center(child: CircularProgressIndicator()),
       );
     }
-    return auth.isLoggedIn ? const MainShell() : const WelcomeScreen();
+    if (auth.isLoggedIn) {
+      // Load favorites once per signed-in session.
+      if (!_favoritesLoadedFor) {
+        _favoritesLoadedFor = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) context.read<FavoritesService>().load();
+        });
+      }
+      return const MainShell();
+    }
+    // Reset so favorites reload on the next sign-in.
+    if (_favoritesLoadedFor) {
+      _favoritesLoadedFor = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.read<FavoritesService>().clear();
+      });
+    }
+    return const WelcomeScreen();
   }
 }

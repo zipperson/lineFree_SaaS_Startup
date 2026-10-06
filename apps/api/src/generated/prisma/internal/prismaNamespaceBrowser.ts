@@ -56,6 +56,7 @@ export const ModelName = {
   BusinessHours: 'BusinessHours',
   Staff: 'Staff',
   Customer: 'Customer',
+  Favorite: 'Favorite',
   Service: 'Service',
   Queue: 'Queue',
   Ticket: 'Ticket',
@@ -154,6 +155,16 @@ export const CustomerScalarFieldEnum = {
 } as const
 
 export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
+
+
+export const FavoriteScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  customerId: 'customerId',
+  businessId: 'businessId'
+} as const
+
+export type FavoriteScalarFieldEnum = (typeof FavoriteScalarFieldEnum)[keyof typeof FavoriteScalarFieldEnum]
 
 
 export const ServiceScalarFieldEnum = {

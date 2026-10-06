@@ -43,6 +43,11 @@ export type Staff = Prisma.StaffModel
  */
 export type Customer = Prisma.CustomerModel
 /**
+ * Model Favorite
+ * 
+ */
+export type Favorite = Prisma.FavoriteModel
+/**
  * Model Service
  * 
  */

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../api_client.dart';
 import '../auth_service.dart';
+import '../action_guard.dart';
+import '../favorites_service.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -36,7 +38,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
 
     String? serviceId;
     if (b.services.isNotEmpty) {
-      final picked = await showModalBottomSheet<_ServicePick>(
+      final picked = await showDialog<_ServicePick>(
         context: context,
         builder: (_) => _ServicePicker(services: b.services),
       );
@@ -44,6 +46,14 @@ class _BusinessScreenState extends State<BusinessScreen> {
       serviceId = picked.serviceId;
     }
     if (!mounted) return;
+
+    // Advisory rate guard: warn if the customer is firing lots of actions.
+    final guard = context.read<ActionGuard>();
+    if (guard.wouldWarn) {
+      final go = await showRateWarning(context, guard.recentCount);
+      if (!go || !mounted) return;
+    }
+    guard.record();
 
     setState(() => _joining = true);
     try {
@@ -85,6 +95,12 @@ class _BusinessScreenState extends State<BusinessScreen> {
             expandedHeight: 220,
             backgroundColor: LFColors.teal,
             foregroundColor: Colors.white,
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: _FavoriteAction(businessId: b.id),
+              ),
+            ],
             flexibleSpace: FlexibleSpaceBar(
               background: _hero(b),
             ),
@@ -263,6 +279,35 @@ class _BusinessScreenState extends State<BusinessScreen> {
   }
 }
 
+/// Heart action for the business app bar (white, so it reads on the teal/hero).
+class _FavoriteAction extends StatelessWidget {
+  final String businessId;
+  const _FavoriteAction({required this.businessId});
+
+  @override
+  Widget build(BuildContext context) {
+    final favorites = context.watch<FavoritesService>();
+    final isFav = favorites.isFavorite(businessId);
+    return IconButton(
+      tooltip: isFav ? 'Remove from favorites' : 'Add to favorites',
+      icon: Icon(
+        isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+        color: isFav ? LFColors.danger : Colors.white,
+      ),
+      onPressed: () async {
+        try {
+          await context.read<FavoritesService>().toggle(businessId);
+        } on ApiException catch (e) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(e.message)));
+          }
+        }
+      },
+    );
+  }
+}
+
 class _Heading extends StatelessWidget {
   final String text;
   const _Heading(this.text);
@@ -393,14 +438,19 @@ class _ServicePick {
   const _ServicePick(this.serviceId);
 }
 
-/// Bottom sheet letting the customer choose which service they're queueing for.
+/// Centered dialog letting the customer choose which service they're queueing
+/// for. Shown via showDialog so it appears in the middle of the screen.
 class _ServicePicker extends StatelessWidget {
   final List<Service> services;
   const _ServicePicker({required this.services});
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
+    return Dialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+      ),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.7,
@@ -409,10 +459,11 @@ class _ServicePicker extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Padding(
-              padding: EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(20, 20, 20, 8),
               child: Text(
                 'What are you here for?',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                textAlign: TextAlign.center,
               ),
             ),
             Flexible(

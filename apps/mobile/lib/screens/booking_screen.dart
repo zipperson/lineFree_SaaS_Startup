@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../api_client.dart';
 import '../auth_service.dart';
+import '../action_guard.dart';
 import '../models.dart';
 
 /// Pick a date, view available slots for a resource, and book one.
@@ -19,8 +20,10 @@ class _BookingScreenState extends State<BookingScreen> {
   late DateTime _date; // date at UTC midnight
   List<Slot> _slots = [];
   bool _loading = false;
-  String? _bookingIso;
+  bool _booking = false;
   String? _error;
+  // Selected consecutive slot start-ISOs (multi-hour booking).
+  final Set<String> _selected = {};
 
   @override
   void initState() {
@@ -36,6 +39,7 @@ class _BookingScreenState extends State<BookingScreen> {
     setState(() {
       _loading = true;
       _error = null;
+      _selected.clear();
     });
     try {
       final api = context.read<AuthService>().api;
@@ -61,21 +65,62 @@ class _BookingScreenState extends State<BookingScreen> {
     }
   }
 
-  // Prompt for optional notes, then book the slot.
-  Future<void> _confirmBooking(Slot slot) async {
+  // Toggle a slot, keeping the selection a single contiguous run so the
+  // booking is a continuous block of hours.
+  void _toggleSlot(List<Slot> available, Slot slot) {
+    setState(() {
+      _error = null;
+      if (_selected.contains(slot.startTimeIso)) {
+        _selected.remove(slot.startTimeIso);
+        return;
+      }
+      final next = {..._selected, slot.startTimeIso};
+      final order = available.map((s) => s.startTimeIso).toList();
+      final idxs = next.map(order.indexOf).toList()..sort();
+      final contiguous = idxs
+          .asMap()
+          .entries
+          .every((e) => e.key == 0 || e.value == idxs[e.key - 1] + 1);
+      if (!contiguous) {
+        _error = 'Please pick consecutive time slots.';
+        return;
+      }
+      _selected
+        ..clear()
+        ..addAll(next);
+    });
+  }
+
+  // Confirm, collect optional notes, then book every selected slot.
+  Future<void> _confirmBooking() async {
+    if (_selected.isEmpty) return;
+
+    // Advisory rate guard.
+    final guard = context.read<ActionGuard>();
+    if (guard.wouldWarn) {
+      final go = await showRateWarning(context, guard.recentCount);
+      if (!go || !mounted) return;
+    }
+
     final notesController = TextEditingController();
+    final starts = _selected.toList()..sort();
     final fmt = DateFormat('EEE, MMM d · h:mm a');
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Confirm reservation'),
+        title: Text(
+          starts.length == 1
+              ? 'Confirm reservation'
+              : 'Confirm ${starts.length} slots',
+        ),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${widget.resource.name}\n${fmt.format(slot.startTime.toUtc())} (UTC)',
+                '${widget.resource.name}\n${fmt.format(DateTime.parse(starts.first).toUtc())} (UTC)'
+                '${starts.length > 1 ? ' + ${starts.length - 1} more hour(s)' : ''}',
               ),
               const SizedBox(height: 12),
               TextField(
@@ -104,36 +149,43 @@ class _BookingScreenState extends State<BookingScreen> {
       ),
     );
     if (confirmed == true) {
-      await _book(slot, notesController.text.trim());
+      await _book(starts, notesController.text.trim());
     }
     notesController.dispose();
   }
 
-  Future<void> _book(Slot slot, String notes) async {
-    setState(() => _bookingIso = slot.startTimeIso);
+  // Book each selected slot (the customer endpoint is one slot per call).
+  Future<void> _book(List<String> starts, String notes) async {
+    setState(() => _booking = true);
+    final guard = context.read<ActionGuard>();
+    final api = context.read<AuthService>().api;
     try {
-      await context.read<AuthService>().api.post('/reservations', {
-        'resourceId': widget.resource.id,
-        'startTime': slot.startTimeIso,
-        if (notes.isNotEmpty) 'notes': notes,
-      });
+      for (final iso in starts) {
+        await api.post('/reservations', {
+          'resourceId': widget.resource.id,
+          'startTime': iso,
+          if (notes.isNotEmpty) 'notes': notes,
+        });
+        guard.record();
+      }
       if (!mounted) return;
-      // New bookings await staff approval before they're confirmed.
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Request sent. You\'ll be notified once the business confirms.',
+            starts.length == 1
+                ? "Request sent. You'll be notified once the business confirms."
+                : "${starts.length} slot requests sent. You'll be notified once confirmed.",
           ),
         ),
       );
-      await _loadSlots(); // refresh: requested slot is now held
+      await _loadSlots(); // refresh: requested slots are now held
     } on ApiException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(e.message)));
       }
     } finally {
-      if (mounted) setState(() => _bookingIso = null);
+      if (mounted) setState(() => _booking = false);
     }
   }
 
@@ -149,6 +201,28 @@ class _BookingScreenState extends State<BookingScreen> {
           Expanded(child: _slotList(available)),
         ],
       ),
+      bottomNavigationBar: _selected.isEmpty
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: FilledButton(
+                  onPressed: _booking ? null : _confirmBooking,
+                  child: _booking
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white),
+                        )
+                      : Text(
+                          _selected.length == 1
+                              ? 'Book 1 slot'
+                              : 'Book ${_selected.length} slots',
+                        ),
+                ),
+              ),
+            ),
     );
   }
 
@@ -182,34 +256,67 @@ class _BookingScreenState extends State<BookingScreen> {
 
   Widget _slotList(List<Slot> available) {
     if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_error != null) return Center(child: Text(_error!));
+    if (_error != null && available.isEmpty) {
+      return Center(child: Text(_error!));
+    }
     if (available.isEmpty) {
       return const Center(child: Text('No open slots for this day.'));
     }
     final fmt = DateFormat('h:mm a');
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: available.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
-      itemBuilder: (context, i) {
-        final s = available[i];
-        final label =
-            '${fmt.format(s.startTime.toUtc())} – ${fmt.format(s.endTime.toUtc())}';
-        final booking = _bookingIso == s.startTimeIso;
-        return Card(
-          child: ListTile(
-            title: Text(label),
-            trailing: booking
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.add_circle_outline),
-            onTap: _bookingIso == null ? () => _confirmBooking(s) : null,
+    return Column(
+      children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Tap one or more consecutive slots to book a longer block.',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
           ),
-        );
-      },
+        ),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _error!,
+                style: const TextStyle(fontSize: 12, color: Color(0xFFD92D20)),
+              ),
+            ),
+          ),
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.all(16),
+            itemCount: available.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
+            itemBuilder: (context, i) {
+              final s = available[i];
+              final label =
+                  '${fmt.format(s.startTime.toUtc())} – ${fmt.format(s.endTime.toUtc())}';
+              final selected = _selected.contains(s.startTimeIso);
+              return Card(
+                color: selected
+                    ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.12)
+                    : null,
+                child: ListTile(
+                  title: Text(label),
+                  trailing: Icon(
+                    selected
+                        ? Icons.check_circle
+                        : Icons.radio_button_unchecked,
+                    color: selected
+                        ? Theme.of(context).colorScheme.primary
+                        : Colors.grey,
+                  ),
+                  onTap: _booking ? null : () => _toggleSlot(available, s),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

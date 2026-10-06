@@ -96,4 +96,14 @@ class ApiClient {
       _rethrowNetwork(e, path);
     }
   }
+
+  Future<dynamic> delete(String path) async {
+    try {
+      final res =
+          await http.delete(_uri(path), headers: _headers()).timeout(_timeout);
+      return await _handle(res);
+    } catch (e) {
+      _rethrowNetwork(e, path);
+    }
+  }
 }

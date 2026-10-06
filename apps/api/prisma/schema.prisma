@@ -73,6 +73,7 @@ model Business {
   complaints   Complaint[]
   hours        BusinessHours[]
   activityLogs ActivityLog[]
+  favorites    Favorite[]
 }
 
 // ---------------------------------------------------------------------------
@@ -172,6 +173,23 @@ model Customer {
   tickets      Ticket[]
   reservations Reservation[]
   complaints   Complaint[]
+  favorites    Favorite[]
+}
+
+// A customer's favorited business (shown in the mobile Favorites view).
+model Favorite {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([customerId, businessId])
+  @@index([customerId])
+  @@index([businessId])
 }
 
 // A service offered by a business (what a customer queues for / books against).

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../api_client.dart';
 import '../auth_service.dart';
+import '../favorites_service.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -24,6 +25,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   static const _categories = [
     'All',
+    'Favorites',
     'Restaurants',
     'Salons',
     'Clinics',
@@ -63,10 +65,14 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  List<Business> get _filtered {
+  List<Business> _filteredWith(Set<String> favoriteIds) {
     final q = _query.trim().toLowerCase();
     return _all.where((b) {
-      final catOk = _category == 'All' || b.category == _category;
+      final catOk = _category == 'All'
+          ? true
+          : _category == 'Favorites'
+              ? favoriteIds.contains(b.id)
+              : b.category == _category;
       final qOk = q.isEmpty ||
           b.name.toLowerCase().contains(q) ||
           b.category.toLowerCase().contains(q) ||
@@ -78,6 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
+    final favorites = context.watch<FavoritesService>();
     final name = auth.customer?.name?.split(' ').first ?? 'there';
     return RefreshIndicator(
       onRefresh: _load,
@@ -123,20 +130,24 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  const SectionTitle('Nearby Businesses'),
+                  SectionTitle(
+                    _category == 'Favorites'
+                        ? 'Your Favorites'
+                        : 'Nearby Businesses',
+                  ),
                   const SizedBox(height: 12),
                 ],
               ),
             ),
           ),
-          ..._buildListSlivers(),
+          ..._buildListSlivers(favorites.ids),
           const SliverToBoxAdapter(child: SizedBox(height: 16)),
         ],
       ),
     );
   }
 
-  List<Widget> _buildListSlivers() {
+  List<Widget> _buildListSlivers(Set<String> favoriteIds) {
     if (_loading) {
       return [
         const SliverToBoxAdapter(
@@ -163,13 +174,18 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ];
     }
-    final items = _filtered;
+    final items = _filteredWith(favoriteIds);
     if (items.isEmpty) {
-      return const [
+      final msg = _category == 'Favorites'
+          ? 'No favorites yet. Tap the heart on a business to save it here.'
+          : 'No businesses match your search.';
+      return [
         SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.only(top: 60),
-            child: Center(child: Text('No businesses match your search.')),
+            padding: const EdgeInsets.only(top: 60),
+            child: Center(
+              child: Text(msg, textAlign: TextAlign.center),
+            ),
           ),
         ),
       ];
@@ -229,6 +245,8 @@ class BusinessCard extends StatelessWidget {
                           ),
                         ),
                         RatingBadge(rating: b.rating),
+                        const SizedBox(width: 4),
+                        FavoriteButton(businessId: b.id),
                       ],
                     ),
                     const SizedBox(height: 2),
