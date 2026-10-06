@@ -63,7 +63,7 @@ export default function DashboardLayout({
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-md bg-white">
               <Image
-                src="/logo.png"
+                src="/icon.png"
                 alt="LineFree"
                 width={28}
                 height={28}
