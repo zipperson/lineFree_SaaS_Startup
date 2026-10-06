@@ -5,12 +5,14 @@ import { ApiError } from '@/lib/api';
 import { useOwnerGuard } from '@/lib/use-owner-guard';
 import {
   listBusinessComplaints,
+  replyToComplaint,
   resolveComplaint,
 } from '@/lib/complaint-api';
 import { useBusinessName } from '@/lib/use-business';
 import { usePoll } from '@/lib/use-poll';
 import {
   Card,
+  GhostButton,
   PageHeader,
   PrimaryButton,
   StatusPill,
@@ -109,36 +111,14 @@ export default function ComplaintsPage() {
         ) : (
           <div className="space-y-3">
             {complaints.map((c) => (
-              <div
+              <ComplaintRow
                 key={c.id}
-                className="rounded-xl border border-slate-100 p-4"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-semibold text-slate-900">
-                        {c.subject}
-                      </h3>
-                      <StatusPill status={c.status} />
-                    </div>
-                    <p className="mt-1 text-sm text-slate-600">{c.message}</p>
-                    <p className="mt-2 text-xs text-slate-400">
-                      {customerLabel(c)} · {fmtDate(c.createdAt)}
-                      {c.resolvedAt
-                        ? ` · resolved ${fmtDate(c.resolvedAt)}`
-                        : ''}
-                    </p>
-                  </div>
-                  {c.status === 'OPEN' && (
-                    <PrimaryButton
-                      disabled={busyId === c.id}
-                      onClick={() => resolve(c)}
-                    >
-                      {busyId === c.id ? 'Resolving…' : 'Mark Resolved'}
-                    </PrimaryButton>
-                  )}
-                </div>
-              </div>
+                complaint={c}
+                busy={busyId === c.id}
+                onResolve={() => resolve(c)}
+                onReplied={load}
+                setError={setError}
+              />
             ))}
           </div>
         )}
@@ -153,5 +133,117 @@ function StatCard({ label, value }: { label: string; value: string }) {
       <p className="text-sm text-slate-500">{label}</p>
       <p className="mt-2 text-2xl font-bold text-slate-900">{value}</p>
     </Card>
+  );
+}
+
+function ComplaintRow({
+  complaint: c,
+  busy,
+  onResolve,
+  onReplied,
+  setError,
+}: {
+  complaint: Complaint;
+  busy: boolean;
+  onResolve: () => void;
+  onReplied: () => void;
+  setError: (m: string | null) => void;
+}) {
+  const [replying, setReplying] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
+
+  async function send() {
+    if (!draft.trim()) return;
+    setSending(true);
+    setError(null);
+    try {
+      await replyToComplaint(c.id, draft.trim());
+      setReplying(false);
+      setDraft('');
+      onReplied();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Failed to send reply');
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="rounded-xl border border-slate-100 p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h3 className="font-semibold text-slate-900">{c.subject}</h3>
+            <StatusPill status={c.status} />
+          </div>
+          <p className="mt-1 text-sm text-slate-600">{c.message}</p>
+          <p className="mt-2 text-xs text-slate-400">
+            {customerLabel(c)} · {fmtDate(c.createdAt)}
+            {c.resolvedAt ? ` · resolved ${fmtDate(c.resolvedAt)}` : ''}
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          {!c.reply && !replying && (
+            <GhostButton disabled={busy} onClick={() => setReplying(true)}>
+              Reply
+            </GhostButton>
+          )}
+          {c.status === 'OPEN' && (
+            <PrimaryButton disabled={busy} onClick={onResolve}>
+              {busy ? 'Resolving…' : 'Mark Resolved'}
+            </PrimaryButton>
+          )}
+        </div>
+      </div>
+
+      {/* Existing reply */}
+      {c.reply && (
+        <div className="mt-3 rounded-lg border border-[var(--accent)]/20 bg-[var(--accent)]/5 p-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+            Your reply
+            {c.repliedAt ? ` · ${fmtDate(c.repliedAt)}` : ''}
+          </p>
+          <p className="mt-1 text-sm text-slate-700">{c.reply}</p>
+          <button
+            onClick={() => {
+              setDraft(c.reply ?? '');
+              setReplying(true);
+            }}
+            className="mt-2 text-xs font-semibold text-[var(--accent)] hover:underline"
+          >
+            Edit reply
+          </button>
+        </div>
+      )}
+
+      {/* Reply composer */}
+      {replying && (
+        <div className="mt-3">
+          <textarea
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            rows={3}
+            autoFocus
+            placeholder="Write a reply to the customer…"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
+          />
+          <div className="mt-2 flex justify-end gap-2">
+            <GhostButton
+              disabled={sending}
+              onClick={() => {
+                setReplying(false);
+                setDraft('');
+              }}
+            >
+              Cancel
+            </GhostButton>
+            <PrimaryButton disabled={sending || !draft.trim()} onClick={send}>
+              {sending ? 'Sending…' : 'Send Reply'}
+            </PrimaryButton>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

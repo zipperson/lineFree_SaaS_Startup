@@ -7,7 +7,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ComplaintService } from './complaint.service.js';
-import { CreateComplaintDto } from './dto/complaint.dto.js';
+import { CreateComplaintDto, ReplyComplaintDto } from './dto/complaint.dto.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { CustomerOnly } from '../auth/decorators/account-type.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -44,6 +44,17 @@ export class ComplaintController {
   businessComplaints(@CurrentUser() user: AuthUser) {
     if (!isStaff(user)) return [];
     return this.complaints.listForBusiness(user.businessId);
+  }
+
+  @Roles('OWNER')
+  @Post('business/complaints/:id/reply')
+  reply(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: ReplyComplaintDto,
+  ) {
+    if (!isStaff(user)) return null;
+    return this.complaints.reply(id, user.businessId, dto.reply);
   }
 
   @Roles('OWNER')

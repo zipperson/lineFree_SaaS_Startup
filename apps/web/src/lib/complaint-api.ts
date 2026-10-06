@@ -10,3 +10,13 @@ export function resolveComplaint(id: string): Promise<Complaint> {
     method: 'POST',
   });
 }
+
+export function replyToComplaint(
+  id: string,
+  reply: string,
+): Promise<Complaint> {
+  return apiFetch<Complaint>(`/business/complaints/${id}/reply`, {
+    method: 'POST',
+    body: { reply },
+  });
+}

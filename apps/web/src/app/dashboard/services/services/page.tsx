@@ -38,6 +38,14 @@ function fmtPrice(price: number): string {
   return price > 0 ? `₱${price.toLocaleString()}` : 'Free';
 }
 
+/** Render a minutes value as hours + minutes (e.g. 90 -> "1h 30m"). */
+function fmtDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+}
+
 export default function ServicesPage() {
   const businessName = useBusinessName();
   const [services, setServices] = useState<Service[]>([]);
@@ -156,6 +164,11 @@ export default function ServicesPage() {
                   }
                   className={inputCls}
                 />
+                {Number(form.durationMinutes) >= 60 && (
+                  <p className="mt-1 text-xs text-slate-400">
+                    = {fmtDuration(Number(form.durationMinutes) || 0)}
+                  </p>
+                )}
               </Field>
               <Field label="Price (₱)">
                 <input
@@ -218,7 +231,7 @@ export default function ServicesPage() {
                       )}
                     </td>
                     <td className="py-3 text-slate-500">
-                      {s.durationMinutes} min
+                      {fmtDuration(s.durationMinutes)}
                     </td>
                     <td className="py-3 text-slate-500">{fmtPrice(s.price)}</td>
                     <td className="py-3">

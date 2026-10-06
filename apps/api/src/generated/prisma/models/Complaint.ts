@@ -28,6 +28,8 @@ export type ComplaintMinAggregateOutputType = {
   id: string | null
   subject: string | null
   message: string | null
+  reply: string | null
+  repliedAt: Date | null
   status: $Enums.ComplaintStatus | null
   createdAt: Date | null
   resolvedAt: Date | null
@@ -40,6 +42,8 @@ export type ComplaintMaxAggregateOutputType = {
   id: string | null
   subject: string | null
   message: string | null
+  reply: string | null
+  repliedAt: Date | null
   status: $Enums.ComplaintStatus | null
   createdAt: Date | null
   resolvedAt: Date | null
@@ -52,6 +56,8 @@ export type ComplaintCountAggregateOutputType = {
   id: number
   subject: number
   message: number
+  reply: number
+  repliedAt: number
   status: number
   createdAt: number
   resolvedAt: number
@@ -66,6 +72,8 @@ export type ComplaintMinAggregateInputType = {
   id?: true
   subject?: true
   message?: true
+  reply?: true
+  repliedAt?: true
   status?: true
   createdAt?: true
   resolvedAt?: true
@@ -78,6 +86,8 @@ export type ComplaintMaxAggregateInputType = {
   id?: true
   subject?: true
   message?: true
+  reply?: true
+  repliedAt?: true
   status?: true
   createdAt?: true
   resolvedAt?: true
@@ -90,6 +100,8 @@ export type ComplaintCountAggregateInputType = {
   id?: true
   subject?: true
   message?: true
+  reply?: true
+  repliedAt?: true
   status?: true
   createdAt?: true
   resolvedAt?: true
@@ -175,6 +187,8 @@ export type ComplaintGroupByOutputType = {
   id: string
   subject: string
   message: string
+  reply: string | null
+  repliedAt: Date | null
   status: $Enums.ComplaintStatus
   createdAt: Date
   resolvedAt: Date | null
@@ -208,6 +222,8 @@ export type ComplaintWhereInput = {
   id?: Prisma.StringFilter<"Complaint"> | string
   subject?: Prisma.StringFilter<"Complaint"> | string
   message?: Prisma.StringFilter<"Complaint"> | string
+  reply?: Prisma.StringNullableFilter<"Complaint"> | string | null
+  repliedAt?: Prisma.DateTimeNullableFilter<"Complaint"> | Date | string | null
   status?: Prisma.EnumComplaintStatusFilter<"Complaint"> | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFilter<"Complaint"> | Date | string
   resolvedAt?: Prisma.DateTimeNullableFilter<"Complaint"> | Date | string | null
@@ -223,6 +239,8 @@ export type ComplaintOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   subject?: Prisma.SortOrder
   message?: Prisma.SortOrder
+  reply?: Prisma.SortOrderInput | Prisma.SortOrder
+  repliedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -241,6 +259,8 @@ export type ComplaintWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ComplaintWhereInput | Prisma.ComplaintWhereInput[]
   subject?: Prisma.StringFilter<"Complaint"> | string
   message?: Prisma.StringFilter<"Complaint"> | string
+  reply?: Prisma.StringNullableFilter<"Complaint"> | string | null
+  repliedAt?: Prisma.DateTimeNullableFilter<"Complaint"> | Date | string | null
   status?: Prisma.EnumComplaintStatusFilter<"Complaint"> | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFilter<"Complaint"> | Date | string
   resolvedAt?: Prisma.DateTimeNullableFilter<"Complaint"> | Date | string | null
@@ -256,6 +276,8 @@ export type ComplaintOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   subject?: Prisma.SortOrder
   message?: Prisma.SortOrder
+  reply?: Prisma.SortOrderInput | Prisma.SortOrder
+  repliedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -274,6 +296,8 @@ export type ComplaintScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Complaint"> | string
   subject?: Prisma.StringWithAggregatesFilter<"Complaint"> | string
   message?: Prisma.StringWithAggregatesFilter<"Complaint"> | string
+  reply?: Prisma.StringNullableWithAggregatesFilter<"Complaint"> | string | null
+  repliedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Complaint"> | Date | string | null
   status?: Prisma.EnumComplaintStatusWithAggregatesFilter<"Complaint"> | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Complaint"> | Date | string
   resolvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Complaint"> | Date | string | null
@@ -286,6 +310,8 @@ export type ComplaintCreateInput = {
   id?: string
   subject: string
   message: string
+  reply?: string | null
+  repliedAt?: Date | string | null
   status?: $Enums.ComplaintStatus
   createdAt?: Date | string
   resolvedAt?: Date | string | null
@@ -298,6 +324,8 @@ export type ComplaintUncheckedCreateInput = {
   id?: string
   subject: string
   message: string
+  reply?: string | null
+  repliedAt?: Date | string | null
   status?: $Enums.ComplaintStatus
   createdAt?: Date | string
   resolvedAt?: Date | string | null
@@ -310,6 +338,8 @@ export type ComplaintUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -322,6 +352,8 @@ export type ComplaintUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -334,6 +366,8 @@ export type ComplaintCreateManyInput = {
   id?: string
   subject: string
   message: string
+  reply?: string | null
+  repliedAt?: Date | string | null
   status?: $Enums.ComplaintStatus
   createdAt?: Date | string
   resolvedAt?: Date | string | null
@@ -346,6 +380,8 @@ export type ComplaintUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -355,6 +391,8 @@ export type ComplaintUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -377,6 +415,8 @@ export type ComplaintCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   subject?: Prisma.SortOrder
   message?: Prisma.SortOrder
+  reply?: Prisma.SortOrder
+  repliedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrder
@@ -389,6 +429,8 @@ export type ComplaintMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   subject?: Prisma.SortOrder
   message?: Prisma.SortOrder
+  reply?: Prisma.SortOrder
+  repliedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrder
@@ -401,6 +443,8 @@ export type ComplaintMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   subject?: Prisma.SortOrder
   message?: Prisma.SortOrder
+  reply?: Prisma.SortOrder
+  repliedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrder
@@ -543,6 +587,8 @@ export type ComplaintCreateWithoutBusinessInput = {
   id?: string
   subject: string
   message: string
+  reply?: string | null
+  repliedAt?: Date | string | null
   status?: $Enums.ComplaintStatus
   createdAt?: Date | string
   resolvedAt?: Date | string | null
@@ -554,6 +600,8 @@ export type ComplaintUncheckedCreateWithoutBusinessInput = {
   id?: string
   subject: string
   message: string
+  reply?: string | null
+  repliedAt?: Date | string | null
   status?: $Enums.ComplaintStatus
   createdAt?: Date | string
   resolvedAt?: Date | string | null
@@ -594,6 +642,8 @@ export type ComplaintScalarWhereInput = {
   id?: Prisma.StringFilter<"Complaint"> | string
   subject?: Prisma.StringFilter<"Complaint"> | string
   message?: Prisma.StringFilter<"Complaint"> | string
+  reply?: Prisma.StringNullableFilter<"Complaint"> | string | null
+  repliedAt?: Prisma.DateTimeNullableFilter<"Complaint"> | Date | string | null
   status?: Prisma.EnumComplaintStatusFilter<"Complaint"> | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFilter<"Complaint"> | Date | string
   resolvedAt?: Prisma.DateTimeNullableFilter<"Complaint"> | Date | string | null
@@ -606,6 +656,8 @@ export type ComplaintCreateWithoutBranchInput = {
   id?: string
   subject: string
   message: string
+  reply?: string | null
+  repliedAt?: Date | string | null
   status?: $Enums.ComplaintStatus
   createdAt?: Date | string
   resolvedAt?: Date | string | null
@@ -617,6 +669,8 @@ export type ComplaintUncheckedCreateWithoutBranchInput = {
   id?: string
   subject: string
   message: string
+  reply?: string | null
+  repliedAt?: Date | string | null
   status?: $Enums.ComplaintStatus
   createdAt?: Date | string
   resolvedAt?: Date | string | null
@@ -654,6 +708,8 @@ export type ComplaintCreateWithoutCustomerInput = {
   id?: string
   subject: string
   message: string
+  reply?: string | null
+  repliedAt?: Date | string | null
   status?: $Enums.ComplaintStatus
   createdAt?: Date | string
   resolvedAt?: Date | string | null
@@ -665,6 +721,8 @@ export type ComplaintUncheckedCreateWithoutCustomerInput = {
   id?: string
   subject: string
   message: string
+  reply?: string | null
+  repliedAt?: Date | string | null
   status?: $Enums.ComplaintStatus
   createdAt?: Date | string
   resolvedAt?: Date | string | null
@@ -702,6 +760,8 @@ export type ComplaintCreateManyBusinessInput = {
   id?: string
   subject: string
   message: string
+  reply?: string | null
+  repliedAt?: Date | string | null
   status?: $Enums.ComplaintStatus
   createdAt?: Date | string
   resolvedAt?: Date | string | null
@@ -713,6 +773,8 @@ export type ComplaintUpdateWithoutBusinessInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -724,6 +786,8 @@ export type ComplaintUncheckedUpdateWithoutBusinessInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -735,6 +799,8 @@ export type ComplaintUncheckedUpdateManyWithoutBusinessInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -746,6 +812,8 @@ export type ComplaintCreateManyBranchInput = {
   id?: string
   subject: string
   message: string
+  reply?: string | null
+  repliedAt?: Date | string | null
   status?: $Enums.ComplaintStatus
   createdAt?: Date | string
   resolvedAt?: Date | string | null
@@ -757,6 +825,8 @@ export type ComplaintUpdateWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -768,6 +838,8 @@ export type ComplaintUncheckedUpdateWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -779,6 +851,8 @@ export type ComplaintUncheckedUpdateManyWithoutBranchInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -790,6 +864,8 @@ export type ComplaintCreateManyCustomerInput = {
   id?: string
   subject: string
   message: string
+  reply?: string | null
+  repliedAt?: Date | string | null
   status?: $Enums.ComplaintStatus
   createdAt?: Date | string
   resolvedAt?: Date | string | null
@@ -801,6 +877,8 @@ export type ComplaintUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -812,6 +890,8 @@ export type ComplaintUncheckedUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -823,6 +903,8 @@ export type ComplaintUncheckedUpdateManyWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   subject?: Prisma.StringFieldUpdateOperationsInput | string
   message?: Prisma.StringFieldUpdateOperationsInput | string
+  reply?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repliedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumComplaintStatusFieldUpdateOperationsInput | $Enums.ComplaintStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -836,6 +918,8 @@ export type ComplaintSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   id?: boolean
   subject?: boolean
   message?: boolean
+  reply?: boolean
+  repliedAt?: boolean
   status?: boolean
   createdAt?: boolean
   resolvedAt?: boolean
@@ -851,6 +935,8 @@ export type ComplaintSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   id?: boolean
   subject?: boolean
   message?: boolean
+  reply?: boolean
+  repliedAt?: boolean
   status?: boolean
   createdAt?: boolean
   resolvedAt?: boolean
@@ -866,6 +952,8 @@ export type ComplaintSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   id?: boolean
   subject?: boolean
   message?: boolean
+  reply?: boolean
+  repliedAt?: boolean
   status?: boolean
   createdAt?: boolean
   resolvedAt?: boolean
@@ -881,6 +969,8 @@ export type ComplaintSelectScalar = {
   id?: boolean
   subject?: boolean
   message?: boolean
+  reply?: boolean
+  repliedAt?: boolean
   status?: boolean
   createdAt?: boolean
   resolvedAt?: boolean
@@ -889,7 +979,7 @@ export type ComplaintSelectScalar = {
   customerId?: boolean
 }
 
-export type ComplaintOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "subject" | "message" | "status" | "createdAt" | "resolvedAt" | "businessId" | "branchId" | "customerId", ExtArgs["result"]["complaint"]>
+export type ComplaintOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "subject" | "message" | "reply" | "repliedAt" | "status" | "createdAt" | "resolvedAt" | "businessId" | "branchId" | "customerId", ExtArgs["result"]["complaint"]>
 export type ComplaintInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
@@ -917,6 +1007,8 @@ export type $ComplaintPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     id: string
     subject: string
     message: string
+    reply: string | null
+    repliedAt: Date | null
     status: $Enums.ComplaintStatus
     createdAt: Date
     resolvedAt: Date | null
@@ -1352,6 +1444,8 @@ export interface ComplaintFieldRefs {
   readonly id: Prisma.FieldRef<"Complaint", 'String'>
   readonly subject: Prisma.FieldRef<"Complaint", 'String'>
   readonly message: Prisma.FieldRef<"Complaint", 'String'>
+  readonly reply: Prisma.FieldRef<"Complaint", 'String'>
+  readonly repliedAt: Prisma.FieldRef<"Complaint", 'DateTime'>
   readonly status: Prisma.FieldRef<"Complaint", 'ComplaintStatus'>
   readonly createdAt: Prisma.FieldRef<"Complaint", 'DateTime'>
   readonly resolvedAt: Prisma.FieldRef<"Complaint", 'DateTime'>

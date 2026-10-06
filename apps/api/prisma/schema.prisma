@@ -353,6 +353,9 @@ model Complaint {
   id         String          @id @default(cuid())
   subject    String
   message    String
+  // Business's reply to the customer (shown back to them in the app).
+  reply      String?
+  repliedAt  DateTime?
   status     ComplaintStatus @default(OPEN)
   createdAt  DateTime        @default(now())
   resolvedAt DateTime?

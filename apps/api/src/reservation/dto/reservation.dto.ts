@@ -1,4 +1,7 @@
 import {
+  ArrayMaxSize,
+  ArrayNotEmpty,
+  IsArray,
   IsISO8601,
   IsNotEmpty,
   IsOptional,
@@ -35,8 +38,18 @@ export class CreateStaffReservationDto {
   @IsNotEmpty()
   resourceId!: string;
 
+  // A single slot (back-compat) …
+  @IsOptional()
   @IsISO8601()
-  startTime!: string;
+  startTime?: string;
+
+  // … or multiple consecutive slots (multi-hour booking).
+  @IsOptional()
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayMaxSize(24)
+  @IsISO8601({}, { each: true })
+  startTimes?: string[];
 
   // Name of the walk-in / phone customer (no account required).
   @IsString()

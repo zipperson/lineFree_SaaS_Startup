@@ -246,8 +246,7 @@ export default function ReservationsManagerPage() {
               <Field label="Duration (min)">
                 <input
                   type="number"
-                  min={5}
-                  step={5}
+                  min={1}
                   value={form.durationMinutes}
                   onChange={(e) =>
                     setForm({ ...form, durationMinutes: e.target.value })

@@ -436,6 +436,35 @@ export class ReservationService {
     return completed;
   }
 
+  // --- Staff: create several reservations at once (multi-hour booking) -----
+  // Books each start time for the same customer; used when staff selects
+  // multiple consecutive slots. Any slot that is already taken throws, which
+  // prevents partial double-booking from being hidden.
+  async createStaffReservationsBatch(
+    resourceId: string,
+    startTimeIsos: string[],
+    businessId: string,
+    customerName: string,
+  ) {
+    if (!Array.isArray(startTimeIsos) || startTimeIsos.length === 0) {
+      throw new BadRequestException('No slots selected');
+    }
+    // De-dupe and order the slots so activity reads naturally.
+    const unique = [...new Set(startTimeIsos)].sort();
+    const created = [];
+    for (const iso of unique) {
+      created.push(
+        await this.createReservationAsStaff(
+          resourceId,
+          iso,
+          businessId,
+          customerName,
+        ),
+      );
+    }
+    return created;
+  }
+
   // --- Staff: create a reservation directly (walk-in / phone booking) ------
   // Staff-created reservations skip the approval flow and are BOOKED at once.
   async createReservationAsStaff(

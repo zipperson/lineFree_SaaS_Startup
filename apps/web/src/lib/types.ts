@@ -141,6 +141,8 @@ export interface Complaint {
   id: string;
   subject: string;
   message: string;
+  reply: string | null;
+  repliedAt: string | null;
   status: ComplaintStatus;
   createdAt: string;
   resolvedAt: string | null;

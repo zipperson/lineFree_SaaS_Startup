@@ -256,7 +256,13 @@ export default function BusinessProfilePage() {
               <Field label="Phone">
                 <input
                   value={info.phone}
-                  onChange={(e) => setInfo({ ...info, phone: e.target.value })}
+                  inputMode="tel"
+                  onChange={(e) =>
+                    setInfo({
+                      ...info,
+                      phone: e.target.value.replace(/[^0-9+\s()-]/g, ''),
+                    })
+                  }
                   className={inputCls}
                 />
               </Field>

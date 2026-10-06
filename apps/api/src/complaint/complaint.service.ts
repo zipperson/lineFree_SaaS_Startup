@@ -64,6 +64,34 @@ export class ComplaintService {
     });
   }
 
+  // --- Owner: reply to a complaint -----------------------------------------
+  async reply(complaintId: string, businessId: string, text: string) {
+    const trimmed = text.trim();
+    if (!trimmed) throw new BadRequestException('Reply cannot be empty');
+    const complaint = await this.prisma.complaint.findUnique({
+      where: { id: complaintId },
+      select: { businessId: true, subject: true },
+    });
+    if (!complaint) throw new NotFoundException('Complaint not found');
+    if (complaint.businessId !== businessId) {
+      throw new ForbiddenException('This complaint is not for your business');
+    }
+    const updated = await this.prisma.complaint.update({
+      where: { id: complaintId },
+      data: { reply: trimmed, repliedAt: new Date() },
+      include: {
+        customer: { select: { id: true, name: true, phone: true } },
+      },
+    });
+    void this.activity.record(
+      businessId,
+      'COMPLAINT_REPLIED',
+      `Replied to complaint: "${complaint.subject}"`,
+      'Staff',
+    );
+    return updated;
+  }
+
   // --- Owner: mark a complaint resolved ------------------------------------
   async resolve(complaintId: string, businessId: string) {
     const complaint = await this.prisma.complaint.findUnique({

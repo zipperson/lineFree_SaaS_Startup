@@ -60,10 +60,10 @@ export function completeReservation(id: string): Promise<BusinessReservation> {
 
 export function createStaffReservation(body: {
   resourceId: string;
-  startTime: string;
+  startTimes: string[];
   customerName: string;
-}): Promise<BusinessReservation> {
-  return apiFetch<BusinessReservation>('/business/reservations', {
+}): Promise<BusinessReservation[]> {
+  return apiFetch<BusinessReservation[]>('/business/reservations', {
     method: 'POST',
     body,
   });

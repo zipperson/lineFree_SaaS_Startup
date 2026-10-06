@@ -143,7 +143,8 @@ export class ReservationController {
     return this.reservations.completeReservation(id, user.businessId);
   }
 
-  // Staff: create a reservation directly for a walk-in / phone customer.
+  // Staff: create one or more reservations for a walk-in / phone customer.
+  // Accepts a single `startTime` or multiple `startTimes` (multi-hour booking).
   @StaffOnly()
   @Post('business/reservations')
   createReservationAsStaff(
@@ -151,9 +152,10 @@ export class ReservationController {
     @Body() dto: CreateStaffReservationDto,
   ) {
     if (!isStaff(user)) return null;
-    return this.reservations.createReservationAsStaff(
+    const starts = dto.startTimes ?? (dto.startTime ? [dto.startTime] : []);
+    return this.reservations.createStaffReservationsBatch(
       dto.resourceId,
-      dto.startTime,
+      starts,
       user.businessId,
       dto.customerName,
     );

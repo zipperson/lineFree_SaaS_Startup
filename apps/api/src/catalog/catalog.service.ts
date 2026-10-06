@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -31,11 +32,23 @@ export class CatalogService {
 
   async createService(businessId: string, dto: CreateServiceDto) {
     const branchId = await this.prisma.resolveBranchId(businessId);
+    const name = dto.name.trim();
+    const dupe = await this.prisma.service.findFirst({
+      where: {
+        branchId,
+        active: true,
+        name: { equals: name, mode: 'insensitive' },
+      },
+      select: { id: true },
+    });
+    if (dupe) {
+      throw new ConflictException(`A service named "${name}" already exists.`);
+    }
     const created = await this.prisma.service.create({
       data: {
         businessId,
         branchId,
-        name: dto.name,
+        name,
         description: dto.description ?? null,
         durationMinutes: dto.durationMinutes ?? 15,
         price: dto.price ?? 0,
@@ -117,11 +130,25 @@ export class CatalogService {
 
   async createResource(businessId: string, dto: CreateResourceDto) {
     const branchId = await this.prisma.resolveBranchId(businessId);
+    const name = dto.name.trim();
+    const dupe = await this.prisma.resource.findFirst({
+      where: {
+        branchId,
+        active: true,
+        name: { equals: name, mode: 'insensitive' },
+      },
+      select: { id: true },
+    });
+    if (dupe) {
+      throw new ConflictException(
+        `A bookable resource named "${name}" already exists.`,
+      );
+    }
     const created = await this.prisma.resource.create({
       data: {
         businessId,
         branchId,
-        name: dto.name,
+        name,
         description: dto.description ?? null,
         slotMinutes: dto.slotMinutes ?? 60,
         capacity: dto.capacity ?? 1,

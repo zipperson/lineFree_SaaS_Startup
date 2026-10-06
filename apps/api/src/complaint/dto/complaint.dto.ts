@@ -15,3 +15,10 @@ export class CreateComplaintDto {
   @MaxLength(2000)
   message!: string;
 }
+
+export class ReplyComplaintDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(2000)
+  reply!: string;
+}

@@ -394,7 +394,8 @@ function AddReservationModal({
   const [resourceId, setResourceId] = useState('');
   const [date, setDate] = useState(todayUtc());
   const [slots, setSlots] = useState<AvailableSlot[]>([]);
-  const [startTime, setStartTime] = useState('');
+  // Multiple consecutive slots may be selected (multi-hour booking).
+  const [selected, setSelected] = useState<string[]>([]);
   const [customerName, setCustomerName] = useState('');
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -414,16 +415,45 @@ function AddReservationModal({
   useEffect(() => {
     if (!resourceId || !date) return;
     setLoadingSlots(true);
-    setStartTime('');
+    setSelected([]);
+    // Keep ALL slots (available + taken) so booked ones can be shown disabled.
     getResourceSlots(resourceId, date)
-      .then((s) => setSlots(s.filter((x) => x.available)))
+      .then(setSlots)
       .catch((e) =>
         setError(e instanceof ApiError ? e.message : 'Failed to load slots'),
       )
       .finally(() => setLoadingSlots(false));
   }, [resourceId, date]);
 
-  const canSave = resourceId && startTime && customerName.trim().length > 0;
+  // Toggle a slot. Selections must stay a single contiguous run so the booking
+  // is a continuous block of hours.
+  function toggleSlot(startTimeIso: string) {
+    setError(null);
+    setSelected((cur) => {
+      if (cur.includes(startTimeIso)) {
+        // Deselect: only allow removing an end of the run to keep it contiguous.
+        const next = cur.filter((s) => s !== startTimeIso).sort();
+        return next;
+      }
+      const next = [...cur, startTimeIso].sort();
+      // Verify contiguity against the available slot ordering.
+      const order = slots.map((s) => s.startTime);
+      const idxs = next
+        .map((s) => order.indexOf(s))
+        .sort((a, b) => a - b);
+      const contiguous = idxs.every(
+        (v, i) => i === 0 || v === idxs[i - 1] + 1,
+      );
+      if (!contiguous) {
+        setError('Please pick consecutive time slots.');
+        return cur;
+      }
+      return next;
+    });
+  }
+
+  const canSave =
+    resourceId && selected.length > 0 && customerName.trim().length > 0;
 
   async function save() {
     setSaving(true);
@@ -431,7 +461,7 @@ function AddReservationModal({
     try {
       await createStaffReservation({
         resourceId,
-        startTime,
+        startTimes: [...selected].sort(),
         customerName: customerName.trim(),
       });
       onDone();
@@ -491,13 +521,17 @@ function AddReservationModal({
             <input
               type="date"
               value={date}
+              min={todayUtc()}
               onChange={(e) => setDate(e.target.value)}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
             />
           </div>
           <div>
             <label className="block text-sm font-medium text-slate-700">
-              Available Slot
+              Time Slots{' '}
+              <span className="font-normal text-slate-400">
+                (pick one or more consecutive hours)
+              </span>
             </label>
             {loadingSlots ? (
               <p className="mt-1 text-sm text-slate-400">Loading slots…</p>
@@ -507,21 +541,41 @@ function AddReservationModal({
               </p>
             ) : (
               <div className="mt-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto">
-                {slots.map((s) => (
-                  <button
-                    key={s.startTime}
-                    type="button"
-                    onClick={() => setStartTime(s.startTime)}
-                    className={`rounded-lg border px-3 py-1.5 text-sm ${
-                      startTime === s.startTime
-                        ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    {fmtTime(s.startTime)}
-                  </button>
-                ))}
+                {slots.map((s) => {
+                  const isSelected = selected.includes(s.startTime);
+                  const taken = !s.available;
+                  return (
+                    <button
+                      key={s.startTime}
+                      type="button"
+                      disabled={taken}
+                      title={taken ? 'Already booked' : undefined}
+                      onClick={() => toggleSlot(s.startTime)}
+                      className={`rounded-lg border px-3 py-1.5 text-sm transition ${
+                        taken
+                          ? 'cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300 line-through'
+                          : isSelected
+                            ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      {fmtTime(s.startTime)}
+                    </button>
+                  );
+                })}
               </div>
+            )}
+            {selected.length > 0 && (
+              <p className="mt-2 text-xs text-slate-500">
+                {selected.length} hour{selected.length === 1 ? '' : 's'}{' '}
+                selected · {fmtTime([...selected].sort()[0])} –{' '}
+                {fmtTime(
+                  slots.find(
+                    (s) =>
+                      s.startTime === [...selected].sort().slice(-1)[0],
+                  )?.endTime ?? [...selected].sort().slice(-1)[0],
+                )}
+              </p>
             )}
           </div>
         </div>

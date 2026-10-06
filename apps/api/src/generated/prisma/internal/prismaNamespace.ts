@@ -1605,6 +1605,8 @@ export const ComplaintScalarFieldEnum = {
   id: 'id',
   subject: 'subject',
   message: 'message',
+  reply: 'reply',
+  repliedAt: 'repliedAt',
   status: 'status',
   createdAt: 'createdAt',
   resolvedAt: 'resolvedAt',
