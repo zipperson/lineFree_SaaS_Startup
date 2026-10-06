@@ -128,7 +128,91 @@ export class QueueService {
     if (!ticket || ticket.businessId !== businessId) {
       throw new NotFoundException('Ticket not found');
     }
-    return ticket;
+    // How many still-waiting tickets are ahead of this one. The detail page
+    // uses this to gate the "Call" action: a ticket can only be called once
+    // it's at the front of its queue.
+    const aheadCount =
+      ticket.status === TicketStatus.WAITING
+        ? await this.prisma.ticket.count({
+            where: {
+              queueId: ticket.queueId,
+              status: TicketStatus.WAITING,
+              position: { gt: 0, lt: ticket.position },
+            },
+          })
+        : 0;
+    return { ...ticket, aheadCount };
+  }
+
+  // --- Staff: set/replace a ticket's internal notes -------------------------
+  async updateTicketNotes(
+    ticketId: string,
+    businessId: string,
+    notes: string,
+  ) {
+    const ticket = await this.prisma.ticket.findUnique({
+      where: { id: ticketId },
+      select: { businessId: true },
+    });
+    if (!ticket || ticket.businessId !== businessId) {
+      throw new NotFoundException('Ticket not found');
+    }
+    return this.prisma.ticket.update({
+      where: { id: ticketId },
+      data: { notes: notes.trim() ? notes : null },
+      include: {
+        customer: { select: { id: true, name: true, phone: true } },
+        service: { select: { id: true, name: true } },
+        queue: { select: { id: true, name: true } },
+      },
+    });
+  }
+
+  // --- Staff: call ONE specific waiting ticket ------------------------------
+  // Unlike callNext (which calls whoever is first), this calls the given
+  // ticket, but only if it is actually at the front — i.e. no other WAITING
+  // ticket is ahead of it. This keeps the single-ticket page from reaching
+  // past earlier customers.
+  async callTicket(ticketId: string, businessId: string) {
+    const called = await this.prisma.$transaction(async (tx) => {
+      const ticket = await tx.ticket.findUnique({ where: { id: ticketId } });
+      if (!ticket || ticket.businessId !== businessId) {
+        throw new NotFoundException('Ticket not found');
+      }
+      if (ticket.status !== TicketStatus.WAITING) {
+        throw new BadRequestException('Only a waiting ticket can be called');
+      }
+      const ahead = await tx.ticket.count({
+        where: {
+          queueId: ticket.queueId,
+          status: TicketStatus.WAITING,
+          position: { gt: 0, lt: ticket.position },
+        },
+      });
+      if (ahead > 0) {
+        throw new BadRequestException(
+          'There is still a ticket ahead of this one',
+        );
+      }
+      const updated = await tx.ticket.update({
+        where: { id: ticketId },
+        data: {
+          status: TicketStatus.CALLED,
+          position: 0,
+          calledAt: new Date(),
+        },
+        include: {
+          customer: { select: { id: true, name: true, phone: true } },
+          queue: { select: { id: true, name: true } },
+        },
+      });
+      await this.recomputePositions(tx, ticket.queueId);
+      return updated;
+    });
+    this.emitQueueUpdated(called.queueId, called.id);
+    void this.notifications.notifyYourTurn(called.customerId, called.queue.name);
+    void this.notifyNextInLine(called.queueId);
+    return called;
   }
 
   // --- Customer: join a queue ------------------------------------------------

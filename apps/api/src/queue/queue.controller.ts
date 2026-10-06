@@ -3,12 +3,17 @@ import {
   Controller,
   Get,
   Param,
+  Patch,
   Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
 import { QueueService } from './queue.service.js';
-import { AddWalkInDto, JoinQueueDto } from './dto/queue.dto.js';
+import {
+  AddWalkInDto,
+  JoinQueueDto,
+  UpdateTicketNotesDto,
+} from './dto/queue.dto.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import {
   CustomerOnly,
@@ -59,6 +64,26 @@ export class QueueController {
   ticketDetail(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     if (!isStaff(user)) return null;
     return this.queue.getTicketDetail(id, user.businessId);
+  }
+
+  // Staff: call this specific ticket (only if it's at the front).
+  @StaffOnly()
+  @Post('tickets/:id/call')
+  callTicket(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    if (!isStaff(user)) return null;
+    return this.queue.callTicket(id, user.businessId);
+  }
+
+  // Staff: save internal notes on a ticket.
+  @StaffOnly()
+  @Patch('tickets/:id/notes')
+  updateTicketNotes(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateTicketNotesDto,
+  ) {
+    if (!isStaff(user)) return null;
+    return this.queue.updateTicketNotes(id, user.businessId, dto.notes ?? '');
   }
 
   @StaffOnly()

@@ -3,11 +3,12 @@
 import { useEffect, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import {
-  callNext,
+  callTicket,
   completeTicket,
   getTicketDetail,
   noShowTicket,
   serveTicket,
+  updateTicketNotes,
 } from '@/lib/queue-api';
 import { Card, GhostButton, PrimaryButton, StatusPill } from '@/components/ui';
 import type { TicketDetail } from '@/lib/types';
@@ -92,10 +93,18 @@ export function TicketDetailView({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notes, setNotes] = useState('');
+  const [notesDirty, setNotesDirty] = useState(false);
+  const [savingNotes, setSavingNotes] = useState(false);
+  const [notesSaved, setNotesSaved] = useState(false);
 
   function load() {
     getTicketDetail(ticketId)
-      .then(setTicket)
+      .then((t) => {
+        setTicket(t);
+        // Only sync the textarea from the server when the user hasn't started
+        // editing, so we don't clobber in-progress edits on a reload.
+        setNotes((cur) => (notesDirty ? cur : (t.notes ?? '')));
+      })
       .catch((e) =>
         setError(e instanceof ApiError ? e.message : 'Failed to load ticket'),
       );
@@ -105,6 +114,24 @@ export function TicketDetailView({
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ticketId]);
+
+  async function saveNotes() {
+    if (!ticket) return;
+    setSavingNotes(true);
+    setError(null);
+    try {
+      const updated = await updateTicketNotes(ticket.id, notes);
+      setTicket(updated);
+      setNotes(updated.notes ?? '');
+      setNotesDirty(false);
+      setNotesSaved(true);
+      setTimeout(() => setNotesSaved(false), 2000);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Failed to save notes');
+    } finally {
+      setSavingNotes(false);
+    }
+  }
 
   async function act(fn: () => Promise<unknown>, closes = false) {
     setBusy(true);
@@ -239,16 +266,39 @@ export function TicketDetailView({
             </div>
           </dl>
 
-          <label className="mt-4 block text-sm font-medium text-slate-700">
-            Internal Session Notes (optional)
-          </label>
+          <div className="mt-4 flex items-center justify-between">
+            <label
+              htmlFor="ticket-notes"
+              className="block text-sm font-medium text-slate-700"
+            >
+              Internal Session Notes (optional)
+            </label>
+            {notesSaved && (
+              <span className="text-xs font-medium text-emerald-600">
+                Saved
+              </span>
+            )}
+          </div>
           <textarea
+            id="ticket-notes"
             value={notes}
-            onChange={(e) => setNotes(e.target.value)}
+            onChange={(e) => {
+              setNotes(e.target.value);
+              setNotesDirty(true);
+              setNotesSaved(false);
+            }}
             rows={3}
             placeholder="Add checkout notes, tips, or follow-up preferences…"
             className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/20"
           />
+          <div className="mt-2 flex justify-end">
+            <GhostButton
+              disabled={!notesDirty || savingNotes}
+              onClick={saveNotes}
+            >
+              {savingNotes ? 'Saving…' : 'Save notes'}
+            </GhostButton>
+          </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
             {isOpen ? (
@@ -262,14 +312,23 @@ export function TicketDetailView({
             ) : (
               <span />
             )}
-            <div className="flex gap-2">
+            <div className="flex items-center gap-2">
               {isWaiting && (
-                <PrimaryButton
-                  disabled={busy}
-                  onClick={() => act(() => callNext(ticket.queue.id))}
-                >
-                  Call Next
-                </PrimaryButton>
+                <div className="flex flex-col items-end">
+                  <PrimaryButton
+                    disabled={busy || ticket.aheadCount > 0}
+                    onClick={() => act(() => callTicket(ticket.id))}
+                  >
+                    Call
+                  </PrimaryButton>
+                  {ticket.aheadCount > 0 && (
+                    <span className="mt-1 text-right text-xs text-slate-400">
+                      {ticket.aheadCount === 1
+                        ? 'There is still 1 ticket ahead of this one.'
+                        : `There are still ${ticket.aheadCount} tickets ahead of this one.`}
+                    </span>
+                  )}
+                </div>
               )}
               {canServe && (
                 <PrimaryButton

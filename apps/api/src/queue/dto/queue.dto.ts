@@ -25,3 +25,9 @@ export class AddWalkInDto {
   @IsString()
   serviceId?: string;
 }
+
+export class UpdateTicketNotesDto {
+  @IsOptional()
+  @IsString()
+  notes?: string;
+}

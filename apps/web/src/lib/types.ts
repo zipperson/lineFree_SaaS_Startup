@@ -84,6 +84,9 @@ export interface TicketDetail {
   calledAt: string | null;
   servedAt: string | null;
   doneAt: string | null;
+  notes: string | null;
+  // How many still-waiting tickets are ahead of this one (0 = at the front).
+  aheadCount: number;
   customer: { id: string; name: string | null; phone: string };
   service: { id: string; name: string } | null;
   queue: { id: string; name: string };

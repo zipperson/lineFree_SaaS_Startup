@@ -238,6 +238,8 @@ model Ticket {
   calledAt  DateTime?
   servedAt  DateTime?
   doneAt    DateTime?
+  // Internal staff-only notes for this ticket (checkout notes, tips, etc.).
+  notes     String?
 
   queueId String
   queue   Queue  @relation(fields: [queueId], references: [id], onDelete: Cascade)

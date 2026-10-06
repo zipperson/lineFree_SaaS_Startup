@@ -1544,6 +1544,7 @@ export const TicketScalarFieldEnum = {
   calledAt: 'calledAt',
   servedAt: 'servedAt',
   doneAt: 'doneAt',
+  notes: 'notes',
   queueId: 'queueId',
   businessId: 'businessId',
   branchId: 'branchId',

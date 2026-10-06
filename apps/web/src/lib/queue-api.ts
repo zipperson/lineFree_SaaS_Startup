@@ -19,6 +19,24 @@ export function getTicketDetail(ticketId: string): Promise<TicketDetail> {
   return apiFetch<TicketDetail>(`/tickets/${ticketId}`);
 }
 
+// Call this specific ticket (only succeeds if it's at the front of its queue).
+export function callTicket(ticketId: string): Promise<TicketWithCustomer> {
+  return apiFetch<TicketWithCustomer>(`/tickets/${ticketId}/call`, {
+    method: 'POST',
+  });
+}
+
+// Save internal staff notes on a ticket.
+export function updateTicketNotes(
+  ticketId: string,
+  notes: string,
+): Promise<TicketDetail> {
+  return apiFetch<TicketDetail>(`/tickets/${ticketId}/notes`, {
+    method: 'PATCH',
+    body: { notes },
+  });
+}
+
 export function getQueueHistory(queueId?: string): Promise<TicketHistoryRow[]> {
   const qs = queueId ? `?queueId=${encodeURIComponent(queueId)}` : '';
   return apiFetch<TicketHistoryRow[]>(`/business/queue-history${qs}`);
