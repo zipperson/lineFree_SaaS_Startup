@@ -38,10 +38,13 @@ export interface StaffAccount {
   role: StaffRole;
   businessId: string;
   email: string;
+  emailVerified?: boolean;
 }
 
 export interface AuthResult {
   accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
   account: StaffAccount;
 }
 

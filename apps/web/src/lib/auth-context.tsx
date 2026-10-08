@@ -8,13 +8,28 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { apiFetch, clearToken, getToken, setToken } from './api';
+import {
+  apiFetch,
+  clearToken,
+  getRefreshToken,
+  getToken,
+  setAuthExpiredHandler,
+  setTokens,
+} from './api';
 import type { AuthResult, StaffAccount } from './types';
+
+export interface BusinessSignupInput {
+  businessName: string;
+  ownerName: string;
+  email: string;
+  password: string;
+}
 
 interface AuthContextValue {
   account: StaffAccount | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  signup: (input: BusinessSignupInput) => Promise<void>;
   logout: () => void;
 }
 
@@ -33,10 +48,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<StaffAccount | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // On mount, if we have a token, validate it and hydrate the account.
+  // If a refresh fails irrecoverably mid-session, drop the account so the
+  // dashboard layout bounces to /login.
   useEffect(() => {
-    const token = getToken();
-    if (!token) {
+    setAuthExpiredHandler(() => setAccount(null));
+    return () => setAuthExpiredHandler(null);
+  }, []);
+
+  // On mount, if we have a token (or a refresh token), hydrate the account.
+  useEffect(() => {
+    if (!getToken() && !getRefreshToken()) {
       setLoading(false);
       return;
     }
@@ -65,17 +86,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: { email, password },
       auth: false,
     });
-    setToken(result.accessToken);
+    setTokens(result.accessToken, result.refreshToken);
+    setAccount(result.account);
+  }, []);
+
+  const signup = useCallback(async (input: BusinessSignupInput) => {
+    const result = await apiFetch<AuthResult>('/auth/business/signup', {
+      method: 'POST',
+      body: input,
+      auth: false,
+    });
+    setTokens(result.accessToken, result.refreshToken);
     setAccount(result.account);
   }, []);
 
   const logout = useCallback(() => {
+    // Best-effort server-side revocation of the refresh token.
+    const refreshToken = getRefreshToken();
+    if (refreshToken) {
+      void apiFetch('/auth/logout', {
+        method: 'POST',
+        body: { refreshToken },
+        auth: false,
+      }).catch(() => {});
+    }
     clearToken();
     setAccount(null);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ account, loading, login, logout }}>
+    <AuthContext.Provider value={{ account, loading, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );

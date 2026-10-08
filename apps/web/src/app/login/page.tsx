@@ -90,7 +90,10 @@ export default function LoginPage() {
               />
               Remember this device
             </label>
-            <a href="#" className="font-medium text-[var(--accent)] hover:underline">
+            <a
+              href="/forgot-password"
+              className="font-medium text-[var(--accent)] hover:underline"
+            >
               Forgot Password?
             </a>
           </div>
@@ -114,8 +117,11 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-500">
-          Don't have a business account?{' '}
-          <a href="#" className="font-semibold text-emerald-600 hover:underline">
+          Don&apos;t have a business account?{' '}
+          <a
+            href="/signup"
+            className="font-semibold text-emerald-600 hover:underline"
+          >
             Create one now
           </a>
         </p>
