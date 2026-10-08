@@ -409,6 +409,36 @@ export class AiService {
     return null;
   }
 
+  /**
+   * Resolve a usable active resource id. Accepts the id the model proposed and,
+   * if it isn't a valid active resource, falls back to the first active
+   * resource of the given business (or of whatever business the proposed id
+   * belongs to). Mirrors resolveQueueId so the model guessing a businessId or a
+   * stale id doesn't surface as a hard "resource not found".
+   */
+  private async resolveResourceId(
+    resourceId?: string,
+    businessId?: string,
+  ): Promise<string | null> {
+    if (resourceId) {
+      const r = await this.prisma.resource.findUnique({
+        where: { id: resourceId },
+        select: { id: true, active: true, businessId: true },
+      });
+      if (r?.active) return r.id;
+      businessId = businessId ?? r?.businessId ?? resourceId;
+    }
+    if (businessId) {
+      const r = await this.prisma.resource.findFirst({
+        where: { businessId, active: true },
+        orderBy: { createdAt: 'asc' },
+        select: { id: true },
+      });
+      return r?.id ?? null;
+    }
+    return null;
+  }
+
   private summarizeAction(
     tool: string,
     args: Record<string, unknown>,
@@ -631,15 +661,26 @@ export class AiService {
           return { ok: true, ticket };
         }
         case 'create_reservation': {
+          const resourceId = await this.resolveResourceId(
+            args.resourceId ? String(args.resourceId) : undefined,
+            args.businessId ? String(args.businessId) : undefined,
+          );
+          if (!resourceId) {
+            return {
+              ok: false,
+              error:
+                'I could not find anything bookable there. Try searching for the business again.',
+            };
+          }
           const reservation = await this.reservations.createReservation(
-            String(args.resourceId),
+            resourceId,
             String(args.startTime),
             customerId,
             args.notes ? String(args.notes) : undefined,
           );
           // Attach names for a rich confirmation message.
           const resource = await this.prisma.resource.findUnique({
-            where: { id: String(args.resourceId) },
+            where: { id: resourceId },
             select: { name: true, business: { select: { name: true } } },
           });
           return {

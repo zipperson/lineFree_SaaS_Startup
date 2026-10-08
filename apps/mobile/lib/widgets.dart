@@ -130,8 +130,13 @@ class InfoPill extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(999),
       ),
+      // On narrow cards the pill shouldn't force the row to resize; it keeps
+      // its height and truncates the label with an ellipsis instead.
       child: Text(
         text,
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w600),
       ),
     );
