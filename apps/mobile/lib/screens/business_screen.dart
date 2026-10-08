@@ -24,10 +24,27 @@ class BusinessScreen extends StatefulWidget {
 class _BusinessScreenState extends State<BusinessScreen> {
   bool _joining = false;
 
-  void _openBooking([ResourceInfo? resource]) {
-    final res = resource ?? widget.business.resources.first;
+  Future<void> _openBooking([ResourceInfo? resource]) async {
+    final resources = widget.business.resources;
+    if (resources.isEmpty) return;
+
+    // If a specific resource was passed, use it. Otherwise, when there are
+    // several bookable resources, let the customer choose which one.
+    ResourceInfo? res = resource;
+    if (res == null) {
+      if (resources.length == 1) {
+        res = resources.first;
+      } else {
+        res = await showDialog<ResourceInfo>(
+          context: context,
+          builder: (_) => _ResourcePicker(resources: resources),
+        );
+        if (res == null) return; // cancelled
+      }
+    }
+    if (!mounted) return;
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => BookingScreen(resource: res)),
+      MaterialPageRoute(builder: (_) => BookingScreen(resource: res!)),
     );
   }
 
@@ -436,6 +453,54 @@ class _ComplaintSheetState extends State<_ComplaintSheet> {
 class _ServicePick {
   final String? serviceId;
   const _ServicePick(this.serviceId);
+}
+
+/// Centered dialog letting the customer choose which bookable resource to
+/// reserve (e.g. "Court 1" vs "Court 2") when a business has more than one.
+class _ResourcePicker extends StatelessWidget {
+  final List<ResourceInfo> resources;
+  const _ResourcePicker({required this.resources});
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.7,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 20, 20, 8),
+              child: Text(
+                'What would you like to reserve?',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: resources
+                    .map(
+                      (r) => ListTile(
+                        leading: const Icon(Icons.event_seat_outlined),
+                        title: Text(r.name),
+                        onTap: () => Navigator.of(context).pop(r),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Centered dialog letting the customer choose which service they're queueing

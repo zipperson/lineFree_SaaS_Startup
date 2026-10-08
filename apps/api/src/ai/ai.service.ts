@@ -318,10 +318,63 @@ export class AiService {
     return {
       reply: noop
         ? "You're already in that queue — no need to join again."
-        : `Done! ${pending.summary}`,
+        : this.describeResult(pending.tool, result),
       actionsUsed,
       actionLimit: unlimited ? null : this.actionLimit,
     };
+  }
+
+  // Build a specific, human-readable confirmation from a completed action's
+  // result (e.g. "Done — you've joined the queue at Sunrise Clinic. Your
+  // ticket number is Q-12.").
+  private describeResult(
+    tool: string,
+    result: { ok: boolean; [k: string]: unknown },
+  ): string {
+    const biz = result.businessName as string | undefined;
+    switch (tool) {
+      case 'join_queue': {
+        const num = result.ticketNumber as number | undefined;
+        const queue = result.queueName as string | undefined;
+        const where = biz ? ` at ${biz}` : '';
+        const q = queue ? ` (${queue})` : '';
+        const ticket = num != null ? ` Your ticket number is Q-${num}.` : '';
+        return `Done — you've joined the queue${where}${q}.${ticket}`;
+      }
+      case 'leave_queue':
+        return "Done — you've left the queue.";
+      case 'create_reservation': {
+        const resource = result.resourceName as string | undefined;
+        const when = this.formatSlot(result.startTime);
+        const what = resource ? ` for ${resource}` : '';
+        const where = biz ? ` at ${biz}` : '';
+        const time = when ? ` on ${when}` : '';
+        return `Done — your reservation${what}${where}${time} has been requested. You'll be notified once the business confirms.`;
+      }
+      case 'cancel_reservation':
+        return "Done — your reservation has been cancelled.";
+      default:
+        return 'Done!';
+    }
+  }
+
+  // Reservation times are UTC wall-clock; format them plainly without TZ math.
+  private formatSlot(value: unknown): string | null {
+    if (!value) return null;
+    const d = value instanceof Date ? value : new Date(String(value));
+    if (Number.isNaN(d.getTime())) return null;
+    const date = d.toLocaleDateString('en-US', {
+      timeZone: 'UTC',
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    });
+    let h = d.getUTCHours();
+    const m = d.getUTCMinutes();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 === 0 ? 12 : h % 12;
+    const time = `${h}:${m.toString().padStart(2, '0')} ${ampm}`;
+    return `${date} at ${time}`;
   }
 
   // ─── Helpers ────────────────────────────────────────────────────────────
@@ -375,6 +428,13 @@ export class AiService {
   }
 
   private systemPrompt(name: string | null): string {
+    // The model needs the current date to resolve relative phrasing like
+    // "tomorrow at 3 PM". Slot times are UTC wall-clock, so give it UTC.
+    const now = new Date();
+    const todayUtc = now.toISOString().slice(0, 10);
+    const tomorrowUtc = new Date(now.getTime() + 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
     return [
       'You are the LineFree assistant. LineFree is an app for discovering',
       'local businesses in the Philippines, joining their walk-in queues,',
@@ -383,6 +443,7 @@ export class AiService {
       'joining or leaving queues, making or cancelling reservations, and',
       'reviewing their own LineFree activity.',
       name ? `The customer's name is ${name}.` : '',
+      `Today's date is ${todayUtc} (UTC); "tomorrow" is ${tomorrowUtc}.`,
       '',
       'STRICT SCOPE — this is your most important rule:',
       '- Answer ONLY questions about LineFree and the above tasks.',
@@ -408,8 +469,14 @@ export class AiService {
       '- When the user expresses intent to take an action (join a queue,',
       '  make a reservation, cancel, etc.), call the appropriate action',
       '  tool. The system asks the user to confirm before executing it.',
-      '- For reservations, always get a real slot from get_available_slots',
-      '  before calling create_reservation.',
+      '- To make a reservation you MUST do three steps in order: (1) call',
+      '  search_businesses to get the resource id, (2) call get_available_slots',
+      '  with that resourceId and the YYYY-MM-DD date, (3) pick the slot whose',
+      '  time matches the request and call create_reservation with that exact',
+      "  slot's startTime string (copy it verbatim). Never guess a startTime.",
+      '  Pass the party size / special requests as the notes field.',
+      '- If no slot matches the requested time, tell the user the closest',
+      '  available times instead of guessing.',
       '',
       'Keep replies short (2-4 sentences) and mention next steps.',
     ]
@@ -543,7 +610,18 @@ export class AiService {
             customerId,
             args.serviceId ? String(args.serviceId) : undefined,
           );
-          return { ok: true, ticket };
+          // Attach human-readable names for a rich confirmation message.
+          const q = await this.prisma.queue.findUnique({
+            where: { id: queueId },
+            select: { name: true, business: { select: { name: true } } },
+          });
+          return {
+            ok: true,
+            ticket,
+            queueName: q?.name,
+            businessName: q?.business?.name,
+            ticketNumber: (ticket as { number?: number }).number,
+          };
         }
         case 'leave_queue': {
           const ticket = await this.queue.cancelTicket(
@@ -559,7 +637,18 @@ export class AiService {
             customerId,
             args.notes ? String(args.notes) : undefined,
           );
-          return { ok: true, reservation };
+          // Attach names for a rich confirmation message.
+          const resource = await this.prisma.resource.findUnique({
+            where: { id: String(args.resourceId) },
+            select: { name: true, business: { select: { name: true } } },
+          });
+          return {
+            ok: true,
+            reservation,
+            resourceName: resource?.name,
+            businessName: resource?.business?.name,
+            startTime: (reservation as { startTime?: Date }).startTime,
+          };
         }
         case 'cancel_reservation': {
           const reservation = await this.reservations.cancelReservation(

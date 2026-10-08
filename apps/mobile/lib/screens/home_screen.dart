@@ -141,7 +141,13 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           ..._buildListSlivers(favorites.ids),
-          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+          // Clear the bottom nav bar + the device's gesture/nav inset so the
+          // last card isn't hidden behind it.
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 24 + MediaQuery.of(context).viewPadding.bottom,
+            ),
+          ),
         ],
       ),
     );
@@ -233,17 +239,19 @@ class BusinessCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Expanded(
-                          child: Text(
-                            b.category.toUpperCase(),
-                            style: const TextStyle(
-                              color: LFColors.teal,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.5,
-                            ),
+                        Text(
+                          b.category.toUpperCase(),
+                          style: const TextStyle(
+                            color: LFColors.teal,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.5,
                           ),
                         ),
+                        const SizedBox(width: 8),
+                        // Wait indicator sits right beside the category.
+                        Flexible(child: _waitPill(b)),
+                        const Spacer(),
                         RatingBadge(rating: b.rating),
                         const SizedBox(width: 4),
                         FavoriteButton(businessId: b.id),
@@ -258,8 +266,31 @@ class BusinessCard extends StatelessWidget {
                         color: LFColors.ink,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    _waitPill(b),
+                    if ((b.address ?? '').trim().isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.location_on_outlined,
+                            size: 14,
+                            color: LFColors.slate,
+                          ),
+                          const SizedBox(width: 3),
+                          Expanded(
+                            child: Text(
+                              b.address!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: LFColors.slate,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),

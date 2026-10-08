@@ -20,6 +20,7 @@ export class BusinessService {
         address: true,
         phone: true,
         logoUrl: true,
+        imageUrl: true,
         hours: {
           select: { dayOfWeek: true, openMinute: true, closeMinute: true },
           orderBy: { dayOfWeek: 'asc' },
@@ -72,7 +73,12 @@ export class BusinessService {
           : {}),
         ...(dto.address !== undefined ? { address: dto.address } : {}),
         ...(dto.phone !== undefined ? { phone: dto.phone } : {}),
-        ...(dto.logoUrl !== undefined ? { logoUrl: dto.logoUrl } : {}),
+        // The logo URL doubles as the customer-facing thumbnail: whenever the
+        // owner updates it, mirror it into imageUrl so the discovery feed and
+        // business detail hero update too.
+        ...(dto.logoUrl !== undefined
+          ? { logoUrl: dto.logoUrl, imageUrl: dto.logoUrl || null }
+          : {}),
       },
       select: {
         id: true,
@@ -81,6 +87,7 @@ export class BusinessService {
         address: true,
         phone: true,
         logoUrl: true,
+        imageUrl: true,
       },
     });
     const fields = (

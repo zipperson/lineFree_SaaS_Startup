@@ -238,13 +238,17 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
       body: Column(
         children: [
           Expanded(
-            child: _messages.isEmpty
+            child: _messages.isEmpty && !_sending
                 ? _emptyState()
                 : ListView.builder(
                     controller: _scroll,
                     padding: const EdgeInsets.all(16),
-                    itemCount: _messages.length,
-                    itemBuilder: (_, i) => _bubble(_messages[i]),
+                    // One extra row for the typing indicator while awaiting a reply.
+                    itemCount: _messages.length + (_sending ? 1 : 0),
+                    itemBuilder: (_, i) {
+                      if (i >= _messages.length) return const _TypingBubble();
+                      return _bubble(_messages[i]);
+                    },
                   ),
           ),
           _inputBar(),
@@ -488,6 +492,68 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Animated "assistant is typing" bubble (three pulsing dots), shown while the
+/// AI response is in flight.
+class _TypingBubble extends StatefulWidget {
+  const _TypingBubble();
+
+  @override
+  State<_TypingBubble> createState() => _TypingBubbleState();
+}
+
+class _TypingBubbleState extends State<_TypingBubble>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1000),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: LFColors.border),
+        ),
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, _) {
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: List.generate(3, (i) {
+                // Stagger each dot's pulse by a third of the cycle.
+                final t = (_c.value + i / 3) % 1.0;
+                final opacity = 0.3 + 0.7 * (0.5 - (t - 0.5).abs()) * 2;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: Opacity(
+                    opacity: opacity.clamp(0.3, 1.0),
+                    child: const CircleAvatar(
+                      radius: 4,
+                      backgroundColor: LFColors.teal,
+                    ),
+                  ),
+                );
+              }),
+            );
+          },
         ),
       ),
     );

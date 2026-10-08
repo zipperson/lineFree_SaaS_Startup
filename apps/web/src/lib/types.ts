@@ -159,6 +159,7 @@ export interface BusinessProfile {
   address: string | null;
   phone: string | null;
   logoUrl: string | null;
+  imageUrl?: string | null;
   hours: { dayOfWeek: number; openMinute: number; closeMinute: number }[];
 }
 

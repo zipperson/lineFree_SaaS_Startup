@@ -214,7 +214,7 @@ export default function BusinessProfilePage() {
                 </span>
               )}
             </div>
-            <span className="text-xs text-slate-400">Logo</span>
+            <span className="text-xs text-slate-400">Logo &amp; thumbnail</span>
           </div>
 
           <div className="space-y-3">
@@ -225,13 +225,17 @@ export default function BusinessProfilePage() {
                 className={inputCls}
               />
             </Field>
-            <Field label="Logo Image URL">
+            <Field label="Logo / Thumbnail Image URL">
               <input
                 value={info.logoUrl}
                 onChange={(e) => setInfo({ ...info, logoUrl: e.target.value })}
                 placeholder="https://…"
                 className={inputCls}
               />
+              <p className="mt-1 text-xs text-slate-400">
+                This image is also used as your business thumbnail that
+                customers see in the app.
+              </p>
             </Field>
             <Field label="Description">
               <textarea
