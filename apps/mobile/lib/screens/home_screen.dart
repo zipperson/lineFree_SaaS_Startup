@@ -239,19 +239,26 @@ class BusinessCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          b.category.toUpperCase(),
-                          style: const TextStyle(
-                            color: LFColors.teal,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.5,
+                        // Category + wait pill grouped on the left; the pill
+                        // truncates rather than pushing the right-side items.
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Text(
+                                b.category.toUpperCase(),
+                                style: const TextStyle(
+                                  color: LFColors.teal,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(child: _waitPill(b)),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        // Wait indicator sits right beside the category.
-                        Flexible(child: _waitPill(b)),
-                        const Spacer(),
+                        // Rating + heart pinned to the right.
                         RatingBadge(rating: b.rating),
                         const SizedBox(width: 4),
                         FavoriteButton(businessId: b.id),
