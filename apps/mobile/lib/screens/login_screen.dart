@@ -21,6 +21,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _otpSent = false;
   bool _busy = false;
   String? _error;
+  String? _devCode;
 
   @override
   void dispose() {
@@ -39,8 +40,12 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = null;
     });
     try {
-      await context.read<AuthService>().requestOtp(_phone.text.trim());
-      setState(() => _otpSent = true);
+      final code =
+          await context.read<AuthService>().requestOtp(_phone.text.trim());
+      setState(() {
+        _otpSent = true;
+        _devCode = code;
+      });
     } on ApiException catch (e) {
       setState(() => _error = e.message);
     } catch (e) {
@@ -102,9 +107,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       TextField(
                         controller: _code,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           hintText: 'Enter code',
-                          helperText: 'Demo code: 123456',
+                          helperText: _devCode != null
+                              ? 'Demo code: $_devCode'
+                              : 'Enter the 6-digit code sent to your phone',
                         ),
                       ),
                     ],

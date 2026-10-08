@@ -13,13 +13,60 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-/// Thin HTTP client for the LineFree API. Holds the bearer token in memory;
-/// persistence is handled by AuthService via SharedPreferences.
+/// Thin HTTP client for the LineFree API. Holds the bearer + refresh tokens in
+/// memory; persistence is handled by AuthService via SharedPreferences.
 class ApiClient {
   String? _token;
+  String? _refreshToken;
 
   void setToken(String? token) => _token = token;
   String? get token => _token;
+
+  void setRefreshToken(String? token) => _refreshToken = token;
+  String? get refreshToken => _refreshToken;
+
+  /// Called after a successful token refresh so AuthService can persist the
+  /// new pair. (access, refresh)
+  void Function(String access, String refresh)? onTokensRefreshed;
+
+  // De-dupe concurrent refreshes.
+  Future<bool>? _refreshing;
+
+  /// Try to exchange the stored refresh token for a new pair. Returns true on
+  /// success. Safe to call concurrently.
+  Future<bool> _tryRefresh() {
+    final existing = _refreshing;
+    if (existing != null) return existing;
+    final rt = _refreshToken;
+    if (rt == null) return Future.value(false);
+
+    final fut = () async {
+      try {
+        final res = await http
+            .post(
+              _uri('/auth/refresh'),
+              headers: {'Content-Type': 'application/json'},
+              body: jsonEncode({'refreshToken': rt}),
+            )
+            .timeout(_timeout);
+        if (res.statusCode < 200 || res.statusCode >= 300) return false;
+        final body = jsonDecode(res.body) as Map<String, dynamic>;
+        final access = body['accessToken'] as String?;
+        final refresh = body['refreshToken'] as String?;
+        if (access == null || refresh == null) return false;
+        _token = access;
+        _refreshToken = refresh;
+        onTokensRefreshed?.call(access, refresh);
+        return true;
+      } catch (_) {
+        return false;
+      } finally {
+        _refreshing = null;
+      }
+    }();
+    _refreshing = fut;
+    return fut;
+  }
 
   Uri _uri(String path) => Uri.parse('${AppConfig.apiUrl}$path');
 
@@ -71,39 +118,52 @@ class ApiClient {
     throw ApiException(0, 'Network error: $e');
   }
 
-  Future<dynamic> get(String path) async {
+  // Perform a request, and if it 401s (expired access token) try a single
+  // transparent refresh + retry. The refresh endpoint itself is never retried.
+  Future<dynamic> _send(
+    String path,
+    Future<http.Response> Function() run,
+  ) async {
     try {
-      final res = await http.get(_uri(path), headers: _headers()).timeout(
-            _timeout,
-          );
+      var res = await run();
+      if (res.statusCode == 401 &&
+          path != '/auth/refresh' &&
+          _refreshToken != null) {
+        final ok = await _tryRefresh();
+        if (ok) {
+          res = await run();
+        }
+      }
       return await _handle(res);
     } catch (e) {
       _rethrowNetwork(e, path);
     }
   }
 
-  Future<dynamic> post(String path, [Map<String, dynamic>? body]) async {
-    try {
-      final res = await http
+  Future<dynamic> get(String path) {
+    return _send(
+      path,
+      () => http.get(_uri(path), headers: _headers()).timeout(_timeout),
+    );
+  }
+
+  Future<dynamic> post(String path, [Map<String, dynamic>? body]) {
+    return _send(
+      path,
+      () => http
           .post(
             _uri(path),
             headers: _headers(),
             body: body == null ? null : jsonEncode(body),
           )
-          .timeout(_timeout);
-      return await _handle(res);
-    } catch (e) {
-      _rethrowNetwork(e, path);
-    }
+          .timeout(_timeout),
+    );
   }
 
-  Future<dynamic> delete(String path) async {
-    try {
-      final res =
-          await http.delete(_uri(path), headers: _headers()).timeout(_timeout);
-      return await _handle(res);
-    } catch (e) {
-      _rethrowNetwork(e, path);
-    }
+  Future<dynamic> delete(String path) {
+    return _send(
+      path,
+      () => http.delete(_uri(path), headers: _headers()).timeout(_timeout),
+    );
   }
 }
