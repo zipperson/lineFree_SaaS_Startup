@@ -221,18 +221,19 @@ export class AiService {
               pendingAction: null,
             };
           }
+          // Build a SPECIFIC summary from real names so the confirm card is
+          // never ambiguous (e.g. "Join the queue at Sunrise Medical Clinic").
+          const summary = await this.summarizeAction(toolName, args);
           // Return the proposed action to the client for confirmation.
           return {
-            reply:
-              choice.content?.trim() ||
-              this.summarizeAction(toolName, args),
+            reply: choice.content?.trim() || summary,
             actionsUsed,
             actionLimit: unlimited ? null : this.actionLimit,
             suggestions: [...suggestions.values()],
             pendingAction: {
               tool: toolName,
               args,
-              summary: this.summarizeAction(toolName, args),
+              summary,
             },
           };
         }
@@ -439,17 +440,52 @@ export class AiService {
     return null;
   }
 
-  private summarizeAction(
+  // Build a specific, human-readable description of a PROPOSED action so the
+  // confirm card tells the user exactly what they're approving.
+  private async summarizeAction(
     tool: string,
     args: Record<string, unknown>,
-  ): string {
+  ): Promise<string> {
     switch (tool) {
-      case 'join_queue':
+      case 'join_queue': {
+        const queueId = await this.resolveQueueId(
+          args.queueId ? String(args.queueId) : undefined,
+          args.businessId ? String(args.businessId) : undefined,
+        );
+        if (queueId) {
+          const q = await this.prisma.queue.findUnique({
+            where: { id: queueId },
+            select: { name: true, business: { select: { name: true } } },
+          });
+          const biz = q?.business?.name;
+          const qn = q?.name;
+          if (biz) {
+            return `Join the queue at ${biz}${qn ? ` (${qn})` : ''}.`;
+          }
+        }
         return 'Join the queue for you.';
+      }
       case 'leave_queue':
         return 'Leave your current queue.';
-      case 'create_reservation':
+      case 'create_reservation': {
+        const resourceId = await this.resolveResourceId(
+          args.resourceId ? String(args.resourceId) : undefined,
+          args.businessId ? String(args.businessId) : undefined,
+        );
+        const when = this.formatSlot(args.startTime);
+        if (resourceId) {
+          const r = await this.prisma.resource.findUnique({
+            where: { id: resourceId },
+            select: { name: true, business: { select: { name: true } } },
+          });
+          const biz = r?.business?.name;
+          const rn = r?.name;
+          if (biz) {
+            return `Book ${rn ?? 'a slot'} at ${biz}${when ? ` on ${when}` : ''}.`;
+          }
+        }
         return 'Book that reservation slot for you.';
+      }
       case 'cancel_reservation':
         return 'Cancel your reservation.';
       default:
@@ -499,6 +535,13 @@ export class AiService {
       '- When the user expresses intent to take an action (join a queue,',
       '  make a reservation, cancel, etc.), call the appropriate action',
       '  tool. The system asks the user to confirm before executing it.',
+      '- IMPORTANT — disambiguate first: if the request could match more than',
+      '  one business (e.g. "the nearest clinic" when several clinics exist),',
+      '  do NOT call an action tool yet. Instead reply with a short numbered',
+      '  list of the matching businesses and ask the user which one. Only call',
+      '  the action tool once exactly one business is clear. The same applies',
+      '  if a business has multiple queues or resources and it is unclear',
+      '  which one the user means.',
       '- To make a reservation you MUST do three steps in order: (1) call',
       '  search_businesses to get the resource id, (2) call get_available_slots',
       '  with that resourceId and the YYYY-MM-DD date, (3) pick the slot whose',

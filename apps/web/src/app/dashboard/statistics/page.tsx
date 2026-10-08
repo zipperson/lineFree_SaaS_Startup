@@ -235,12 +235,17 @@ function HoursChart({ hours }: { hours: HourCount[] }) {
         {hours.map((h) => (
           <div
             key={h.hour}
-            className="flex flex-1 flex-col items-center justify-end"
+            className="flex h-full flex-1 flex-col items-stretch justify-end"
             title={`${formatHour(h.hour)}: ${h.count}`}
           >
             <div
               className="w-full rounded-t bg-[var(--accent)]"
-              style={{ height: `${(h.count / max) * 100}%`, minHeight: h.count > 0 ? '4px' : '0' }}
+              style={{
+                // Percentage height resolves against the full-height column
+                // (h-full); the tallest hour reaches the top of the chart.
+                height: `${(h.count / max) * 100}%`,
+                minHeight: h.count > 0 ? '4px' : '0',
+              }}
             />
           </div>
         ))}
