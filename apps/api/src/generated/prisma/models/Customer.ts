@@ -475,10 +475,6 @@ export type CustomerNullableScalarRelationFilter = {
   isNot?: Prisma.CustomerWhereInput | null
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type CustomerCreateNestedOneWithoutFavoritesInput = {
   create?: Prisma.XOR<Prisma.CustomerCreateWithoutFavoritesInput, Prisma.CustomerUncheckedCreateWithoutFavoritesInput>
   connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutFavoritesInput

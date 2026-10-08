@@ -135,13 +135,15 @@ model BusinessHours {
 
 // Business-side users (owner or staff). Separate from Customer accounts.
 model Staff {
-  id           String    @id @default(cuid())
-  email        String    @unique
-  passwordHash String
-  name         String
-  role         StaffRole @default(STAFF)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  name          String
+  role          StaffRole @default(STAFF)
+  // Whether the staff member has confirmed their email address.
+  emailVerified Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
@@ -153,6 +155,67 @@ model Staff {
 
   @@index([businessId])
   @@index([branchId])
+}
+
+// ---------------------------------------------------------------------------
+// Auth support: refresh tokens (server-side revocable sessions), email
+// verification, and password reset. Token strings are stored HASHED; the raw
+// value only ever lives in the client's possession / the (mock) email link.
+// ---------------------------------------------------------------------------
+
+// A revocable refresh-token session. One row per issued refresh token; on use
+// it is rotated (old row revoked, new row created). Works for both staff and
+// customer accounts via a type + subject id (not a hard FK so one table
+// covers both account kinds).
+model RefreshToken {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique
+  accountType String   // 'staff' | 'customer'
+  subjectId  String    // Staff.id or Customer.id
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([subjectId])
+  @@index([accountType, subjectId])
+}
+
+// Email verification token for a staff account (mock-emailed in dev).
+model EmailVerificationToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  staffId   String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([staffId])
+}
+
+// Password reset token for a staff account (mock-emailed in dev).
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  staffId   String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([staffId])
+}
+
+// A customer phone OTP challenge. Random code (hashed), short expiry, limited
+// attempts. Delivery is mocked (logged) but the lifecycle is production-shaped.
+model OtpCode {
+  id        String    @id @default(cuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int       @default(0)
+  consumedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([phone])
 }
 
 // Customer accounts (mobile app). Phone-based identity + mocked OTP for MVP.

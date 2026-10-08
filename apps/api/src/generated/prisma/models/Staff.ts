@@ -30,6 +30,7 @@ export type StaffMinAggregateOutputType = {
   passwordHash: string | null
   name: string | null
   role: $Enums.StaffRole | null
+  emailVerified: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
   businessId: string | null
@@ -42,6 +43,7 @@ export type StaffMaxAggregateOutputType = {
   passwordHash: string | null
   name: string | null
   role: $Enums.StaffRole | null
+  emailVerified: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
   businessId: string | null
@@ -54,6 +56,7 @@ export type StaffCountAggregateOutputType = {
   passwordHash: number
   name: number
   role: number
+  emailVerified: number
   createdAt: number
   updatedAt: number
   businessId: number
@@ -68,6 +71,7 @@ export type StaffMinAggregateInputType = {
   passwordHash?: true
   name?: true
   role?: true
+  emailVerified?: true
   createdAt?: true
   updatedAt?: true
   businessId?: true
@@ -80,6 +84,7 @@ export type StaffMaxAggregateInputType = {
   passwordHash?: true
   name?: true
   role?: true
+  emailVerified?: true
   createdAt?: true
   updatedAt?: true
   businessId?: true
@@ -92,6 +97,7 @@ export type StaffCountAggregateInputType = {
   passwordHash?: true
   name?: true
   role?: true
+  emailVerified?: true
   createdAt?: true
   updatedAt?: true
   businessId?: true
@@ -177,6 +183,7 @@ export type StaffGroupByOutputType = {
   passwordHash: string
   name: string
   role: $Enums.StaffRole
+  emailVerified: boolean
   createdAt: Date
   updatedAt: Date
   businessId: string
@@ -210,6 +217,7 @@ export type StaffWhereInput = {
   passwordHash?: Prisma.StringFilter<"Staff"> | string
   name?: Prisma.StringFilter<"Staff"> | string
   role?: Prisma.EnumStaffRoleFilter<"Staff"> | $Enums.StaffRole
+  emailVerified?: Prisma.BoolFilter<"Staff"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Staff"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Staff"> | Date | string
   businessId?: Prisma.StringFilter<"Staff"> | string
@@ -224,6 +232,7 @@ export type StaffOrderByWithRelationInput = {
   passwordHash?: Prisma.SortOrder
   name?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  emailVerified?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
@@ -241,6 +250,7 @@ export type StaffWhereUniqueInput = Prisma.AtLeast<{
   passwordHash?: Prisma.StringFilter<"Staff"> | string
   name?: Prisma.StringFilter<"Staff"> | string
   role?: Prisma.EnumStaffRoleFilter<"Staff"> | $Enums.StaffRole
+  emailVerified?: Prisma.BoolFilter<"Staff"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Staff"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Staff"> | Date | string
   businessId?: Prisma.StringFilter<"Staff"> | string
@@ -255,6 +265,7 @@ export type StaffOrderByWithAggregationInput = {
   passwordHash?: Prisma.SortOrder
   name?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  emailVerified?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
@@ -273,6 +284,7 @@ export type StaffScalarWhereWithAggregatesInput = {
   passwordHash?: Prisma.StringWithAggregatesFilter<"Staff"> | string
   name?: Prisma.StringWithAggregatesFilter<"Staff"> | string
   role?: Prisma.EnumStaffRoleWithAggregatesFilter<"Staff"> | $Enums.StaffRole
+  emailVerified?: Prisma.BoolWithAggregatesFilter<"Staff"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Staff"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Staff"> | Date | string
   businessId?: Prisma.StringWithAggregatesFilter<"Staff"> | string
@@ -285,6 +297,7 @@ export type StaffCreateInput = {
   passwordHash: string
   name: string
   role?: $Enums.StaffRole
+  emailVerified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   business: Prisma.BusinessCreateNestedOneWithoutStaffInput
@@ -297,6 +310,7 @@ export type StaffUncheckedCreateInput = {
   passwordHash: string
   name: string
   role?: $Enums.StaffRole
+  emailVerified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   businessId: string
@@ -309,6 +323,7 @@ export type StaffUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumStaffRoleFieldUpdateOperationsInput | $Enums.StaffRole
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   business?: Prisma.BusinessUpdateOneRequiredWithoutStaffNestedInput
@@ -321,6 +336,7 @@ export type StaffUncheckedUpdateInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumStaffRoleFieldUpdateOperationsInput | $Enums.StaffRole
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -333,6 +349,7 @@ export type StaffCreateManyInput = {
   passwordHash: string
   name: string
   role?: $Enums.StaffRole
+  emailVerified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   businessId: string
@@ -345,6 +362,7 @@ export type StaffUpdateManyMutationInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumStaffRoleFieldUpdateOperationsInput | $Enums.StaffRole
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -355,6 +373,7 @@ export type StaffUncheckedUpdateManyInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumStaffRoleFieldUpdateOperationsInput | $Enums.StaffRole
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -377,6 +396,7 @@ export type StaffCountOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   name?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  emailVerified?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
@@ -389,6 +409,7 @@ export type StaffMaxOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   name?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  emailVerified?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
@@ -401,6 +422,7 @@ export type StaffMinOrderByAggregateInput = {
   passwordHash?: Prisma.SortOrder
   name?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  emailVerified?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   businessId?: Prisma.SortOrder
@@ -501,6 +523,7 @@ export type StaffCreateWithoutBusinessInput = {
   passwordHash: string
   name: string
   role?: $Enums.StaffRole
+  emailVerified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branch?: Prisma.BranchCreateNestedOneWithoutStaffInput
@@ -512,6 +535,7 @@ export type StaffUncheckedCreateWithoutBusinessInput = {
   passwordHash: string
   name: string
   role?: $Enums.StaffRole
+  emailVerified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branchId?: string | null
@@ -552,6 +576,7 @@ export type StaffScalarWhereInput = {
   passwordHash?: Prisma.StringFilter<"Staff"> | string
   name?: Prisma.StringFilter<"Staff"> | string
   role?: Prisma.EnumStaffRoleFilter<"Staff"> | $Enums.StaffRole
+  emailVerified?: Prisma.BoolFilter<"Staff"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Staff"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Staff"> | Date | string
   businessId?: Prisma.StringFilter<"Staff"> | string
@@ -564,6 +589,7 @@ export type StaffCreateWithoutBranchInput = {
   passwordHash: string
   name: string
   role?: $Enums.StaffRole
+  emailVerified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   business: Prisma.BusinessCreateNestedOneWithoutStaffInput
@@ -575,6 +601,7 @@ export type StaffUncheckedCreateWithoutBranchInput = {
   passwordHash: string
   name: string
   role?: $Enums.StaffRole
+  emailVerified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   businessId: string
@@ -612,6 +639,7 @@ export type StaffCreateManyBusinessInput = {
   passwordHash: string
   name: string
   role?: $Enums.StaffRole
+  emailVerified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branchId?: string | null
@@ -623,6 +651,7 @@ export type StaffUpdateWithoutBusinessInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumStaffRoleFieldUpdateOperationsInput | $Enums.StaffRole
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branch?: Prisma.BranchUpdateOneWithoutStaffNestedInput
@@ -634,6 +663,7 @@ export type StaffUncheckedUpdateWithoutBusinessInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumStaffRoleFieldUpdateOperationsInput | $Enums.StaffRole
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -645,6 +675,7 @@ export type StaffUncheckedUpdateManyWithoutBusinessInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumStaffRoleFieldUpdateOperationsInput | $Enums.StaffRole
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branchId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -656,6 +687,7 @@ export type StaffCreateManyBranchInput = {
   passwordHash: string
   name: string
   role?: $Enums.StaffRole
+  emailVerified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   businessId: string
@@ -667,6 +699,7 @@ export type StaffUpdateWithoutBranchInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumStaffRoleFieldUpdateOperationsInput | $Enums.StaffRole
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   business?: Prisma.BusinessUpdateOneRequiredWithoutStaffNestedInput
@@ -678,6 +711,7 @@ export type StaffUncheckedUpdateWithoutBranchInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumStaffRoleFieldUpdateOperationsInput | $Enums.StaffRole
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -689,6 +723,7 @@ export type StaffUncheckedUpdateManyWithoutBranchInput = {
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumStaffRoleFieldUpdateOperationsInput | $Enums.StaffRole
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -702,6 +737,7 @@ export type StaffSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   passwordHash?: boolean
   name?: boolean
   role?: boolean
+  emailVerified?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   businessId?: boolean
@@ -716,6 +752,7 @@ export type StaffSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   passwordHash?: boolean
   name?: boolean
   role?: boolean
+  emailVerified?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   businessId?: boolean
@@ -730,6 +767,7 @@ export type StaffSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   passwordHash?: boolean
   name?: boolean
   role?: boolean
+  emailVerified?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   businessId?: boolean
@@ -744,13 +782,14 @@ export type StaffSelectScalar = {
   passwordHash?: boolean
   name?: boolean
   role?: boolean
+  emailVerified?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   businessId?: boolean
   branchId?: boolean
 }
 
-export type StaffOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "role" | "createdAt" | "updatedAt" | "businessId" | "branchId", ExtArgs["result"]["staff"]>
+export type StaffOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "role" | "emailVerified" | "createdAt" | "updatedAt" | "businessId" | "branchId", ExtArgs["result"]["staff"]>
 export type StaffInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   business?: boolean | Prisma.BusinessDefaultArgs<ExtArgs>
   branch?: boolean | Prisma.Staff$branchArgs<ExtArgs>
@@ -776,6 +815,7 @@ export type $StaffPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     passwordHash: string
     name: string
     role: $Enums.StaffRole
+    emailVerified: boolean
     createdAt: Date
     updatedAt: Date
     businessId: string
@@ -1210,6 +1250,7 @@ export interface StaffFieldRefs {
   readonly passwordHash: Prisma.FieldRef<"Staff", 'String'>
   readonly name: Prisma.FieldRef<"Staff", 'String'>
   readonly role: Prisma.FieldRef<"Staff", 'StaffRole'>
+  readonly emailVerified: Prisma.FieldRef<"Staff", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Staff", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Staff", 'DateTime'>
   readonly businessId: Prisma.FieldRef<"Staff", 'String'>

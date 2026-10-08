@@ -4,6 +4,7 @@ import {
   IsOptional,
   IsString,
   Matches,
+  MaxLength,
   MinLength,
 } from 'class-validator';
 
@@ -13,6 +14,26 @@ export class StaffLoginDto {
 
   @IsString()
   @IsNotEmpty()
+  password!: string;
+}
+
+export class BusinessSignupDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(120)
+  businessName!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(120)
+  ownerName!: string;
+
+  @IsEmail()
+  email!: string;
+
+  @IsString()
+  @MinLength(8)
+  @MaxLength(100)
   password!: string;
 }
 
@@ -41,4 +62,38 @@ export class VerifyOtpDto {
   @IsString()
   @MinLength(1)
   name?: string;
+}
+
+export class RefreshDto {
+  @IsString()
+  @IsNotEmpty()
+  refreshToken!: string;
+}
+
+export class LogoutDto {
+  @IsString()
+  @IsNotEmpty()
+  refreshToken!: string;
+}
+
+export class VerifyEmailDto {
+  @IsString()
+  @IsNotEmpty()
+  token!: string;
+}
+
+export class RequestPasswordResetDto {
+  @IsEmail()
+  email!: string;
+}
+
+export class ResetPasswordDto {
+  @IsString()
+  @IsNotEmpty()
+  token!: string;
+
+  @IsString()
+  @MinLength(8)
+  @MaxLength(100)
+  password!: string;
 }

@@ -18,6 +18,9 @@ export interface CustomerJwtPayload {
   phone: string;
 }
 
+/** Tokens carry a kind so an access token can't be replayed as a refresh. */
+export type TokenKind = 'access' | 'refresh';
+
 export type JwtPayload = StaffJwtPayload | CustomerJwtPayload;
 
 /** Shape attached to req.user after JWT validation. */
