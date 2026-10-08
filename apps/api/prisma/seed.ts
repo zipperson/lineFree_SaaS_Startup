@@ -318,6 +318,11 @@ async function main() {
     ],
   });
 
+  // Seeded demo data is pre-verified so it shows up in the customer app:
+  // mark every business manually verified and every owner's email verified.
+  await prisma.business.updateMany({ data: { verified: true } });
+  await prisma.staff.updateMany({ data: { emailVerified: true } });
+
   const businessCount = await prisma.business.count();
   const staffCount = await prisma.staff.count();
   const resourceCount = await prisma.resource.count();

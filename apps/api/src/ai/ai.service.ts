@@ -599,6 +599,11 @@ export class AiService {
         case 'search_businesses': {
           const q = String(args.query ?? '').toLowerCase();
           const all = await this.prisma.business.findMany({
+            // Only surface verified businesses whose owner's email is verified.
+            where: {
+              verified: true,
+              staff: { some: { role: 'OWNER', emailVerified: true } },
+            },
             orderBy: { rating: 'desc' },
             select: {
               id: true,

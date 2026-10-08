@@ -11,6 +11,12 @@ export class BrowseService {
 
   listBusinesses() {
     return this.prisma.business.findMany({
+      // Discoverable only when manually verified AND the owner has verified
+      // their email.
+      where: {
+        verified: true,
+        staff: { some: { role: 'OWNER', emailVerified: true } },
+      },
       orderBy: { name: 'asc' },
       select: {
         id: true,

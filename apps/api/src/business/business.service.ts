@@ -103,4 +103,48 @@ export class BusinessService {
     );
     return updated;
   }
+
+  // ---- Admin: manual verification -----------------------------------------
+
+  // List businesses pending manual verification (not yet verified), with
+  // whether the owner has verified their email (part 1 of the gate).
+  async listPendingVerification() {
+    return this.prisma.business.findMany({
+      where: { verified: false },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        name: true,
+        category: true,
+        createdAt: true,
+        staff: {
+          where: { role: 'OWNER' },
+          select: { email: true, name: true, emailVerified: true },
+          take: 1,
+        },
+      },
+    });
+  }
+
+  async setVerified(businessId: string, verified: boolean) {
+    const business = await this.prisma.business.findUnique({
+      where: { id: businessId },
+      select: { id: true },
+    });
+    if (!business) throw new NotFoundException('Business not found');
+    const updated = await this.prisma.business.update({
+      where: { id: businessId },
+      data: { verified },
+      select: { id: true, name: true, verified: true },
+    });
+    void this.activity.record(
+      businessId,
+      verified ? 'BUSINESS_VERIFIED' : 'BUSINESS_UNVERIFIED',
+      verified
+        ? 'Business was verified and is now discoverable'
+        : 'Business verification was revoked',
+      'Admin',
+    );
+    return updated;
+  }
 }

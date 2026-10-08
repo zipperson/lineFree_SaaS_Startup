@@ -44,6 +44,7 @@ export type BusinessMinAggregateOutputType = {
   category: string | null
   rating: number | null
   imageUrl: string | null
+  verified: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +59,7 @@ export type BusinessMaxAggregateOutputType = {
   category: string | null
   rating: number | null
   imageUrl: string | null
+  verified: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,6 +74,7 @@ export type BusinessCountAggregateOutputType = {
   category: number
   rating: number
   imageUrl: number
+  verified: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -96,6 +99,7 @@ export type BusinessMinAggregateInputType = {
   category?: true
   rating?: true
   imageUrl?: true
+  verified?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -110,6 +114,7 @@ export type BusinessMaxAggregateInputType = {
   category?: true
   rating?: true
   imageUrl?: true
+  verified?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -124,6 +129,7 @@ export type BusinessCountAggregateInputType = {
   category?: true
   rating?: true
   imageUrl?: true
+  verified?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -225,6 +231,7 @@ export type BusinessGroupByOutputType = {
   category: string
   rating: number
   imageUrl: string | null
+  verified: boolean
   createdAt: Date
   updatedAt: Date
   _count: BusinessCountAggregateOutputType | null
@@ -262,6 +269,7 @@ export type BusinessWhereInput = {
   category?: Prisma.StringFilter<"Business"> | string
   rating?: Prisma.FloatFilter<"Business"> | number
   imageUrl?: Prisma.StringNullableFilter<"Business"> | string | null
+  verified?: Prisma.BoolFilter<"Business"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Business"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Business"> | Date | string
   branches?: Prisma.BranchListRelationFilter
@@ -287,6 +295,7 @@ export type BusinessOrderByWithRelationInput = {
   category?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  verified?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   branches?: Prisma.BranchOrderByRelationAggregateInput
@@ -315,6 +324,7 @@ export type BusinessWhereUniqueInput = Prisma.AtLeast<{
   category?: Prisma.StringFilter<"Business"> | string
   rating?: Prisma.FloatFilter<"Business"> | number
   imageUrl?: Prisma.StringNullableFilter<"Business"> | string | null
+  verified?: Prisma.BoolFilter<"Business"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Business"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Business"> | Date | string
   branches?: Prisma.BranchListRelationFilter
@@ -340,6 +350,7 @@ export type BusinessOrderByWithAggregationInput = {
   category?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  verified?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.BusinessCountOrderByAggregateInput
@@ -362,6 +373,7 @@ export type BusinessScalarWhereWithAggregatesInput = {
   category?: Prisma.StringWithAggregatesFilter<"Business"> | string
   rating?: Prisma.FloatWithAggregatesFilter<"Business"> | number
   imageUrl?: Prisma.StringNullableWithAggregatesFilter<"Business"> | string | null
+  verified?: Prisma.BoolWithAggregatesFilter<"Business"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Business"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Business"> | Date | string
 }
@@ -376,6 +388,7 @@ export type BusinessCreateInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
@@ -401,6 +414,7 @@ export type BusinessUncheckedCreateInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
@@ -426,6 +440,7 @@ export type BusinessUpdateInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
@@ -451,6 +466,7 @@ export type BusinessUncheckedUpdateInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
@@ -476,6 +492,7 @@ export type BusinessCreateManyInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -490,6 +507,7 @@ export type BusinessUpdateManyMutationInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -504,6 +522,7 @@ export type BusinessUncheckedUpdateManyInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -518,6 +537,7 @@ export type BusinessCountOrderByAggregateInput = {
   category?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  verified?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -536,6 +556,7 @@ export type BusinessMaxOrderByAggregateInput = {
   category?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  verified?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -550,6 +571,7 @@ export type BusinessMinOrderByAggregateInput = {
   category?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
+  verified?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -577,6 +599,10 @@ export type FloatFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -747,6 +773,7 @@ export type BusinessCreateWithoutBranchesInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffCreateNestedManyWithoutBusinessInput
@@ -771,6 +798,7 @@ export type BusinessUncheckedCreateWithoutBranchesInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   staff?: Prisma.StaffUncheckedCreateNestedManyWithoutBusinessInput
@@ -811,6 +839,7 @@ export type BusinessUpdateWithoutBranchesInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUpdateManyWithoutBusinessNestedInput
@@ -835,6 +864,7 @@ export type BusinessUncheckedUpdateWithoutBranchesInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   staff?: Prisma.StaffUncheckedUpdateManyWithoutBusinessNestedInput
@@ -859,6 +889,7 @@ export type BusinessCreateWithoutHoursInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
@@ -883,6 +914,7 @@ export type BusinessUncheckedCreateWithoutHoursInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
@@ -923,6 +955,7 @@ export type BusinessUpdateWithoutHoursInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
@@ -947,6 +980,7 @@ export type BusinessUncheckedUpdateWithoutHoursInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
@@ -971,6 +1005,7 @@ export type BusinessCreateWithoutStaffInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
@@ -995,6 +1030,7 @@ export type BusinessUncheckedCreateWithoutStaffInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
@@ -1035,6 +1071,7 @@ export type BusinessUpdateWithoutStaffInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
@@ -1059,6 +1096,7 @@ export type BusinessUncheckedUpdateWithoutStaffInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1083,6 +1121,7 @@ export type BusinessCreateWithoutFavoritesInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
@@ -1107,6 +1146,7 @@ export type BusinessUncheckedCreateWithoutFavoritesInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
@@ -1147,6 +1187,7 @@ export type BusinessUpdateWithoutFavoritesInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
@@ -1171,6 +1212,7 @@ export type BusinessUncheckedUpdateWithoutFavoritesInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1195,6 +1237,7 @@ export type BusinessCreateWithoutServicesInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
@@ -1219,6 +1262,7 @@ export type BusinessUncheckedCreateWithoutServicesInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
@@ -1259,6 +1303,7 @@ export type BusinessUpdateWithoutServicesInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
@@ -1283,6 +1328,7 @@ export type BusinessUncheckedUpdateWithoutServicesInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1307,6 +1353,7 @@ export type BusinessCreateWithoutQueuesInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
@@ -1331,6 +1378,7 @@ export type BusinessUncheckedCreateWithoutQueuesInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
@@ -1371,6 +1419,7 @@ export type BusinessUpdateWithoutQueuesInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
@@ -1395,6 +1444,7 @@ export type BusinessUncheckedUpdateWithoutQueuesInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1419,6 +1469,7 @@ export type BusinessCreateWithoutTicketsInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
@@ -1443,6 +1494,7 @@ export type BusinessUncheckedCreateWithoutTicketsInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
@@ -1483,6 +1535,7 @@ export type BusinessUpdateWithoutTicketsInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
@@ -1507,6 +1560,7 @@ export type BusinessUncheckedUpdateWithoutTicketsInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1531,6 +1585,7 @@ export type BusinessCreateWithoutResourcesInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
@@ -1555,6 +1610,7 @@ export type BusinessUncheckedCreateWithoutResourcesInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
@@ -1595,6 +1651,7 @@ export type BusinessUpdateWithoutResourcesInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
@@ -1619,6 +1676,7 @@ export type BusinessUncheckedUpdateWithoutResourcesInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1643,6 +1701,7 @@ export type BusinessCreateWithoutReservationsInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
@@ -1667,6 +1726,7 @@ export type BusinessUncheckedCreateWithoutReservationsInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
@@ -1707,6 +1767,7 @@ export type BusinessUpdateWithoutReservationsInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
@@ -1731,6 +1792,7 @@ export type BusinessUncheckedUpdateWithoutReservationsInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1755,6 +1817,7 @@ export type BusinessCreateWithoutComplaintsInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
@@ -1779,6 +1842,7 @@ export type BusinessUncheckedCreateWithoutComplaintsInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
@@ -1819,6 +1883,7 @@ export type BusinessUpdateWithoutComplaintsInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
@@ -1843,6 +1908,7 @@ export type BusinessUncheckedUpdateWithoutComplaintsInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
@@ -1867,6 +1933,7 @@ export type BusinessCreateWithoutActivityLogsInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchCreateNestedManyWithoutBusinessInput
@@ -1891,6 +1958,7 @@ export type BusinessUncheckedCreateWithoutActivityLogsInput = {
   category?: string
   rating?: number
   imageUrl?: string | null
+  verified?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   branches?: Prisma.BranchUncheckedCreateNestedManyWithoutBusinessInput
@@ -1931,6 +1999,7 @@ export type BusinessUpdateWithoutActivityLogsInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUpdateManyWithoutBusinessNestedInput
@@ -1955,6 +2024,7 @@ export type BusinessUncheckedUpdateWithoutActivityLogsInput = {
   category?: Prisma.StringFieldUpdateOperationsInput | string
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   branches?: Prisma.BranchUncheckedUpdateManyWithoutBusinessNestedInput
@@ -2100,6 +2170,7 @@ export type BusinessSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   category?: boolean
   rating?: boolean
   imageUrl?: boolean
+  verified?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   branches?: boolean | Prisma.Business$branchesArgs<ExtArgs>
@@ -2126,6 +2197,7 @@ export type BusinessSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   category?: boolean
   rating?: boolean
   imageUrl?: boolean
+  verified?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["business"]>
@@ -2140,6 +2212,7 @@ export type BusinessSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   category?: boolean
   rating?: boolean
   imageUrl?: boolean
+  verified?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["business"]>
@@ -2154,11 +2227,12 @@ export type BusinessSelectScalar = {
   category?: boolean
   rating?: boolean
   imageUrl?: boolean
+  verified?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BusinessOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "address" | "phone" | "logoUrl" | "category" | "rating" | "imageUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["business"]>
+export type BusinessOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "address" | "phone" | "logoUrl" | "category" | "rating" | "imageUrl" | "verified" | "createdAt" | "updatedAt", ExtArgs["result"]["business"]>
 export type BusinessInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branches?: boolean | Prisma.Business$branchesArgs<ExtArgs>
   staff?: boolean | Prisma.Business$staffArgs<ExtArgs>
@@ -2201,6 +2275,7 @@ export type $BusinessPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     category: string
     rating: number
     imageUrl: string | null
+    verified: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["business"]>
@@ -2646,6 +2721,7 @@ export interface BusinessFieldRefs {
   readonly category: Prisma.FieldRef<"Business", 'String'>
   readonly rating: Prisma.FieldRef<"Business", 'Float'>
   readonly imageUrl: Prisma.FieldRef<"Business", 'String'>
+  readonly verified: Prisma.FieldRef<"Business", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Business", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Business", 'DateTime'>
 }

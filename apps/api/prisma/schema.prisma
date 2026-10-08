@@ -60,6 +60,9 @@ model Business {
   category    String   @default("Other") // e.g. Restaurants, Salons, Clinics
   rating      Float    @default(0) // 0..5 average rating (mocked for MVP)
   imageUrl    String? // hero/cover image URL
+  // Manual (admin) verification. A business is only discoverable to customers
+  // once it is verified AND its owner has verified their email.
+  verified    Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

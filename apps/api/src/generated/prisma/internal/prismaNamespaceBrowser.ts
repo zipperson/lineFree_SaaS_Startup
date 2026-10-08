@@ -97,6 +97,7 @@ export const BusinessScalarFieldEnum = {
   category: 'category',
   rating: 'rating',
   imageUrl: 'imageUrl',
+  verified: 'verified',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
