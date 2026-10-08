@@ -185,23 +185,23 @@ export default function LiveOverviewPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <PageHeader
-          title="Live Dashboard"
-          subtitle="Everything happening right now — incoming queues and reservation requests."
-          businessName={businessName ?? undefined}
-        />
-        <a
-          href="/monitor"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white transition hover:opacity-90"
-          title="Open a full-screen queue display for customers in your location"
-        >
-          <MonitorIcon />
-          Open Ticket Monitor
-        </a>
-      </div>
+      <PageHeader
+        title="Live Dashboard"
+        subtitle="Everything happening right now — incoming queues and reservation requests."
+        businessName={businessName ?? undefined}
+        actions={
+          <a
+            href="/monitor"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-white transition hover:opacity-90"
+            title="Open a full-screen queue display for customers in your location"
+          >
+            <MonitorIcon />
+            Open Ticket Monitor
+          </a>
+        }
+      />
 
       {error && (
         <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">

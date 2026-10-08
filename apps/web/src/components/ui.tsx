@@ -7,10 +7,13 @@ export function PageHeader({
   title,
   subtitle,
   businessName,
+  actions,
 }: {
   title: string;
   subtitle?: string;
   businessName?: string;
+  // Optional extra controls rendered on the right, before the bell + pill.
+  actions?: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
@@ -20,7 +23,8 @@ export function PageHeader({
         </h1>
         {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+        {actions}
         <button
           type="button"
           aria-label="Notifications"
