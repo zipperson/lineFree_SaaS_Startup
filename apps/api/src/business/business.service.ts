@@ -21,6 +21,7 @@ export class BusinessService {
         phone: true,
         logoUrl: true,
         imageUrl: true,
+        manuallyClosed: true,
         hours: {
           select: { dayOfWeek: true, openMinute: true, closeMinute: true },
           orderBy: { dayOfWeek: 'asc' },
@@ -102,6 +103,67 @@ export class BusinessService {
       'Owner',
     );
     return updated;
+  }
+
+  // ---- Open / closed status ------------------------------------------------
+
+  /**
+   * Current operating status, driven by the branch's weekly hours plus the
+   * owner's manual-close switch:
+   *   'open'        — within today's open window
+   *   'after_hours' — open today, but outside the current time window
+   *   'closed'      — manually closed, or no hours set for today
+   * Times are UTC wall-clock to match how hours/slots are stored.
+   */
+  async getStatus(
+    businessId: string,
+  ): Promise<{ name: string; status: 'open' | 'after_hours' | 'closed' }> {
+    const business = await this.prisma.business.findUnique({
+      where: { id: businessId },
+      select: {
+        name: true,
+        manuallyClosed: true,
+        hours: {
+          select: { dayOfWeek: true, openMinute: true, closeMinute: true },
+        },
+      },
+    });
+    if (!business) throw new NotFoundException('Business not found');
+
+    if (business.manuallyClosed) {
+      return { name: business.name, status: 'closed' };
+    }
+
+    const now = new Date();
+    const dow = now.getUTCDay();
+    const minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+    const today = business.hours.find((h) => h.dayOfWeek === dow);
+
+    if (!today) {
+      // No hours configured for today → treated as closed.
+      return { name: business.name, status: 'closed' };
+    }
+    const open = minutes >= today.openMinute && minutes < today.closeMinute;
+    return {
+      name: business.name,
+      status: open ? 'open' : 'after_hours',
+    };
+  }
+
+  async setManuallyClosed(businessId: string, manuallyClosed: boolean) {
+    await this.prisma.business.update({
+      where: { id: businessId },
+      data: { manuallyClosed },
+    });
+    void this.activity.record(
+      businessId,
+      manuallyClosed ? 'BUSINESS_CLOSED' : 'BUSINESS_REOPENED',
+      manuallyClosed
+        ? 'Business was temporarily closed'
+        : 'Business was reopened',
+      'Owner',
+    );
+    return this.getProfile(businessId);
   }
 
   // ---- Admin: manual verification -----------------------------------------

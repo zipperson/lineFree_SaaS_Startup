@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsBoolean,
   IsInt,
   IsOptional,
   IsString,
@@ -32,6 +33,11 @@ export class UpdateBusinessHoursDto {
   @ValidateNested({ each: true })
   @Type(() => BusinessHoursDto)
   hours!: BusinessHoursDto[];
+}
+
+export class UpdateBusinessClosedDto {
+  @IsBoolean()
+  closed!: boolean;
 }
 
 export class UpdateBusinessDto {

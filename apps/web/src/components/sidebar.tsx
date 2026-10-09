@@ -6,18 +6,27 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { useTheme } from '@/lib/theme-context';
+import { apiFetch } from '@/lib/api';
+import type { BusinessReservation, LiveCounts } from '@/lib/types';
 
 interface NavLeaf {
   href: string;
   label: string;
   icon: ReactNode;
+  badge?: number;
+}
+interface NavChild {
+  href: string;
+  label: string;
+  icon: ReactNode;
+  badge?: number;
 }
 interface NavGroup {
   label: string;
   icon: ReactNode;
   basePath: string; // group is "active" when the path starts with this
   href?: string; // optional overview page for the group header
-  children: { href: string; label: string; icon: ReactNode }[];
+  children: NavChild[];
 }
 type NavItem = NavLeaf | NavGroup;
 
@@ -45,6 +54,37 @@ export function Sidebar({
   // Which tree groups are expanded, persisted by group label.
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [hydrated, setHydrated] = useState(false);
+
+  // Live pending counts for the nav badges.
+  const [waitingCount, setWaitingCount] = useState(0);
+  const [pendingReservations, setPendingReservations] = useState(0);
+
+  useEffect(() => {
+    if (!account || account.type !== 'staff') return;
+    let cancelled = false;
+    const load = () => {
+      void apiFetch<LiveCounts>('/analytics/live')
+        .then((c) => {
+          if (!cancelled) setWaitingCount(c.waitingNow ?? 0);
+        })
+        .catch(() => {});
+      void apiFetch<BusinessReservation[]>('/business/reservations')
+        .then((rs) => {
+          if (!cancelled) {
+            setPendingReservations(
+              rs.filter((r) => r.status === 'PENDING').length,
+            );
+          }
+        })
+        .catch(() => {});
+    };
+    load();
+    const t = setInterval(load, 8000);
+    return () => {
+      cancelled = true;
+      clearInterval(t);
+    };
+  }, [account]);
 
   useEffect(() => {
     try {
@@ -93,11 +133,13 @@ export function Sidebar({
           href: '/dashboard/live/queues',
           label: 'Live Queues',
           icon: <IconList />,
+          badge: waitingCount,
         },
         {
           href: '/dashboard/live/reservations',
           label: 'Live Reservations',
           icon: <IconList />,
+          badge: pendingReservations,
         },
       ],
     },
@@ -412,6 +454,7 @@ function NavGroupBlock({
               href={c.href}
               label={c.label}
               icon={c.icon}
+              badge={c.badge}
               active={
                 pathname === c.href || pathname.startsWith(c.href + '/')
               }
@@ -434,6 +477,7 @@ function NavLink({
   small,
   onNavigate,
   rail,
+  badge,
 }: {
   href: string;
   label: string;
@@ -442,7 +486,9 @@ function NavLink({
   small?: boolean;
   onNavigate?: () => void;
   rail?: boolean;
+  badge?: number;
 }) {
+  const showBadge = typeof badge === 'number' && badge > 0;
   return (
     <Link
       href={href}
@@ -456,10 +502,21 @@ function NavLink({
           : 'text-slate-300 hover:bg-white/5 hover:text-white'
       }`}
     >
-      <span className={active ? 'text-[var(--accent)]' : 'text-slate-400'}>
+      <span
+        className={`relative ${active ? 'text-[var(--accent)]' : 'text-slate-400'}`}
+      >
         {icon}
+        {/* In rail mode the label is hidden, so show a dot on the icon. */}
+        {showBadge && rail && (
+          <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-[var(--accent)]" />
+        )}
       </span>
       <span className={rail ? 'lg:hidden' : ''}>{label}</span>
+      {showBadge && !rail && (
+        <span className="ml-auto inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[var(--accent)] px-1.5 text-[11px] font-semibold text-white">
+          {badge}
+        </span>
+      )}
     </Link>
   );
 }

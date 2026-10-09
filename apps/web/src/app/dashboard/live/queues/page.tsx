@@ -49,6 +49,10 @@ export default function LiveQueuesPage() {
   const [busy, setBusy] = useState(false);
   const [showWalkIn, setShowWalkIn] = useState(false);
   const [services, setServices] = useState<Service[]>([]);
+  const [sort, setSort] = useState<{
+    key: 'number' | 'customer' | 'service' | 'wait' | 'status';
+    dir: 'asc' | 'desc';
+  }>({ key: 'wait', dir: 'desc' });
 
   const { state } = useQueueSocket(selectedId);
 
@@ -121,6 +125,44 @@ export default function LiveQueuesPage() {
             waiting.length,
         )
       : 0;
+
+  // Active + waiting rows, sorted by the chosen column/direction.
+  const rows = [...active, ...waiting];
+  const serviceNameOf = (t: TicketWithCustomer) =>
+    t.service?.name ?? detail?.queue.service?.name ?? '';
+  const sortedRows = [...rows].sort((a, b) => {
+    const mul = sort.dir === 'asc' ? 1 : -1;
+    switch (sort.key) {
+      case 'number':
+        return (a.number - b.number) * mul;
+      case 'customer':
+        return (
+          (a.customer.name || a.customer.phone).localeCompare(
+            b.customer.name || b.customer.phone,
+          ) * mul
+        );
+      case 'service':
+        return serviceNameOf(a).localeCompare(serviceNameOf(b)) * mul;
+      case 'status':
+        return a.status.localeCompare(b.status) * mul;
+      case 'wait':
+      default:
+        // Older createdAt = longer wait.
+        return (
+          (new Date(a.createdAt).getTime() -
+            new Date(b.createdAt).getTime()) *
+          mul
+        );
+    }
+  });
+
+  function toggleSort(key: typeof sort.key) {
+    setSort((cur) =>
+      cur.key === key
+        ? { key, dir: cur.dir === 'asc' ? 'desc' : 'asc' }
+        : { key, dir: 'asc' },
+    );
+  }
 
   async function act(fn: () => Promise<unknown>, successMessage?: string) {
     setBusy(true);
@@ -227,16 +269,41 @@ export default function LiveQueuesPage() {
           <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-400">
-                <th className="pb-2">Ticket No.</th>
-                <th className="pb-2">Customer Name</th>
-                <th className="pb-2">Service Requested</th>
-                <th className="pb-2">Wait Time</th>
-                <th className="pb-2">Status</th>
+                <SortTh
+                  label="Ticket No."
+                  active={sort.key === 'number'}
+                  dir={sort.dir}
+                  onClick={() => toggleSort('number')}
+                />
+                <SortTh
+                  label="Customer Name"
+                  active={sort.key === 'customer'}
+                  dir={sort.dir}
+                  onClick={() => toggleSort('customer')}
+                />
+                <SortTh
+                  label="Service Requested"
+                  active={sort.key === 'service'}
+                  dir={sort.dir}
+                  onClick={() => toggleSort('service')}
+                />
+                <SortTh
+                  label="Wait Time"
+                  active={sort.key === 'wait'}
+                  dir={sort.dir}
+                  onClick={() => toggleSort('wait')}
+                />
+                <SortTh
+                  label="Status"
+                  active={sort.key === 'status'}
+                  dir={sort.dir}
+                  onClick={() => toggleSort('status')}
+                />
                 <th className="pb-2 text-right">Quick Actions</th>
               </tr>
             </thead>
             <tbody>
-              {[...active, ...waiting].map((t) => (
+              {sortedRows.map((t) => (
                 <TicketRow
                   key={t.id}
                   ticket={t}
@@ -310,6 +377,37 @@ function StatCard({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** Sortable table header cell with an asc/desc indicator. */
+function SortTh({
+  label,
+  active,
+  dir,
+  onClick,
+}: {
+  label: string;
+  active: boolean;
+  dir: 'asc' | 'desc';
+  onClick: () => void;
+}) {
+  return (
+    <th className="pb-2">
+      <button
+        type="button"
+        onClick={onClick}
+        className={`inline-flex items-center gap-1 uppercase tracking-wide transition hover:text-slate-700 ${
+          active ? 'text-slate-700' : ''
+        }`}
+        aria-label={`Sort by ${label}`}
+      >
+        {label}
+        <span className="text-[10px] leading-none">
+          {active ? (dir === 'asc' ? '▲' : '▼') : '↕'}
+        </span>
+      </button>
+    </th>
+  );
+}
+
 function TicketRow({
   ticket,
   serviceName,
@@ -352,14 +450,9 @@ function TicketRow({
       <td className="py-3" onClick={stop}>
         <div className="flex justify-end gap-2">
           {isWaiting && (
-            <>
-              <GhostButton tone="danger" disabled={busy} onClick={onNoShow}>
-                Decline
-              </GhostButton>
-              <PrimaryButton disabled={busy} onClick={onCallNow}>
-                Call Now
-              </PrimaryButton>
-            </>
+            <PrimaryButton disabled={busy} onClick={onCallNow}>
+              Call Now
+            </PrimaryButton>
           )}
           {isCalled && (
             <>

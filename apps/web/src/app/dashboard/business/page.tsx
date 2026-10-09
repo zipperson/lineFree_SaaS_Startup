@@ -5,10 +5,12 @@ import { ApiError } from '@/lib/api';
 import { useOwnerGuard } from '@/lib/use-owner-guard';
 import {
   getBusinessProfile,
+  setBusinessClosed,
   updateBusinessHours,
   updateBusinessProfile,
 } from '@/lib/business-api';
 import { Card, GhostButton, PageHeader, PrimaryButton } from '@/components/ui';
+import { useToast } from '@/lib/toast';
 import type { BusinessProfile } from '@/lib/types';
 
 const DAY_NAMES = [
@@ -72,7 +74,9 @@ export default function BusinessProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const [savingInfo, setSavingInfo] = useState(false);
   const [savingHours, setSavingHours] = useState(false);
+  const [togglingClosed, setTogglingClosed] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const toast = useToast();
 
   function applyProfile(p: BusinessProfile) {
     setProfile(p);
@@ -124,6 +128,24 @@ export default function BusinessProfilePage() {
       setError(e instanceof ApiError ? e.message : 'Failed to save info');
     } finally {
       setSavingInfo(false);
+    }
+  }
+
+  async function toggleClosed(closed: boolean) {
+    setTogglingClosed(true);
+    setError(null);
+    try {
+      const updated = await setBusinessClosed(closed);
+      setProfile(updated);
+      toast.success(
+        closed ? 'Business marked as temporarily closed.' : 'Business reopened.',
+      );
+    } catch (e) {
+      const msg = e instanceof ApiError ? e.message : 'Failed to update status';
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setTogglingClosed(false);
     }
   }
 
@@ -280,6 +302,54 @@ export default function BusinessProfilePage() {
           <PrimaryButton onClick={saveInfo} disabled={savingInfo}>
             {savingInfo ? 'Saving…' : 'Save Settings'}
           </PrimaryButton>
+        </div>
+      </Card>
+
+      {/* Availability (temporary close) */}
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Availability
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              {profile?.manuallyClosed
+                ? 'Your business is temporarily closed and shows as Closed to customers, regardless of hours.'
+                : 'Your business follows its operating hours. Temporarily close it to override and show as Closed.'}
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <span
+              className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium ${
+                profile?.manuallyClosed
+                  ? 'bg-red-50 text-red-700'
+                  : 'bg-emerald-50 text-emerald-700'
+              }`}
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  profile?.manuallyClosed ? 'bg-red-400' : 'bg-emerald-400'
+                }`}
+              />
+              {profile?.manuallyClosed ? 'Closed' : 'Following hours'}
+            </span>
+            {profile?.manuallyClosed ? (
+              <PrimaryButton
+                disabled={togglingClosed}
+                onClick={() => toggleClosed(false)}
+              >
+                {togglingClosed ? 'Reopening…' : 'Reopen business'}
+              </PrimaryButton>
+            ) : (
+              <GhostButton
+                tone="danger"
+                disabled={togglingClosed}
+                onClick={() => toggleClosed(true)}
+              >
+                {togglingClosed ? 'Closing…' : 'Temporarily close'}
+              </GhostButton>
+            )}
+          </div>
         </div>
       </Card>
 

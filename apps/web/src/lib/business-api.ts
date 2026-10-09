@@ -1,8 +1,25 @@
 import { apiFetch } from './api';
-import type { BusinessProfile, OpeningHoursRow } from './types';
+import type {
+  BusinessProfile,
+  BusinessStatusInfo,
+  OpeningHoursRow,
+} from './types';
 
 export function getBusinessProfile(): Promise<BusinessProfile> {
   return apiFetch<BusinessProfile>('/business/profile');
+}
+
+export function getBusinessStatus(): Promise<BusinessStatusInfo> {
+  return apiFetch<BusinessStatusInfo>('/business/status');
+}
+
+export function setBusinessClosed(
+  closed: boolean,
+): Promise<BusinessProfile> {
+  return apiFetch<BusinessProfile>('/business/closed', {
+    method: 'PATCH',
+    body: { closed },
+  });
 }
 
 export function updateBusinessProfile(body: {

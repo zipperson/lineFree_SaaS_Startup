@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { useBusinessStatus } from '@/lib/use-business';
 
 /** Page header: bold title + subtitle on the left, actions (bell, business pill) on the right. */
 export function PageHeader({
@@ -32,14 +33,44 @@ export function PageHeader({
         >
           <BellIcon />
         </button>
-        {businessName && (
-          <span className="inline-flex min-w-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
-            <span className="truncate">{businessName}</span>
-          </span>
-        )}
+        {businessName && <BusinessStatusPill name={businessName} />}
       </div>
     </div>
+  );
+}
+
+/**
+ * The business pill in the header. Its dot reflects live status:
+ *   green  = open now
+ *   orange = open today but outside hours (after-hours)
+ *   red    = closed (manually closed, or no hours today)
+ */
+function BusinessStatusPill({ name }: { name: string }) {
+  const status = useBusinessStatus();
+  const dot =
+    status === 'open'
+      ? 'bg-emerald-400'
+      : status === 'after_hours'
+        ? 'bg-amber-400'
+        : status === 'closed'
+          ? 'bg-red-400'
+          : 'bg-slate-300';
+  const label =
+    status === 'open'
+      ? 'Open now'
+      : status === 'after_hours'
+        ? 'After hours'
+        : status === 'closed'
+          ? 'Closed'
+          : '';
+  return (
+    <span
+      className="inline-flex min-w-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700"
+      title={label ? `${name} — ${label}` : name}
+    >
+      <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} />
+      <span className="truncate">{name}</span>
+    </span>
   );
 }
 

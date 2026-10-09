@@ -1,6 +1,10 @@
 import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
 import { BusinessService } from './business.service.js';
-import { UpdateBusinessDto, UpdateBusinessHoursDto } from './dto/business.dto.js';
+import {
+  UpdateBusinessClosedDto,
+  UpdateBusinessDto,
+  UpdateBusinessHoursDto,
+} from './dto/business.dto.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { StaffOnly } from '../auth/decorators/account-type.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -20,6 +24,25 @@ export class BusinessController {
   getProfile(@CurrentUser() user: AuthUser) {
     if (!isStaff(user)) return null;
     return this.business.getProfile(user.businessId);
+  }
+
+  // Any staff: current open/after-hours/closed status (for the header pill).
+  @StaffOnly()
+  @Get('status')
+  getStatus(@CurrentUser() user: AuthUser) {
+    if (!isStaff(user)) return null;
+    return this.business.getStatus(user.businessId);
+  }
+
+  // Owner: temporarily close / reopen the business.
+  @Roles('OWNER')
+  @Patch('closed')
+  setClosed(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: UpdateBusinessClosedDto,
+  ) {
+    if (!isStaff(user)) return null;
+    return this.business.setManuallyClosed(user.businessId, dto.closed);
   }
 
   // Only owners can edit business info.

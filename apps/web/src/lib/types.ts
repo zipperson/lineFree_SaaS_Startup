@@ -160,7 +160,15 @@ export interface BusinessProfile {
   phone: string | null;
   logoUrl: string | null;
   imageUrl?: string | null;
+  manuallyClosed?: boolean;
   hours: { dayOfWeek: number; openMinute: number; closeMinute: number }[];
+}
+
+export type BusinessStatus = 'open' | 'after_hours' | 'closed';
+
+export interface BusinessStatusInfo {
+  name: string;
+  status: BusinessStatus;
 }
 
 export interface Service {

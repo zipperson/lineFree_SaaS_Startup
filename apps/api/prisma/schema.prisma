@@ -63,6 +63,8 @@ model Business {
   // Manual (admin) verification. A business is only discoverable to customers
   // once it is verified AND its owner has verified their email.
   verified    Boolean  @default(false)
+  // Owner can temporarily mark the business closed regardless of hours.
+  manuallyClosed Boolean @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
