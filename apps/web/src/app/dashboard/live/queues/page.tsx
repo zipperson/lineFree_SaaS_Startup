@@ -6,6 +6,7 @@ import { ApiError } from '@/lib/api';
 import {
   addWalkIn,
   callNext,
+  callTicket,
   completeTicket,
   getQueueDetail,
   listQueues,
@@ -15,6 +16,7 @@ import {
 import { useQueueSocket } from '@/lib/use-queue-socket';
 import { useBusinessName } from '@/lib/use-business';
 import { usePoll } from '@/lib/use-poll';
+import { useToast } from '@/lib/toast';
 import { listServices } from '@/lib/catalog-api';
 import {
   Card,
@@ -39,6 +41,7 @@ function minutesSince(iso: string): number {
 export default function LiveQueuesPage() {
   const businessName = useBusinessName();
   const router = useRouter();
+  const toast = useToast();
   const [queues, setQueues] = useState<QueueSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<QueueDetail | null>(null);
@@ -119,14 +122,17 @@ export default function LiveQueuesPage() {
         )
       : 0;
 
-  async function act(fn: () => Promise<unknown>) {
+  async function act(fn: () => Promise<unknown>, successMessage?: string) {
     setBusy(true);
     setError(null);
     try {
       await fn();
       if (selectedId) loadDetail(selectedId);
+      if (successMessage) toast.success(successMessage);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Action failed');
+      const msg = e instanceof ApiError ? e.message : 'Action failed';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setBusy(false);
     }
@@ -188,7 +194,14 @@ export default function LiveQueuesPage() {
           </div>
           <PrimaryButton
             disabled={busy || waiting.length === 0}
-            onClick={() => selectedId && act(() => callNext(selectedId))}
+            onClick={() =>
+              selectedId &&
+              nextUp &&
+              act(
+                () => callNext(selectedId),
+                `Called ticket #Q-${nextUp.number}`,
+              )
+            }
             className="w-full shrink-0 sm:w-auto"
           >
             Call Next Ticket
@@ -232,10 +245,30 @@ export default function LiveQueuesPage() {
                   }
                   busy={busy}
                   onOpen={() => router.push(`/dashboard/live/tickets/${t.id}`)}
-                  onCallNow={() => selectedId && act(() => callNext(selectedId))}
-                  onServe={() => act(() => serveTicket(t.id))}
-                  onComplete={() => act(() => completeTicket(t.id))}
-                  onNoShow={() => act(() => noShowTicket(t.id))}
+                  onCallNow={() =>
+                    act(
+                      () => callTicket(t.id),
+                      `Called ticket #Q-${t.number}`,
+                    )
+                  }
+                  onServe={() =>
+                    act(
+                      () => serveTicket(t.id),
+                      `Now serving ticket #Q-${t.number}`,
+                    )
+                  }
+                  onComplete={() =>
+                    act(
+                      () => completeTicket(t.id),
+                      `Completed ticket #Q-${t.number}`,
+                    )
+                  }
+                  onNoShow={() =>
+                    act(
+                      () => noShowTicket(t.id),
+                      `Ticket #Q-${t.number} marked ${t.status === 'WAITING' ? 'cancelled' : 'no-show'}`,
+                    )
+                  }
                 />
               ))}
               {active.length + waiting.length === 0 && (
@@ -255,7 +288,10 @@ export default function LiveQueuesPage() {
           services={services}
           onClose={() => setShowWalkIn(false)}
           onAdd={async (name, phone, serviceId) => {
-            await act(() => addWalkIn(selectedId, { name, phone, serviceId }));
+            await act(
+              () => addWalkIn(selectedId, { name, phone, serviceId }),
+              'Walk-in added to the queue',
+            );
             setShowWalkIn(false);
           }}
         />

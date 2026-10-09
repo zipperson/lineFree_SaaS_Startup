@@ -159,30 +159,54 @@ export function Sidebar({
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         } ${railMode ? 'w-64 lg:w-[72px]' : 'w-64'}`}
       >
+        {/* In rail mode the expand button sits ABOVE the logo so the logo
+            keeps the same vertical position whether expanded or collapsed. */}
+        {railMode && (
+          <div className="hidden pt-3 lg:flex lg:justify-center">
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+              className="flex h-8 w-8 items-center justify-center rounded-md text-slate-400 hover:bg-white/10 hover:text-white"
+            >
+              <IconExpand />
+            </button>
+          </div>
+        )}
+
         {/* Logo + collapse toggle */}
         <div
           className={`flex items-center gap-2 py-5 ${
             railMode ? 'px-4 lg:justify-center' : 'px-6'
           }`}
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
-            <Image
-              src="/logo.png"
-              alt="LineFree"
-              width={36}
-              height={36}
-              className="h-9 w-9 object-contain"
-              priority
-            />
-          </span>
-          <span
-            className={`text-lg font-bold text-white ${
-              railMode ? 'lg:hidden' : ''
-            }`}
+          {/* Logo + name link to the Live Dashboard */}
+          <Link
+            href="/dashboard/live"
+            onClick={onClose}
+            className="flex items-center gap-2 rounded-lg transition hover:opacity-90"
+            title="Go to Live Dashboard"
           >
-            LineFree
-          </span>
-          {/* Desktop-only rail toggle */}
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+              <Image
+                src="/logo.png"
+                alt="LineFree"
+                width={36}
+                height={36}
+                className="h-9 w-9 object-contain"
+                priority
+              />
+            </span>
+            <span
+              className={`text-lg font-bold text-white ${
+                railMode ? 'lg:hidden' : ''
+              }`}
+            >
+              LineFree
+            </span>
+          </Link>
+          {/* Desktop-only rail toggle (collapse) */}
           <button
             type="button"
             onClick={toggleCollapsed}
@@ -195,19 +219,6 @@ export function Sidebar({
             <IconCollapse />
           </button>
         </div>
-
-        {/* Expand button shown when in rail mode (desktop) */}
-        {railMode && (
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            aria-label="Expand sidebar"
-            title="Expand sidebar"
-            className="mx-auto mb-2 hidden h-8 w-8 items-center justify-center rounded-md text-slate-400 hover:bg-white/10 hover:text-white lg:flex"
-          >
-            <IconExpand />
-          </button>
-        )}
 
         {/* Nav tree */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
