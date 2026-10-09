@@ -229,15 +229,19 @@ class BusinessCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _Thumb(business: b),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+          // IntrinsicHeight lets the thumbnail stretch to match the height of
+          // the text column beside it (top aligns with the category row, bottom
+          // aligns with the address row).
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Thumb(business: b),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                     Row(
                       children: [
                         // Category + wait pill grouped on the left; the pill
@@ -299,10 +303,11 @@ class BusinessCard extends StatelessWidget {
                         ],
                       ),
                     ],
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           Row(
@@ -349,29 +354,40 @@ class _Thumb extends StatelessWidget {
   final Business business;
   const _Thumb({required this.business});
 
+  // Fixed width; the height stretches to match the text column (the parent Row
+  // uses CrossAxisAlignment.stretch inside an IntrinsicHeight), so the top of
+  // the image lines up with the category and the bottom with the address.
+  static const double _width = 64;
+  static const double _minHeight = 64;
+
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(12);
     final placeholder = Container(
-      width: 64,
-      height: 64,
       decoration: BoxDecoration(
         color: const Color(0xFFE6F6F3),
         borderRadius: radius,
       ),
       child: Icon(categoryIcon(business.category), color: LFColors.teal),
     );
-    if (business.imageUrl == null) return placeholder;
-    return ClipRRect(
-      borderRadius: radius,
-      child: Image.network(
-        business.imageUrl!,
-        width: 64,
-        height: 64,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => placeholder,
-        loadingBuilder: (c, child, p) => p == null ? child : placeholder,
-      ),
+
+    final Widget content = business.imageUrl == null
+        ? placeholder
+        : ClipRRect(
+            borderRadius: radius,
+            child: Image.network(
+              business.imageUrl!,
+              width: _width,
+              height: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => placeholder,
+              loadingBuilder: (c, child, p) => p == null ? child : placeholder,
+            ),
+          );
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: _minHeight),
+      child: SizedBox(width: _width, child: content),
     );
   }
 }

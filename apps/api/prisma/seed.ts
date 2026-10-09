@@ -258,6 +258,13 @@ async function main() {
     },
   ];
 
+  // Capture Metro Dental Care's ids so we can backfill rich statistics data.
+  let metroDental: {
+    businessId: string;
+    branchId: string;
+    queues: { id: string; serviceId: string; serviceName: string }[];
+  } | null = null;
+
   for (const d of discovery) {
     const biz = await prisma.business.create({
       data: {
@@ -286,17 +293,45 @@ async function main() {
         businessId: biz.id,
       },
     });
-    const service = await prisma.service.create({
-      data: { name: d.serviceName, businessId: biz.id, branchId: branch.id },
-    });
-    await prisma.queue.create({
-      data: {
-        name: d.queueName,
-        businessId: biz.id,
-        branchId: branch.id,
-        serviceId: service.id,
-      },
-    });
+
+    const isMetroDental = d.name === 'Metro Dental Care';
+
+    // Metro Dental Care gets several services + a queue each so the
+    // statistics "Service Breakdown" has variety; everyone else keeps a
+    // single service/queue.
+    const serviceNames = isMetroDental
+      ? ['Dental Checkup', 'Teeth Cleaning', 'Tooth Extraction', 'Teeth Whitening']
+      : [d.serviceName];
+
+    const createdQueues: {
+      id: string;
+      serviceId: string;
+      serviceName: string;
+    }[] = [];
+
+    for (const [i, serviceName] of serviceNames.entries()) {
+      const service = await prisma.service.create({
+        data: { name: serviceName, businessId: biz.id, branchId: branch.id },
+      });
+      const queue = await prisma.queue.create({
+        data: {
+          name: isMetroDental ? `${serviceName} Queue` : d.queueName,
+          businessId: biz.id,
+          branchId: branch.id,
+          serviceId: service.id,
+        },
+      });
+      if (isMetroDental) {
+        createdQueues.push({
+          id: queue.id,
+          serviceId: service.id,
+          serviceName,
+        });
+      }
+      // Only the first iteration needs the walk-in resource for non-dental.
+      void i;
+    }
+
     await prisma.resource.create({
       data: {
         name: d.resourceName,
@@ -306,6 +341,14 @@ async function main() {
         openingHours: { create: openingHoursForAllWeek },
       },
     });
+
+    if (isMetroDental) {
+      metroDental = {
+        businessId: biz.id,
+        branchId: branch.id,
+        queues: createdQueues,
+      };
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -323,6 +366,15 @@ async function main() {
   await prisma.business.updateMany({ data: { verified: true } });
   await prisma.staff.updateMany({ data: { emailVerified: true } });
 
+  // -------------------------------------------------------------------------
+  // Backfill ~30 days of historical tickets for Metro Dental Care so the
+  // Daily Statistics page (served count, avg wait, no-shows, completion rate,
+  // busiest hours, service breakdown) has realistic data to render.
+  // -------------------------------------------------------------------------
+  if (metroDental && metroDental.queues.length > 0) {
+    await seedDentalStatistics(metroDental);
+  }
+
   const businessCount = await prisma.business.count();
   const staffCount = await prisma.staff.count();
   const resourceCount = await prisma.resource.count();
@@ -332,6 +384,148 @@ async function main() {
   console.log('Business logins (password: password123):');
   console.log('  owner@clinic.test / staff@clinic.test');
   console.log('  owner@ace.test / staff@ace.test');
+}
+
+/**
+ * Generate ~30 days of resolved tickets for Metro Dental Care so the
+ * statistics dashboard has believable numbers. Tickets are distributed across
+ * clinic hours (with mid-morning and late-afternoon peaks), split across the
+ * clinic's service queues, and resolved as mostly DONE with a realistic
+ * sprinkle of NO_SHOW and CANCELLED. Timestamps are UTC so they line up with
+ * the analytics service's UTC day/hour bucketing.
+ */
+async function seedDentalStatistics(metro: {
+  businessId: string;
+  branchId: string;
+  queues: { id: string; serviceId: string; serviceName: string }[];
+}): Promise<void> {
+  const customers = await prisma.customer.findMany({ select: { id: true } });
+  if (customers.length === 0) return;
+  const customerIds = customers.map((c) => c.id);
+
+  // Hour-of-day weighting (UTC): clinic runs ~8:00-20:00, busiest late
+  // morning (~10-11) and late afternoon (~16-17).
+  const hourWeights: Record<number, number> = {
+    8: 2, 9: 4, 10: 7, 11: 8, 12: 5, 13: 4,
+    14: 5, 15: 6, 16: 8, 17: 7, 18: 4, 19: 2,
+  };
+  const weightedHours: number[] = [];
+  for (const [hour, weight] of Object.entries(hourWeights)) {
+    for (let i = 0; i < weight; i++) weightedHours.push(Number(hour));
+  }
+  const pick = <T>(arr: T[]): T =>
+    arr[Math.floor(Math.random() * arr.length)] as T;
+
+  const DAYS = 30;
+  const now = new Date();
+  const todayUtc = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  );
+
+  // Per-queue running ticket number (unique per queue).
+  const ticketNo = new Map<string, number>(
+    metro.queues.map((q) => [q.id, 0]),
+  );
+
+  type TicketSeed = {
+    number: number;
+    position: number;
+    status: 'DONE' | 'NO_SHOW' | 'CANCELLED';
+    createdAt: Date;
+    updatedAt: Date;
+    calledAt: Date | null;
+    servedAt: Date | null;
+    doneAt: Date | null;
+    queueId: string;
+    businessId: string;
+    branchId: string;
+    customerId: string;
+    serviceId: string;
+  };
+  const rows: TicketSeed[] = [];
+
+  for (let dayOffset = DAYS - 1; dayOffset >= 0; dayOffset--) {
+    const dayStart = new Date(
+      todayUtc.getTime() - dayOffset * 24 * 60 * 60 * 1000,
+    );
+    // 8-16 patients per day, a touch fewer on weekends.
+    const dow = dayStart.getUTCDay(); // 0 Sun .. 6 Sat
+    const isWeekend = dow === 0 || dow === 6;
+    const base = isWeekend ? 6 : 11;
+    const count = base + Math.floor(Math.random() * 6);
+
+    for (let i = 0; i < count; i++) {
+      const q = pick(metro.queues);
+      const hour = pick(weightedHours);
+      const minute = Math.floor(Math.random() * 60);
+
+      const createdAt = new Date(dayStart.getTime());
+      createdAt.setUTCHours(hour, minute, 0, 0);
+
+      // Wait 3-35 min before being called.
+      const waitMin = 3 + Math.floor(Math.random() * 33);
+      const calledAt = new Date(createdAt.getTime() + waitMin * 60000);
+      // Service takes 10-45 min.
+      const serviceMin = 10 + Math.floor(Math.random() * 36);
+      const doneAt = new Date(calledAt.getTime() + serviceMin * 60000);
+
+      // Outcome mix: ~82% DONE, ~11% NO_SHOW, ~7% CANCELLED.
+      const r = Math.random();
+      const n = (ticketNo.get(q.id) ?? 0) + 1;
+      ticketNo.set(q.id, n);
+
+      const common = {
+        number: n,
+        position: 0,
+        queueId: q.id,
+        businessId: metro.businessId,
+        branchId: metro.branchId,
+        customerId: pick(customerIds),
+        serviceId: q.serviceId,
+      };
+
+      if (r < 0.82) {
+        rows.push({
+          ...common,
+          status: 'DONE',
+          createdAt,
+          calledAt,
+          servedAt: calledAt,
+          doneAt,
+          updatedAt: doneAt,
+        });
+      } else if (r < 0.93) {
+        // No-show: called but never served; doneAt marks resolution.
+        const resolvedAt = new Date(calledAt.getTime() + 10 * 60000);
+        rows.push({
+          ...common,
+          status: 'NO_SHOW',
+          createdAt,
+          calledAt,
+          servedAt: null,
+          doneAt: resolvedAt,
+          updatedAt: resolvedAt,
+        });
+      } else {
+        // Cancelled before being called; analytics keys cancellations on updatedAt.
+        const cancelledAt = new Date(createdAt.getTime() + waitMin * 60000);
+        rows.push({
+          ...common,
+          status: 'CANCELLED',
+          createdAt,
+          calledAt: null,
+          servedAt: null,
+          doneAt: null,
+          updatedAt: cancelledAt,
+        });
+      }
+    }
+  }
+
+  await prisma.ticket.createMany({ data: rows });
+  console.log(
+    `Seeded ${rows.length} historical tickets for Metro Dental Care statistics.`,
+  );
 }
 
 main()
