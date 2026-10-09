@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../api_client.dart';
 import '../auth_service.dart';
+import '../business_actions.dart';
 import '../favorites_service.dart';
 import '../models.dart';
 import '../theme.dart';
@@ -309,7 +310,9 @@ class BusinessCard extends StatelessWidget {
               if (b.hasQueue)
                 Expanded(
                   child: FilledButton(
-                    onPressed: () => _open(context),
+                    // Join directly from the card via the queue popup, instead
+                    // of first routing to the business page.
+                    onPressed: () => joinQueueFlow(context, b),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(44),
                     ),
@@ -320,7 +323,7 @@ class BusinessCard extends StatelessWidget {
               if (b.hasReservations)
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => _open(context),
+                    onPressed: () => openBookingFlow(context, b),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(44),
                     ),

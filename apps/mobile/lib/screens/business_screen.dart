@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../api_client.dart';
 import '../auth_service.dart';
-import '../action_guard.dart';
+import '../business_actions.dart';
 import '../favorites_service.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
-import 'booking_screen.dart';
-import 'ticket_screen.dart';
 
 /// Business detail screen (hero image, join/reserve CTAs, about, services,
 /// reviews, report-an-issue). Preserves the queue-join + booking + complaint
@@ -24,78 +22,13 @@ class BusinessScreen extends StatefulWidget {
 class _BusinessScreenState extends State<BusinessScreen> {
   bool _joining = false;
 
-  Future<void> _openBooking([ResourceInfo? resource]) async {
-    final resources = widget.business.resources;
-    if (resources.isEmpty) return;
-
-    // If a specific resource was passed, use it. Otherwise, when there are
-    // several bookable resources, let the customer choose which one.
-    ResourceInfo? res = resource;
-    if (res == null) {
-      if (resources.length == 1) {
-        res = resources.first;
-      } else {
-        res = await showDialog<ResourceInfo>(
-          context: context,
-          builder: (_) => _ResourcePicker(resources: resources),
-        );
-        if (res == null) return; // cancelled
-      }
-    }
-    if (!mounted) return;
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => BookingScreen(resource: res!)),
-    );
-  }
+  Future<void> _openBooking([ResourceInfo? resource]) =>
+      openBookingFlow(context, widget.business, resource);
 
   Future<void> _joinFirstQueue() async {
-    final b = widget.business;
-    if (b.queues.isEmpty) return;
-    final queue = b.queues.first;
-
-    String? serviceId;
-    if (b.services.isNotEmpty) {
-      final picked = await showDialog<_ServicePick>(
-        context: context,
-        builder: (_) => _ServicePicker(services: b.services),
-      );
-      if (picked == null) return;
-      serviceId = picked.serviceId;
-    }
-    if (!mounted) return;
-
-    // Advisory rate guard: warn if the customer is firing lots of actions.
-    final guard = context.read<ActionGuard>();
-    if (guard.wouldWarn) {
-      final go = await showRateWarning(context, guard.recentCount);
-      if (!go || !mounted) return;
-    }
-    guard.record();
-
     setState(() => _joining = true);
     try {
-      final res = await context.read<AuthService>().api.post('/queue/join', {
-        'queueId': queue.id,
-        if (serviceId != null) 'serviceId': serviceId,
-      });
-      final t = Ticket.fromJson((res as Map).cast<String, dynamic>());
-      if (!mounted) return;
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => TicketScreen(
-            ticketId: t.id,
-            number: t.number,
-            initialPosition: t.position,
-            queueId: queue.id,
-            queueName: queue.name,
-          ),
-        ),
-      );
-    } on ApiException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
-      }
+      await joinQueueFlow(context, widget.business);
     } finally {
       if (mounted) setState(() => _joining = false);
     }
@@ -449,113 +382,4 @@ class _ComplaintSheetState extends State<_ComplaintSheet> {
   }
 }
 
-/// Result of the service picker sheet. serviceId null = "any / not specified".
-class _ServicePick {
-  final String? serviceId;
-  const _ServicePick(this.serviceId);
-}
 
-/// Centered dialog letting the customer choose which bookable resource to
-/// reserve (e.g. "Court 1" vs "Court 2") when a business has more than one.
-class _ResourcePicker extends StatelessWidget {
-  final List<ResourceInfo> resources;
-  const _ResourcePicker({required this.resources});
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.7,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 20, 20, 8),
-              child: Text(
-                'What would you like to reserve?',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: resources
-                    .map(
-                      (r) => ListTile(
-                        leading: const Icon(Icons.event_seat_outlined),
-                        title: Text(r.name),
-                        onTap: () => Navigator.of(context).pop(r),
-                      ),
-                    )
-                    .toList(),
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Centered dialog letting the customer choose which service they're queueing
-/// for. Shown via showDialog so it appears in the middle of the screen.
-class _ServicePicker extends StatelessWidget {
-  final List<Service> services;
-  const _ServicePicker({required this.services});
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-      ),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.7,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 20, 20, 8),
-              child: Text(
-                'What are you here for?',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  ...services.map(
-                    (s) => ListTile(
-                      leading: const Icon(Icons.medical_services_outlined),
-                      title: Text(s.name),
-                      onTap: () =>
-                          Navigator.of(context).pop(_ServicePick(s.id)),
-                    ),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.help_outline),
-                    title: const Text('Not sure / general'),
-                    onTap: () =>
-                        Navigator.of(context).pop(const _ServicePick(null)),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
-  }
-}
