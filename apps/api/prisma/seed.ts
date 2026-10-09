@@ -51,8 +51,8 @@ async function main() {
     data: {
       name: 'Sunrise Medical Clinic',
       description: 'Walk-in clinic with digital queuing.',
-      address: '123 Rizal St, Manila',
-      phone: '+63 2 8123 4567',
+      address: 'Fuente Osmeña Circle, Cebu City, Cebu',
+      phone: '+63 32 255 1234',
       category: 'Clinics',
       rating: 4.7,
       imageUrl:
@@ -111,8 +111,8 @@ async function main() {
     data: {
       name: 'Ace Pickleball Courts',
       description: 'Book a court by the hour.',
-      address: '45 Bonifacio Ave, Taguig',
-      phone: '+63 2 8987 6543',
+      address: 'Cebu IT Park, Lahug, Cebu City, Cebu',
+      phone: '+63 32 231 7788',
       category: 'Sports',
       rating: 4.6,
       imageUrl:
@@ -194,7 +194,7 @@ async function main() {
       name: 'Sizzle & Grill Bistro',
       category: 'Restaurants',
       rating: 4.8,
-      address: '128 Culinary Way, Downtown',
+      address: 'The Terraces, Ayala Center Cebu, Cebu Business Park, Cebu City',
       description:
         'Handcrafted premium burgers, wood-fired grills, and fresh local organic ingredients in a high-energy space.',
       imageUrl:
@@ -208,7 +208,7 @@ async function main() {
       name: 'Nail Haven Spa',
       category: 'Salons',
       rating: 4.9,
-      address: '7 Serenity Lane, Makati',
+      address: 'Banilad Town Centre, Banilad, Cebu City, Cebu',
       description: 'Relaxing manicures, pedicures, and nail art by expert technicians.',
       imageUrl:
         'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=800&q=60',
@@ -221,7 +221,7 @@ async function main() {
       name: 'Classic Cuts Barbershop',
       category: 'Salons',
       rating: 4.9,
-      address: '22 Barber St, Quezon City',
+      address: 'Colon Street, Cebu City, Cebu',
       description: 'Traditional cuts, fades, and hot-towel shaves.',
       imageUrl:
         'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=800&q=60',
@@ -234,7 +234,7 @@ async function main() {
       name: 'Pasta & Co',
       category: 'Restaurants',
       rating: 4.6,
-      address: '90 Little Italy, Pasig',
+      address: 'Mango Avenue, Cebu City, Cebu',
       description: 'Fresh handmade pasta and wood-oven pizzas.',
       imageUrl:
         'https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=800&q=60',
@@ -247,7 +247,7 @@ async function main() {
       name: 'Metro Dental Care',
       category: 'Clinics',
       rating: 4.7,
-      address: '55 Health Blvd, Mandaluyong',
+      address: 'A.S. Fortuna Street, Mandaue City, Cebu',
       description: 'Modern dental clinic for cleanings, checkups, and procedures.',
       imageUrl:
         'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=800&q=60',

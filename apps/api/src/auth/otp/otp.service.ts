@@ -31,8 +31,15 @@ export class MockOtpService extends OtpService {
     return (process.env.NODE_ENV ?? 'development') !== 'production';
   }
 
+  // Demo delivery has no SMS gateway, so we use a FIXED code (default 123456,
+  // override with MOCK_OTP_CODE). The DB lifecycle (expiry, attempts,
+  // single-use) still applies.
+  private get fixedCode(): string {
+    return process.env.MOCK_OTP_CODE ?? '123456';
+  }
+
   async requestOtp(phone: string): Promise<{ sent: true; devCode?: string }> {
-    const code = TokenService.randomOtp();
+    const code = this.fixedCode;
     // Invalidate any outstanding codes for this phone, then store the new one.
     await this.prisma.otpCode.deleteMany({ where: { phone } });
     await this.prisma.otpCode.create({

@@ -101,3 +101,17 @@ npm run dev             # http://localhost:3000 (uses .env.local -> localhost:30
 
 Out of scope for the MVP. When added, follow the plan's provider-agnostic flow
 (PayMongo/Xendit), server-side verification via webhooks, and never trust the client.
+
+
+---
+
+start api reset
+cd apps/api
+$env:SEED_RESET=1; node node_modules/tsx/dist/cli.mjs prisma/seed.ts
+node dist/main.js
+Start-Sleep -Seconds 6
+
+start without resetting
+cd apps/api
+node node_modules/@nestjs/cli/bin/nest.js build
+node dist/main.js
