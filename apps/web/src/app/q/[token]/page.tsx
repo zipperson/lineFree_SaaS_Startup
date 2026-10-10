@@ -1,8 +1,9 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  cancelTicket,
   getCustomerToken,
   joinViaToken,
   myTickets,
@@ -13,10 +14,16 @@ import {
   type JoinedTicket,
   type PublicQueue,
 } from '@/lib/public-join-api';
+import {
+  alertCalled,
+  notificationPermission,
+  requestNotificationPermission,
+} from '@/lib/notify';
 
 type Step = 'loading' | 'landing' | 'phone' | 'otp' | 'joined' | 'invalid';
 
 const ACTIVE_TICKET_STATUSES = ['WAITING', 'CALLED', 'SERVING'];
+const CALLED_STATUSES = ['CALLED', 'SERVING'];
 
 export default function JoinQueuePage() {
   const params = useParams<{ token: string }>();
@@ -32,6 +39,33 @@ export default function JoinQueuePage() {
   const [code, setCode] = useState('');
   const [devCode, setDevCode] = useState<string | null>(null);
   const [ticket, setTicket] = useState<JoinedTicket | null>(null);
+  const [notifPerm, setNotifPerm] = useState<
+    NotificationPermission | 'unsupported'
+  >('default');
+  // Last status we reacted to, so we only alert once on the WAITING->CALLED edge.
+  const lastStatusRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    setNotifPerm(notificationPermission());
+  }, []);
+
+  // Apply a fresh ticket snapshot and, on the WAITING->CALLED edge, alert the
+  // customer (sound + vibration + system notification).
+  const applyTicket = useCallback(
+    (next: JoinedTicket, businessName: string) => {
+      const prev = lastStatusRef.current;
+      if (
+        prev != null &&
+        !CALLED_STATUSES.includes(prev) &&
+        CALLED_STATUSES.includes(next.status)
+      ) {
+        alertCalled(businessName, next.number);
+      }
+      lastStatusRef.current = next.status;
+      setTicket(next);
+    },
+    [],
+  );
 
   const load = useCallback(async () => {
     try {
@@ -50,6 +84,9 @@ export default function JoinQueuePage() {
               ACTIVE_TICKET_STATUSES.includes(t.status),
           );
           if (existing) {
+            // Seed the baseline so restoring onto an already-CALLED ticket
+            // doesn't spuriously re-alert.
+            lastStatusRef.current = existing.status;
             setTicket({
               id: existing.id,
               number: existing.number,
@@ -80,31 +117,40 @@ export default function JoinQueuePage() {
   }, [load]);
 
   // While the customer is in line, keep their position/status fresh and detect
-  // when they get called — even across page reopens.
+  // when they get called — even across page reopens. Keyed on the ticket id so
+  // the interval isn't torn down every time the position/status updates.
+  const ticketId = ticket?.id ?? null;
+  const isTerminal =
+    ticket != null && ['DONE', 'CANCELLED', 'NO_SHOW'].includes(ticket.status);
+  const businessName = queue?.businessName ?? '';
   useEffect(() => {
-    if (step !== 'joined' || !ticket) return;
+    if (step !== 'joined' || !ticketId || isTerminal) return;
     const customerToken = getCustomerToken();
     if (!customerToken) return;
-    if (['DONE', 'CANCELLED', 'NO_SHOW'].includes(ticket.status)) return;
 
-    const timer = setInterval(async () => {
+    const poll = async () => {
       try {
         const tickets = await myTickets(customerToken);
-        const mine = tickets.find((t) => t.id === ticket.id);
+        const mine = tickets.find((t) => t.id === ticketId);
         if (mine) {
-          setTicket({
-            id: mine.id,
-            number: mine.number,
-            position: mine.position,
-            status: mine.status,
-          });
+          applyTicket(
+            {
+              id: mine.id,
+              number: mine.number,
+              position: mine.position,
+              status: mine.status,
+            },
+            businessName,
+          );
         }
       } catch {
         /* transient network error — keep the last known state */
       }
-    }, 5000);
+    };
+
+    const timer = setInterval(poll, 5000);
     return () => clearInterval(timer);
-  }, [step, ticket]);
+  }, [step, ticketId, isTerminal, businessName, applyTicket]);
 
   const isOpen = queue?.status === 'open';
 
@@ -125,6 +171,7 @@ export default function JoinQueuePage() {
     setError(null);
     try {
       const t = await joinViaToken(token, customerToken);
+      lastStatusRef.current = t.status; // baseline: freshly WAITING
       setTicket(t);
       setStep('joined');
     } catch (e) {
@@ -174,6 +221,33 @@ export default function JoinQueuePage() {
       setError(
         e instanceof PublicApiError ? e.message : 'Invalid or expired code.',
       );
+      setBusy(false);
+    }
+  }
+
+  async function enableNotifications() {
+    const perm = await requestNotificationPermission();
+    setNotifPerm(perm);
+  }
+
+  async function cancel() {
+    if (!ticket) return;
+    const customerToken = getCustomerToken();
+    if (!customerToken) return;
+    if (!window.confirm('Leave the queue? You will lose your place in line.')) {
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await cancelTicket(ticket.id, customerToken);
+      lastStatusRef.current = 'CANCELLED';
+      setTicket({ ...ticket, status: 'CANCELLED', position: 0 });
+    } catch (e) {
+      setError(
+        e instanceof PublicApiError ? e.message : 'Could not cancel.',
+      );
+    } finally {
       setBusy(false);
     }
   }
@@ -283,7 +357,14 @@ export default function JoinQueuePage() {
             )}
 
             {step === 'joined' && ticket && (
-              <JoinedView ticket={ticket} />
+              <JoinedView
+                ticket={ticket}
+                notifPerm={notifPerm}
+                busy={busy}
+                error={error}
+                onEnableNotifications={enableNotifications}
+                onCancel={cancel}
+              />
             )}
           </>
         )}
@@ -292,7 +373,21 @@ export default function JoinQueuePage() {
   );
 }
 
-function JoinedView({ ticket }: { ticket: JoinedTicket }) {
+function JoinedView({
+  ticket,
+  notifPerm,
+  busy,
+  error,
+  onEnableNotifications,
+  onCancel,
+}: {
+  ticket: JoinedTicket;
+  notifPerm: NotificationPermission | 'unsupported';
+  busy: boolean;
+  error: string | null;
+  onEnableNotifications: () => void;
+  onCancel: () => void;
+}) {
   const called = ticket.status === 'CALLED' || ticket.status === 'SERVING';
   const closed = ticket.status === 'DONE' || ticket.status === 'NO_SHOW';
   const cancelled = ticket.status === 'CANCELLED';
@@ -316,53 +411,89 @@ function JoinedView({ ticket }: { ticket: JoinedTicket }) {
     );
   }
 
-  if (called) {
-    return (
-      <div className="mt-6 text-center">
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-3xl">
-          🔔
-        </div>
-        <h2 className="text-xl font-extrabold text-emerald-700">
-          It&apos;s your turn!
-        </h2>
-        <div className="mt-4 rounded-xl bg-emerald-50 py-5">
-          <p className="text-xs uppercase tracking-wide text-emerald-500">
-            Now calling
-          </p>
-          <p className="text-5xl font-extrabold text-emerald-600">
-            #{ticket.number}
-          </p>
-        </div>
-        <p className="mt-4 text-sm font-medium text-slate-600">
-          Please proceed to the counter.
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="mt-6 text-center">
-      <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-3xl">
-        ✅
+      {called ? (
+        <>
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-3xl">
+            🔔
+          </div>
+          <h2 className="text-xl font-extrabold text-emerald-700">
+            It&apos;s your turn!
+          </h2>
+          <div className="mt-4 rounded-xl bg-emerald-50 py-5">
+            <p className="text-xs uppercase tracking-wide text-emerald-500">
+              Now calling
+            </p>
+            <p className="text-5xl font-extrabold text-emerald-600">
+              #{ticket.number}
+            </p>
+          </div>
+          <p className="mt-4 text-sm font-medium text-slate-600">
+            Please proceed to the counter.
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-3xl">
+            ✅
+          </div>
+          <h2 className="text-lg font-bold text-slate-900">
+            You&apos;re in line!
+          </h2>
+          <div className="mt-4 rounded-xl bg-slate-50 py-5">
+            <p className="text-xs uppercase tracking-wide text-slate-400">
+              Your number
+            </p>
+            <p className="text-4xl font-extrabold text-emerald-600">
+              #{ticket.number}
+            </p>
+            <p className="mt-2 text-sm text-slate-500">
+              {ticket.position <= 1
+                ? 'You are next!'
+                : `${ticket.position - 1} ahead of you`}
+            </p>
+          </div>
+          <p className="mt-4 text-xs text-slate-400">
+            You can safely close this page — reopen the link anytime to check
+            your place in line.
+          </p>
+        </>
+      )}
+
+      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+
+      {/* Notify + leave controls (hidden once called, where you just go up). */}
+      <div className="mt-5 space-y-2">
+        {!called && notifPerm === 'default' && (
+          <button
+            onClick={onEnableNotifications}
+            className="w-full rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100"
+          >
+            🔔 Notify me when it&apos;s my turn
+          </button>
+        )}
+        {!called && notifPerm === 'granted' && (
+          <p className="text-xs text-emerald-600">
+            Notifications on — we&apos;ll alert you when you&apos;re called.
+          </p>
+        )}
+        {!called && notifPerm === 'denied' && (
+          <p className="text-xs text-slate-400">
+            Notifications are blocked. Keep this page open and we&apos;ll chime
+            when you&apos;re called.
+          </p>
+        )}
+        {!closed && !cancelled && (
+          <button
+            onClick={onCancel}
+            disabled={busy}
+            className="w-full rounded-lg border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+          >
+            {busy ? 'Leaving…' : 'Leave the queue'}
+          </button>
+        )}
       </div>
-      <h2 className="text-lg font-bold text-slate-900">You&apos;re in line!</h2>
-      <div className="mt-4 rounded-xl bg-slate-50 py-5">
-        <p className="text-xs uppercase tracking-wide text-slate-400">
-          Your number
-        </p>
-        <p className="text-4xl font-extrabold text-emerald-600">
-          #{ticket.number}
-        </p>
-        <p className="mt-2 text-sm text-slate-500">
-          {ticket.position <= 1
-            ? 'You are next!'
-            : `${ticket.position - 1} ahead of you`}
-        </p>
-      </div>
-      <p className="mt-4 text-xs text-slate-400">
-        You can safely close this page — reopen the link anytime to check your
-        place in line. You&apos;ll see when it&apos;s your turn.
-      </p>
     </div>
   );
 }

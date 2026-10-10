@@ -133,3 +133,15 @@ export interface MyTicket {
 export function myTickets(customerToken: string): Promise<MyTicket[]> {
   return request<MyTicket[]>('/my/tickets', { token: customerToken });
 }
+
+// Cancel the customer's own ticket (leaves the line). Uses the existing
+// customer-scoped endpoint; the page's customer token authorizes it.
+export function cancelTicket(
+  ticketId: string,
+  customerToken: string,
+): Promise<unknown> {
+  return request(`/tickets/${encodeURIComponent(ticketId)}/cancel`, {
+    method: 'POST',
+    token: customerToken,
+  });
+}
