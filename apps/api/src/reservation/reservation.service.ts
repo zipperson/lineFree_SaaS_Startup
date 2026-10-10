@@ -8,6 +8,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { ReservationStatus } from '../generated/prisma/enums.js';
 import { NotificationService } from '../notification/notification.service.js';
 import { ActivityService } from '../activity/activity.service.js';
+import { BusinessService } from '../business/business.service.js';
 
 export interface AvailableSlot {
   startTime: string; // ISO
@@ -21,6 +22,7 @@ export class ReservationService {
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationService,
     private readonly activity: ActivityService,
+    private readonly business: BusinessService,
   ) {}
 
   /**
@@ -133,6 +135,10 @@ export class ReservationService {
     if (!resource || !resource.active) {
       throw new NotFoundException('Resource not found');
     }
+
+    // Customers can only book while the business is open (not manually closed
+    // and within today's operating hours). Staff booking paths skip this.
+    await this.business.assertOpen(resource.businessId);
 
     const start = new Date(startTimeIso);
     if (Number.isNaN(start.getTime())) {

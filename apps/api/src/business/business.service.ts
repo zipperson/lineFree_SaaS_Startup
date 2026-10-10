@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ActivityService } from '../activity/activity.service.js';
 import type { UpdateBusinessDto } from './dto/business.dto.js';
@@ -148,6 +152,23 @@ export class BusinessService {
       name: business.name,
       status: open ? 'open' : 'after_hours',
     };
+  }
+
+  /**
+   * Throw if the business is not currently open (manually closed, no hours
+   * configured for today, or outside today's open window). Shared guard used
+   * by the customer join-queue and create-reservation paths so customers
+   * cannot transact while the business is closed.
+   */
+  async assertOpen(businessId: string): Promise<void> {
+    const { status } = await this.getStatus(businessId);
+    if (status !== 'open') {
+      throw new BadRequestException(
+        status === 'after_hours'
+          ? 'This business is currently closed (outside opening hours).'
+          : 'This business is currently closed.',
+      );
+    }
   }
 
   async setManuallyClosed(businessId: string, manuallyClosed: boolean) {

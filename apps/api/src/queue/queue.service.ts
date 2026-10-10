@@ -10,6 +10,7 @@ import { TicketStatus } from '../generated/prisma/enums.js';
 import { QUEUE_UPDATED, type QueueUpdatedEvent } from '../realtime/queue-events.js';
 import { NotificationService } from '../notification/notification.service.js';
 import { ActivityService } from '../activity/activity.service.js';
+import { BusinessService } from '../business/business.service.js';
 
 // Prisma transaction client type (subset we use). Kept loose to avoid depending
 // on the generated namespace shape across Prisma versions.
@@ -22,6 +23,7 @@ export class QueueService {
     private readonly events: EventEmitter2,
     private readonly notifications: NotificationService,
     private readonly activity: ActivityService,
+    private readonly business: BusinessService,
   ) {}
 
   private emitQueueUpdated(queueId: string, ticketId?: string): void {
@@ -222,6 +224,10 @@ export class QueueService {
       if (!queue || !queue.active) {
         throw new NotFoundException('Queue not found or inactive');
       }
+
+      // Customers can only join while the business is open (not manually
+      // closed and within today's operating hours).
+      await this.business.assertOpen(queue.businessId);
 
       // If a service was chosen, ensure it belongs to the same business.
       if (serviceId) {
