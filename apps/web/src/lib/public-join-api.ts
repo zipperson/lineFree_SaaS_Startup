@@ -117,3 +117,19 @@ export function joinViaToken(
     { method: 'POST', token: customerToken },
   );
 }
+
+export interface MyTicket {
+  id: string;
+  number: number;
+  position: number;
+  status: string;
+  queue?: { id: string; name: string } | null;
+  business?: { id: string; name: string } | null;
+}
+
+// The customer's currently-active tickets (WAITING/CALLED/SERVING). Used to
+// restore the "you're in line" view when the customer reopens the page, and to
+// poll for when they get called.
+export function myTickets(customerToken: string): Promise<MyTicket[]> {
+  return request<MyTicket[]>('/my/tickets', { token: customerToken });
+}

@@ -25,6 +25,7 @@ import {
   PrimaryButton,
   StatusPill,
 } from '@/components/ui';
+import { QueueQrModal } from '@/components/queue-qr-modal';
 import type {
   QueueDetail,
   QueueSummary,
@@ -48,6 +49,7 @@ export default function LiveQueuesPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showWalkIn, setShowWalkIn] = useState(false);
+  const [showQr, setShowQr] = useState(false);
   const [services, setServices] = useState<Service[]>([]);
   const [sort, setSort] = useState<{
     key: 'number' | 'customer' | 'service' | 'wait' | 'status';
@@ -260,9 +262,17 @@ export default function LiveQueuesPage() {
           <h2 className="text-lg font-semibold text-slate-900">
             Active Tickets ({active.length + waiting.length})
           </h2>
-          <PrimaryButton onClick={() => setShowWalkIn(true)}>
-            + Add Walk-In
-          </PrimaryButton>
+          <div className="flex gap-2">
+            <GhostButton
+              disabled={!selectedId}
+              onClick={() => setShowQr(true)}
+            >
+              Show QR
+            </GhostButton>
+            <PrimaryButton onClick={() => setShowWalkIn(true)}>
+              + Add Walk-In
+            </PrimaryButton>
+          </div>
         </div>
 
         <div className="-mx-5 overflow-x-auto px-5">
@@ -361,6 +371,14 @@ export default function LiveQueuesPage() {
             );
             setShowWalkIn(false);
           }}
+        />
+      )}
+
+      {showQr && selectedId && (
+        <QueueQrModal
+          queueId={selectedId}
+          queueName={detail?.queue.name ?? 'Queue'}
+          onClose={() => setShowQr(false)}
         />
       )}
 

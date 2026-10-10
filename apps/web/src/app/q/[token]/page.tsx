@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   getCustomerToken,
   joinViaToken,
+  myTickets,
   PublicApiError,
   requestOtp,
   resolveQueue,
@@ -14,6 +15,8 @@ import {
 } from '@/lib/public-join-api';
 
 type Step = 'loading' | 'landing' | 'phone' | 'otp' | 'joined' | 'invalid';
+
+const ACTIVE_TICKET_STATUSES = ['WAITING', 'CALLED', 'SERVING'];
 
 export default function JoinQueuePage() {
   const params = useParams<{ token: string }>();
@@ -34,6 +37,33 @@ export default function JoinQueuePage() {
     try {
       const q = await resolveQueue(token);
       setQueue(q);
+
+      // Restore the "you're in line" view if the customer already has an
+      // active ticket in THIS queue (e.g. they navigated away and came back).
+      const customerToken = getCustomerToken();
+      if (customerToken) {
+        try {
+          const tickets = await myTickets(customerToken);
+          const existing = tickets.find(
+            (t) =>
+              t.queue?.id === q.queueId &&
+              ACTIVE_TICKET_STATUSES.includes(t.status),
+          );
+          if (existing) {
+            setTicket({
+              id: existing.id,
+              number: existing.number,
+              position: existing.position,
+              status: existing.status,
+            });
+            setStep('joined');
+            return;
+          }
+        } catch {
+          // Token invalid/expired: fall through to the normal landing page.
+        }
+      }
+
       setStep('landing');
     } catch (e) {
       setError(
@@ -48,6 +78,33 @@ export default function JoinQueuePage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // While the customer is in line, keep their position/status fresh and detect
+  // when they get called — even across page reopens.
+  useEffect(() => {
+    if (step !== 'joined' || !ticket) return;
+    const customerToken = getCustomerToken();
+    if (!customerToken) return;
+    if (['DONE', 'CANCELLED', 'NO_SHOW'].includes(ticket.status)) return;
+
+    const timer = setInterval(async () => {
+      try {
+        const tickets = await myTickets(customerToken);
+        const mine = tickets.find((t) => t.id === ticket.id);
+        if (mine) {
+          setTicket({
+            id: mine.id,
+            number: mine.number,
+            position: mine.position,
+            status: mine.status,
+          });
+        }
+      } catch {
+        /* transient network error — keep the last known state */
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [step, ticket]);
 
   const isOpen = queue?.status === 'open';
 
@@ -226,35 +283,86 @@ export default function JoinQueuePage() {
             )}
 
             {step === 'joined' && ticket && (
-              <div className="mt-6 text-center">
-                <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-3xl">
-                  ✅
-                </div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  You&apos;re in line!
-                </h2>
-                <div className="mt-4 rounded-xl bg-slate-50 py-5">
-                  <p className="text-xs uppercase tracking-wide text-slate-400">
-                    Your number
-                  </p>
-                  <p className="text-4xl font-extrabold text-emerald-600">
-                    #{ticket.number}
-                  </p>
-                  <p className="mt-2 text-sm text-slate-500">
-                    {ticket.position <= 1
-                      ? 'You are next!'
-                      : `${ticket.position - 1} ahead of you`}
-                  </p>
-                </div>
-                <p className="mt-4 text-xs text-slate-400">
-                  Keep this page open. Please stay nearby — you&apos;ll be called
-                  by your number.
-                </p>
-              </div>
+              <JoinedView ticket={ticket} />
             )}
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+function JoinedView({ ticket }: { ticket: JoinedTicket }) {
+  const called = ticket.status === 'CALLED' || ticket.status === 'SERVING';
+  const closed = ticket.status === 'DONE' || ticket.status === 'NO_SHOW';
+  const cancelled = ticket.status === 'CANCELLED';
+
+  if (closed || cancelled) {
+    return (
+      <div className="mt-6 text-center">
+        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-3xl">
+          {cancelled ? '🚫' : '🏁'}
+        </div>
+        <h2 className="text-lg font-bold text-slate-900">
+          {cancelled ? 'Ticket cancelled' : 'All done'}
+        </h2>
+        <p className="mt-2 text-sm text-slate-500">
+          Ticket #{ticket.number}
+          {cancelled
+            ? ' is no longer active.'
+            : ' has been served. Thank you!'}
+        </p>
+      </div>
+    );
+  }
+
+  if (called) {
+    return (
+      <div className="mt-6 text-center">
+        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-3xl">
+          🔔
+        </div>
+        <h2 className="text-xl font-extrabold text-emerald-700">
+          It&apos;s your turn!
+        </h2>
+        <div className="mt-4 rounded-xl bg-emerald-50 py-5">
+          <p className="text-xs uppercase tracking-wide text-emerald-500">
+            Now calling
+          </p>
+          <p className="text-5xl font-extrabold text-emerald-600">
+            #{ticket.number}
+          </p>
+        </div>
+        <p className="mt-4 text-sm font-medium text-slate-600">
+          Please proceed to the counter.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-6 text-center">
+      <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-3xl">
+        ✅
+      </div>
+      <h2 className="text-lg font-bold text-slate-900">You&apos;re in line!</h2>
+      <div className="mt-4 rounded-xl bg-slate-50 py-5">
+        <p className="text-xs uppercase tracking-wide text-slate-400">
+          Your number
+        </p>
+        <p className="text-4xl font-extrabold text-emerald-600">
+          #{ticket.number}
+        </p>
+        <p className="mt-2 text-sm text-slate-500">
+          {ticket.position <= 1
+            ? 'You are next!'
+            : `${ticket.position - 1} ahead of you`}
+        </p>
+      </div>
+      <p className="mt-4 text-xs text-slate-400">
+        You can safely close this page — reopen the link anytime to check your
+        place in line. You&apos;ll see when it&apos;s your turn.
+      </p>
     </div>
   );
 }
