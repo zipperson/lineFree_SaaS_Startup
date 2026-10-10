@@ -364,30 +364,36 @@ class _Thumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(12);
     final placeholder = Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFFE6F6F3),
-        borderRadius: radius,
-      ),
+      color: const Color(0xFFE6F6F3),
       child: Icon(categoryIcon(business.category), color: LFColors.teal),
     );
 
-    final Widget content = business.imageUrl == null
-        ? placeholder
-        : ClipRRect(
-            borderRadius: radius,
-            child: Image.network(
-              business.imageUrl!,
-              width: _width,
-              height: double.infinity,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => placeholder,
-              loadingBuilder: (c, child, p) => p == null ? child : placeholder,
-            ),
-          );
+    // Positioned.fill lets the image/placeholder fill the height the parent
+    // Row allots (which stretches to the text column) WITHOUT the image
+    // reporting an unbounded intrinsic height — that previously collapsed the
+    // whole card. The outer SizedBox fixes only the width + a minimum height.
+    final Widget inner = Stack(
+      children: [
+        Positioned.fill(
+          child: business.imageUrl == null
+              ? placeholder
+              : Image.network(
+                  business.imageUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => placeholder,
+                  loadingBuilder: (c, child, p) =>
+                      p == null ? child : placeholder,
+                ),
+        ),
+      ],
+    );
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: _minHeight),
-      child: SizedBox(width: _width, child: content),
+    return SizedBox(
+      width: _width,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: _minHeight),
+        child: ClipRRect(borderRadius: radius, child: inner),
+      ),
     );
   }
 }
