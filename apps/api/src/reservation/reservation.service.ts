@@ -9,6 +9,7 @@ import { ReservationStatus } from '../generated/prisma/enums.js';
 import { NotificationService } from '../notification/notification.service.js';
 import { ActivityService } from '../activity/activity.service.js';
 import { BusinessService } from '../business/business.service.js';
+import { PH_OFFSET_MINUTES, toManilaWallClock } from '../common/time.js';
 
 export interface AvailableSlot {
   startTime: string; // ISO
@@ -30,14 +31,23 @@ export class ReservationService {
    * We treat wall-clock times as UTC to keep slot math timezone-stable for
    * the MVP (documented decision).
    */
+  // Build the real UTC instant for a Philippine-local wall-clock time on the
+  // given date. Hours are stored in PH local time (UTC+8), so a slot at
+  // minuteOfDay on `date` happens at (date 00:00 PH + minuteOfDay) which is
+  // PH_OFFSET_MINUTES earlier in UTC.
   private slotDate(date: string, minuteOfDay: number): Date {
     const [y, m, d] = date.split('-').map(Number);
-    return new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0) + minuteOfDay * 60_000);
+    return new Date(
+      Date.UTC(y, m - 1, d, 0, 0, 0, 0) +
+        (minuteOfDay - PH_OFFSET_MINUTES) * 60_000,
+    );
   }
 
-  private dayOfWeekUtc(date: string): number {
+  // Day-of-week (0=Sun..6=Sat) of the given PH-local calendar date. The date
+  // string already denotes a Philippine calendar day, so read it directly.
+  private dayOfWeekManila(date: string): number {
     const [y, m, d] = date.split('-').map(Number);
-    return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0=Sun..6=Sat
+    return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
   }
 
   // --- List resources for a business (staff or public browse) --------------
@@ -79,7 +89,7 @@ export class ReservationService {
       throw new NotFoundException('Resource not found');
     }
 
-    const dow = this.dayOfWeekUtc(date);
+    const dow = this.dayOfWeekManila(date);
     const hours = resource.openingHours.find((h) => h.dayOfWeek === dow);
     if (!hours) {
       return []; // closed that day
@@ -146,12 +156,12 @@ export class ReservationService {
     }
 
     // Validate the slot falls within opening hours and is slot-aligned.
-    const dow = start.getUTCDay();
+    // Opening hours are stored in Philippine local time (UTC+8).
+    const { dayOfWeek: dow, minuteOfDay } = toManilaWallClock(start);
     const hours = resource.openingHours.find((h) => h.dayOfWeek === dow);
     if (!hours) {
       throw new BadRequestException('Resource is closed on that day');
     }
-    const minuteOfDay = start.getUTCHours() * 60 + start.getUTCMinutes();
     const alignedFromOpen =
       (minuteOfDay - hours.openMinute) % resource.slotMinutes === 0;
     if (
@@ -495,12 +505,11 @@ export class ReservationService {
       throw new BadRequestException('Invalid startTime');
     }
 
-    const dow = start.getUTCDay();
+    const { dayOfWeek: dow, minuteOfDay } = toManilaWallClock(start);
     const hours = resource.openingHours.find((h) => h.dayOfWeek === dow);
     if (!hours) {
       throw new BadRequestException('Resource is closed on that day');
     }
-    const minuteOfDay = start.getUTCHours() * 60 + start.getUTCMinutes();
     const alignedFromOpen =
       (minuteOfDay - hours.openMinute) % resource.slotMinutes === 0;
     if (

@@ -4,6 +4,7 @@ import {
   ReservationStatus,
   TicketStatus,
 } from '../generated/prisma/enums.js';
+import { PH_OFFSET_MINUTES, toManilaWallClock } from '../common/time.js';
 
 export interface LiveCounts {
   waitingNow: number;
@@ -43,21 +44,30 @@ export interface StatsSummary {
 export class AnalyticsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  private startOfTodayUtc(): Date {
-    const now = new Date();
-    return new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-    );
+  // "Today" and day/hour bucketing are in Philippine local time (UTC+8), so a
+  // business owner sees stats aligned to their own calendar day, not UTC.
+
+  // Start of the current PH-local day, returned as the real UTC instant.
+  private startOfTodayPh(): Date {
+    const { minuteOfDay } = toManilaWallClock(new Date());
+    // now - minutesSinceLocalMidnight = this morning's local 00:00.
+    return new Date(Date.now() - minuteOfDay * 60_000);
   }
 
-  private daysAgoUtc(days: number): Date {
-    const start = this.startOfTodayUtc();
+  private daysAgoPh(days: number): Date {
+    const start = this.startOfTodayPh();
     return new Date(start.getTime() - days * 24 * 60 * 60 * 1000);
+  }
+
+  // PH-local calendar date (YYYY-MM-DD) for an instant.
+  private phDateKey(instant: Date): string {
+    const shifted = new Date(instant.getTime() + PH_OFFSET_MINUTES * 60_000);
+    return shifted.toISOString().slice(0, 10);
   }
 
   // --- Live operational counts ---------------------------------------------
   async getLiveCounts(businessId: string): Promise<LiveCounts> {
-    const todayStart = this.startOfTodayUtc();
+    const todayStart = this.startOfTodayPh();
     const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
 
     const [waitingNow, servingNow, servedToday, reservationsToday] =
@@ -95,7 +105,7 @@ export class AnalyticsService {
     businessId: string,
     days: number,
   ): Promise<DayCount[]> {
-    const since = this.daysAgoUtc(days - 1); // inclusive of today
+    const since = this.daysAgoPh(days - 1); // inclusive of today
     const tickets = await this.prisma.ticket.findMany({
       where: {
         businessId,
@@ -106,14 +116,15 @@ export class AnalyticsService {
     });
 
     // Seed every day in the range with 0 so the series is continuous.
+    // Keys are PH-local calendar dates.
     const buckets = new Map<string, number>();
     for (let i = 0; i < days; i++) {
       const d = new Date(since.getTime() + i * 24 * 60 * 60 * 1000);
-      buckets.set(d.toISOString().slice(0, 10), 0);
+      buckets.set(this.phDateKey(d), 0);
     }
     for (const t of tickets) {
       if (!t.doneAt) continue;
-      const key = t.doneAt.toISOString().slice(0, 10);
+      const key = this.phDateKey(t.doneAt);
       if (buckets.has(key)) buckets.set(key, (buckets.get(key) ?? 0) + 1);
     }
 
@@ -124,7 +135,7 @@ export class AnalyticsService {
 
   // --- Peak hours (ticket creation by hour of day) -------------------------
   async getPeakHours(businessId: string, days: number): Promise<HourCount[]> {
-    const since = this.daysAgoUtc(days - 1);
+    const since = this.daysAgoPh(days - 1);
     const tickets = await this.prisma.ticket.findMany({
       where: { businessId, createdAt: { gte: since } },
       select: { createdAt: true },
@@ -132,14 +143,17 @@ export class AnalyticsService {
 
     const buckets: number[] = Array.from({ length: 24 }, () => 0);
     for (const t of tickets) {
-      buckets[t.createdAt.getUTCHours()] += 1;
+      const phHour = Math.floor(
+        toManilaWallClock(t.createdAt).minuteOfDay / 60,
+      );
+      buckets[phHour] += 1;
     }
     return buckets.map((count, hour) => ({ hour, count }));
   }
 
   // --- Aggregate summary over a window (for the Daily Statistics page) -----
   async getSummary(businessId: string, days: number): Promise<StatsSummary> {
-    const since = this.daysAgoUtc(days - 1); // inclusive of today
+    const since = this.daysAgoPh(days - 1); // inclusive of today
 
     // Pull resolved tickets in the window with the fields we need. Resolution
     // time is doneAt for DONE/NO_SHOW; CANCELLED tickets use updatedAt.

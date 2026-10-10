@@ -87,22 +87,30 @@ async function main() {
       },
     ],
   });
-  const clinicServices = await Promise.all(
-    ['General Consultation', 'Laboratory Test'].map((name) =>
-      prisma.service.create({
-        data: { name, businessId: clinic.id, branchId: clinicBranch.id },
-      }),
-    ),
-  );
-
-  await prisma.queue.create({
-    data: {
-      name: 'Consultation Queue',
-      businessId: clinic.id,
-      branchId: clinicBranch.id,
-      serviceId: clinicServices[0]?.id ?? null,
-    },
-  });
+  // Several services, each with its own queue, so the Daily Statistics
+  // "Service Breakdown" has variety. Captured below to backfill history.
+  const clinicServiceNames = [
+    'General Consultation',
+    'Laboratory Test',
+    'Vaccination',
+    'Dental Checkup',
+  ];
+  const sunriseQueues: { id: string; serviceId: string; serviceName: string }[] =
+    [];
+  for (const name of clinicServiceNames) {
+    const service = await prisma.service.create({
+      data: { name, businessId: clinic.id, branchId: clinicBranch.id },
+    });
+    const queue = await prisma.queue.create({
+      data: {
+        name: `${name} Queue`,
+        businessId: clinic.id,
+        branchId: clinicBranch.id,
+        serviceId: service.id,
+      },
+    });
+    sunriseQueues.push({ id: queue.id, serviceId: service.id, serviceName: name });
+  }
 
   // -------------------------------------------------------------------------
   // Business 2: a pickleball venue (reservation-focused)
@@ -258,13 +266,6 @@ async function main() {
     },
   ];
 
-  // Capture Metro Dental Care's ids so we can backfill rich statistics data.
-  let metroDental: {
-    businessId: string;
-    branchId: string;
-    queues: { id: string; serviceId: string; serviceName: string }[];
-  } | null = null;
-
   for (const d of discovery) {
     const biz = await prisma.business.create({
       data: {
@@ -294,43 +295,17 @@ async function main() {
       },
     });
 
-    const isMetroDental = d.name === 'Metro Dental Care';
-
-    // Metro Dental Care gets several services + a queue each so the
-    // statistics "Service Breakdown" has variety; everyone else keeps a
-    // single service/queue.
-    const serviceNames = isMetroDental
-      ? ['Dental Checkup', 'Teeth Cleaning', 'Tooth Extraction', 'Teeth Whitening']
-      : [d.serviceName];
-
-    const createdQueues: {
-      id: string;
-      serviceId: string;
-      serviceName: string;
-    }[] = [];
-
-    for (const [i, serviceName] of serviceNames.entries()) {
-      const service = await prisma.service.create({
-        data: { name: serviceName, businessId: biz.id, branchId: branch.id },
-      });
-      const queue = await prisma.queue.create({
-        data: {
-          name: isMetroDental ? `${serviceName} Queue` : d.queueName,
-          businessId: biz.id,
-          branchId: branch.id,
-          serviceId: service.id,
-        },
-      });
-      if (isMetroDental) {
-        createdQueues.push({
-          id: queue.id,
-          serviceId: service.id,
-          serviceName,
-        });
-      }
-      // Only the first iteration needs the walk-in resource for non-dental.
-      void i;
-    }
+    const service = await prisma.service.create({
+      data: { name: d.serviceName, businessId: biz.id, branchId: branch.id },
+    });
+    await prisma.queue.create({
+      data: {
+        name: d.queueName,
+        businessId: biz.id,
+        branchId: branch.id,
+        serviceId: service.id,
+      },
+    });
 
     await prisma.resource.create({
       data: {
@@ -341,14 +316,6 @@ async function main() {
         openingHours: { create: openingHoursForAllWeek },
       },
     });
-
-    if (isMetroDental) {
-      metroDental = {
-        businessId: biz.id,
-        branchId: branch.id,
-        queues: createdQueues,
-      };
-    }
   }
 
   // -------------------------------------------------------------------------
@@ -442,12 +409,16 @@ async function main() {
   await prisma.staff.updateMany({ data: { emailVerified: true } });
 
   // -------------------------------------------------------------------------
-  // Backfill ~30 days of historical tickets for Metro Dental Care so the
+  // Backfill ~30 days of historical tickets for Sunrise Medical Clinic so the
   // Daily Statistics page (served count, avg wait, no-shows, completion rate,
   // busiest hours, service breakdown) has realistic data to render.
   // -------------------------------------------------------------------------
-  if (metroDental && metroDental.queues.length > 0) {
-    await seedDentalStatistics(metroDental);
+  if (sunriseQueues.length > 0) {
+    await seedClinicStatistics({
+      businessId: clinic.id,
+      branchId: clinicBranch.id,
+      queues: sunriseQueues,
+    });
   }
 
   // -------------------------------------------------------------------------
@@ -555,14 +526,16 @@ async function seedCommuteQueues(
 }
 
 /**
- * Generate ~30 days of resolved tickets for Metro Dental Care so the
+ * Generate ~30 days of resolved tickets for Sunrise Medical Clinic so the
  * statistics dashboard has believable numbers. Tickets are distributed across
  * clinic hours (with mid-morning and late-afternoon peaks), split across the
  * clinic's service queues, and resolved as mostly DONE with a realistic
- * sprinkle of NO_SHOW and CANCELLED. Timestamps are UTC so they line up with
- * the analytics service's UTC day/hour bucketing.
+ * sprinkle of NO_SHOW and CANCELLED. Hours are Philippine-local (UTC+8) to
+ * line up with the analytics service's PH-local day/hour bucketing.
  */
-async function seedDentalStatistics(metro: {
+const PH_OFFSET_MS = 8 * 60 * 60 * 1000;
+
+async function seedClinicStatistics(clinic: {
   businessId: string;
   branchId: string;
   queues: { id: string; serviceId: string; serviceName: string }[];
@@ -571,8 +544,8 @@ async function seedDentalStatistics(metro: {
   if (customers.length === 0) return;
   const customerIds = customers.map((c) => c.id);
 
-  // Hour-of-day weighting (UTC): clinic runs ~8:00-20:00, busiest late
-  // morning (~10-11) and late afternoon (~16-17).
+  // Hour-of-day weighting in Philippine local time: clinic runs ~8:00-20:00,
+  // busiest late morning (~10-11) and late afternoon (~16-17).
   const hourWeights: Record<number, number> = {
     8: 2, 9: 4, 10: 7, 11: 8, 12: 5, 13: 4,
     14: 5, 15: 6, 16: 8, 17: 7, 18: 4, 19: 2,
@@ -585,14 +558,20 @@ async function seedDentalStatistics(metro: {
     arr[Math.floor(Math.random() * arr.length)] as T;
 
   const DAYS = 30;
+  // Start of today in PH local time, as a real UTC instant.
   const now = new Date();
-  const todayUtc = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  const nowPh = new Date(now.getTime() + PH_OFFSET_MS);
+  const todayPhMidnightUtc = new Date(
+    Date.UTC(
+      nowPh.getUTCFullYear(),
+      nowPh.getUTCMonth(),
+      nowPh.getUTCDate(),
+    ) - PH_OFFSET_MS,
   );
 
   // Per-queue running ticket number (unique per queue).
   const ticketNo = new Map<string, number>(
-    metro.queues.map((q) => [q.id, 0]),
+    clinic.queues.map((q) => [q.id, 0]),
   );
 
   type TicketSeed = {
@@ -613,22 +592,26 @@ async function seedDentalStatistics(metro: {
   const rows: TicketSeed[] = [];
 
   for (let dayOffset = DAYS - 1; dayOffset >= 0; dayOffset--) {
+    // PH-local midnight for this day, as a real UTC instant.
     const dayStart = new Date(
-      todayUtc.getTime() - dayOffset * 24 * 60 * 60 * 1000,
+      todayPhMidnightUtc.getTime() - dayOffset * 24 * 60 * 60 * 1000,
     );
+    // PH-local day-of-week (shift into PH wall-clock, then read the weekday).
+    const dow = new Date(dayStart.getTime() + PH_OFFSET_MS).getUTCDay();
     // 8-16 patients per day, a touch fewer on weekends.
-    const dow = dayStart.getUTCDay(); // 0 Sun .. 6 Sat
     const isWeekend = dow === 0 || dow === 6;
     const base = isWeekend ? 6 : 11;
     const count = base + Math.floor(Math.random() * 6);
 
     for (let i = 0; i < count; i++) {
-      const q = pick(metro.queues);
+      const q = pick(clinic.queues);
       const hour = pick(weightedHours);
       const minute = Math.floor(Math.random() * 60);
 
-      const createdAt = new Date(dayStart.getTime());
-      createdAt.setUTCHours(hour, minute, 0, 0);
+      // hour/minute are PH-local; the real instant is that minus the offset.
+      const createdAt = new Date(
+        dayStart.getTime() + (hour * 60 + minute) * 60_000,
+      );
 
       // Wait 3-35 min before being called.
       const waitMin = 3 + Math.floor(Math.random() * 33);
@@ -646,8 +629,8 @@ async function seedDentalStatistics(metro: {
         number: n,
         position: 0,
         queueId: q.id,
-        businessId: metro.businessId,
-        branchId: metro.branchId,
+        businessId: clinic.businessId,
+        branchId: clinic.branchId,
         customerId: pick(customerIds),
         serviceId: q.serviceId,
       };
@@ -692,7 +675,7 @@ async function seedDentalStatistics(metro: {
 
   await prisma.ticket.createMany({ data: rows });
   console.log(
-    `Seeded ${rows.length} historical tickets for Metro Dental Care statistics.`,
+    `Seeded ${rows.length} historical tickets for Sunrise Medical Clinic statistics.`,
   );
 }
 

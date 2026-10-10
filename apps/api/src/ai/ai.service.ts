@@ -359,23 +359,21 @@ export class AiService {
     }
   }
 
-  // Reservation times are UTC wall-clock; format them plainly without TZ math.
+  // Reservation times are stored in Philippine local time (UTC+8); format
+  // them in the Asia/Manila zone so the user sees the time they picked.
   private formatSlot(value: unknown): string | null {
     if (!value) return null;
     const d = value instanceof Date ? value : new Date(String(value));
     if (Number.isNaN(d.getTime())) return null;
-    const date = d.toLocaleDateString('en-US', {
-      timeZone: 'UTC',
+    return d.toLocaleString('en-US', {
+      timeZone: 'Asia/Manila',
       weekday: 'short',
       month: 'short',
       day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
     });
-    let h = d.getUTCHours();
-    const m = d.getUTCMinutes();
-    const ampm = h >= 12 ? 'PM' : 'AM';
-    h = h % 12 === 0 ? 12 : h % 12;
-    const time = `${h}:${m.toString().padStart(2, '0')} ${ampm}`;
-    return `${date} at ${time}`;
   }
 
   // ─── Helpers ────────────────────────────────────────────────────────────

@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ActivityService } from '../activity/activity.service.js';
+import { toManilaWallClock } from '../common/time.js';
 import type { UpdateBusinessDto } from './dto/business.dto.js';
 
 @Injectable()
@@ -117,7 +118,8 @@ export class BusinessService {
    *   'open'        — within today's open window
    *   'after_hours' — open today, but outside the current time window
    *   'closed'      — manually closed, or no hours set for today
-   * Times are UTC wall-clock to match how hours/slots are stored.
+   * Hours are stored in Philippine local time (UTC+8), so "now" is converted
+   * to Manila wall-clock before comparing.
    */
   async getStatus(
     businessId: string,
@@ -138,9 +140,9 @@ export class BusinessService {
       return { name: business.name, status: 'closed' };
     }
 
-    const now = new Date();
-    const dow = now.getUTCDay();
-    const minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+    const { dayOfWeek: dow, minuteOfDay: minutes } = toManilaWallClock(
+      new Date(),
+    );
     const today = business.hours.find((h) => h.dayOfWeek === dow);
 
     if (!today) {
