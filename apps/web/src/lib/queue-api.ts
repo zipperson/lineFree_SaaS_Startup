@@ -75,3 +75,24 @@ export function addWalkIn(
     body,
   });
 }
+
+// --- QR "scan to join" token ----------------------------------------------
+
+export interface JoinToken {
+  token: string;
+  queueId: string;
+}
+
+// Get (or lazily create) this queue's public join token.
+export function getJoinToken(queueId: string): Promise<JoinToken> {
+  return apiFetch<JoinToken>(`/queues/${queueId}/join-token`, {
+    method: 'POST',
+  });
+}
+
+// Rotate the token, invalidating any previously printed QR codes.
+export function rotateJoinToken(queueId: string): Promise<JoinToken> {
+  return apiFetch<JoinToken>(`/queues/${queueId}/join-token/rotate`, {
+    method: 'POST',
+  });
+}

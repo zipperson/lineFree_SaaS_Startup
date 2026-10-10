@@ -63,6 +63,7 @@ export const ModelName = {
   Favorite: 'Favorite',
   Service: 'Service',
   Queue: 'Queue',
+  QueueJoinToken: 'QueueJoinToken',
   Ticket: 'Ticket',
   Resource: 'Resource',
   OpeningHours: 'OpeningHours',
@@ -252,6 +253,18 @@ export const QueueScalarFieldEnum = {
 } as const
 
 export type QueueScalarFieldEnum = (typeof QueueScalarFieldEnum)[keyof typeof QueueScalarFieldEnum]
+
+
+export const QueueJoinTokenScalarFieldEnum = {
+  id: 'id',
+  token: 'token',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  queueId: 'queueId'
+} as const
+
+export type QueueJoinTokenScalarFieldEnum = (typeof QueueJoinTokenScalarFieldEnum)[keyof typeof QueueJoinTokenScalarFieldEnum]
 
 
 export const TicketScalarFieldEnum = {

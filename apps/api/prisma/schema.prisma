@@ -308,10 +308,29 @@ model Queue {
   serviceId String?
   service   Service? @relation("QueueService", fields: [serviceId], references: [id], onDelete: SetNull)
 
-  tickets Ticket[]
+  tickets   Ticket[]
+  joinToken QueueJoinToken?
 
   @@index([businessId])
   @@index([branchId])
+}
+
+// An opaque, rotatable token that encodes a public "scan to join" link for a
+// queue. The QR code the dashboard renders points at /q/<token>; the customer
+// web page resolves the token (unauthenticated) to the queue, then joins after
+// phone+OTP. One active token per queue; rotating replaces the token string so
+// previously printed QR codes stop working.
+model QueueJoinToken {
+  id        String   @id @default(cuid())
+  token     String   @unique // url-safe opaque id embedded in the QR
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  queueId String @unique
+  queue   Queue  @relation(fields: [queueId], references: [id], onDelete: Cascade)
+
+  @@index([token])
 }
 
 model Ticket {

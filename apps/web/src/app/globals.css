@@ -79,3 +79,24 @@ body {
 .dark .divide-slate-50 > :not([hidden]) ~ :not([hidden]) {
   border-color: #1a2230 !important;
 }
+
+/* Print support for the "Scan to join" QR modal: when printing, hide
+   everything except the QR card so a clean, scannable sheet comes out. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .qr-print-area,
+  .qr-print-area * {
+    visibility: visible;
+  }
+  .qr-print-area {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    box-shadow: none;
+  }
+  .qr-no-print {
+    display: none !important;
+  }
+}

@@ -22,6 +22,7 @@ import {
   PrimaryButton,
   StatusPill,
 } from '@/components/ui';
+import { QueueQrModal } from '@/components/queue-qr-modal';
 import type {
   BusinessReservation,
   LiveCounts,
@@ -84,6 +85,10 @@ export default function LiveOverviewPage() {
   const [reservations, setReservations] = useState<BusinessReservation[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Which queue's "scan to join" QR modal is open.
+  const [qrQueue, setQrQueue] = useState<{ id: string; name: string } | null>(
+    null,
+  );
 
   // Manager history view.
   const [showHistory, setShowHistory] = useState(false);
@@ -256,21 +261,33 @@ export default function LiveOverviewPage() {
                         {b.waiting.length} waiting · {b.active.length} in service
                       </p>
                     </div>
-                    {b.waiting[0] ? (
-                      <Link
-                        href={ticketHref(b.waiting[0].id)}
-                        className="text-xs font-semibold text-[var(--accent)] hover:underline"
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={() =>
+                          setQrQueue({ id: b.queue.id, name: b.queue.name })
+                        }
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline"
+                        title="Show a QR code customers can scan to join this queue"
                       >
-                        Open next →
-                      </Link>
-                    ) : (
-                      <Link
-                        href="/dashboard/live/queues"
-                        className="text-xs font-semibold text-[var(--accent)] hover:underline"
-                      >
-                        Open
-                      </Link>
-                    )}
+                        <QrIcon />
+                        Show QR
+                      </button>
+                      {b.waiting[0] ? (
+                        <Link
+                          href={ticketHref(b.waiting[0].id)}
+                          className="text-xs font-semibold text-[var(--accent)] hover:underline"
+                        >
+                          Open next →
+                        </Link>
+                      ) : (
+                        <Link
+                          href="/dashboard/live/queues"
+                          className="text-xs font-semibold text-[var(--accent)] hover:underline"
+                        >
+                          Open
+                        </Link>
+                      )}
+                    </div>
                   </div>
 
                   {/* Next few waiting customers — each opens its own ticket page */}
@@ -449,7 +466,35 @@ export default function LiveOverviewPage() {
           )}
         </Card>
       )}
+
+      {qrQueue && (
+        <QueueQrModal
+          queueId={qrQueue.id}
+          queueName={qrQueue.name}
+          onClose={() => setQrQueue(null)}
+        />
+      )}
     </div>
+  );
+}
+
+function QrIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <path d="M14 14h3v3M21 14v7M14 21h3" />
+    </svg>
   );
 }
 

@@ -102,6 +102,11 @@ export type Service = Prisma.ServiceModel
  */
 export type Queue = Prisma.QueueModel
 /**
+ * Model QueueJoinToken
+ * 
+ */
+export type QueueJoinToken = Prisma.QueueJoinTokenModel
+/**
  * Model Ticket
  * 
  */

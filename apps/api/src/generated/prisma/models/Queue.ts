@@ -210,6 +210,7 @@ export type QueueWhereInput = {
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   service?: Prisma.XOR<Prisma.ServiceNullableScalarRelationFilter, Prisma.ServiceWhereInput> | null
   tickets?: Prisma.TicketListRelationFilter
+  joinToken?: Prisma.XOR<Prisma.QueueJoinTokenNullableScalarRelationFilter, Prisma.QueueJoinTokenWhereInput> | null
 }
 
 export type QueueOrderByWithRelationInput = {
@@ -225,6 +226,7 @@ export type QueueOrderByWithRelationInput = {
   branch?: Prisma.BranchOrderByWithRelationInput
   service?: Prisma.ServiceOrderByWithRelationInput
   tickets?: Prisma.TicketOrderByRelationAggregateInput
+  joinToken?: Prisma.QueueJoinTokenOrderByWithRelationInput
 }
 
 export type QueueWhereUniqueInput = Prisma.AtLeast<{
@@ -243,6 +245,7 @@ export type QueueWhereUniqueInput = Prisma.AtLeast<{
   branch?: Prisma.XOR<Prisma.BranchScalarRelationFilter, Prisma.BranchWhereInput>
   service?: Prisma.XOR<Prisma.ServiceNullableScalarRelationFilter, Prisma.ServiceWhereInput> | null
   tickets?: Prisma.TicketListRelationFilter
+  joinToken?: Prisma.XOR<Prisma.QueueJoinTokenNullableScalarRelationFilter, Prisma.QueueJoinTokenWhereInput> | null
 }, "id">
 
 export type QueueOrderByWithAggregationInput = {
@@ -283,6 +286,7 @@ export type QueueCreateInput = {
   branch: Prisma.BranchCreateNestedOneWithoutQueuesInput
   service?: Prisma.ServiceCreateNestedOneWithoutQueuesInput
   tickets?: Prisma.TicketCreateNestedManyWithoutQueueInput
+  joinToken?: Prisma.QueueJoinTokenCreateNestedOneWithoutQueueInput
 }
 
 export type QueueUncheckedCreateInput = {
@@ -295,6 +299,7 @@ export type QueueUncheckedCreateInput = {
   branchId: string
   serviceId?: string | null
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutQueueInput
+  joinToken?: Prisma.QueueJoinTokenUncheckedCreateNestedOneWithoutQueueInput
 }
 
 export type QueueUpdateInput = {
@@ -307,6 +312,7 @@ export type QueueUpdateInput = {
   branch?: Prisma.BranchUpdateOneRequiredWithoutQueuesNestedInput
   service?: Prisma.ServiceUpdateOneWithoutQueuesNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutQueueNestedInput
+  joinToken?: Prisma.QueueJoinTokenUpdateOneWithoutQueueNestedInput
 }
 
 export type QueueUncheckedUpdateInput = {
@@ -319,6 +325,7 @@ export type QueueUncheckedUpdateInput = {
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutQueueNestedInput
+  joinToken?: Prisma.QueueJoinTokenUncheckedUpdateOneWithoutQueueNestedInput
 }
 
 export type QueueCreateManyInput = {
@@ -525,6 +532,20 @@ export type QueueUncheckedUpdateManyWithoutServiceNestedInput = {
   deleteMany?: Prisma.QueueScalarWhereInput | Prisma.QueueScalarWhereInput[]
 }
 
+export type QueueCreateNestedOneWithoutJoinTokenInput = {
+  create?: Prisma.XOR<Prisma.QueueCreateWithoutJoinTokenInput, Prisma.QueueUncheckedCreateWithoutJoinTokenInput>
+  connectOrCreate?: Prisma.QueueCreateOrConnectWithoutJoinTokenInput
+  connect?: Prisma.QueueWhereUniqueInput
+}
+
+export type QueueUpdateOneRequiredWithoutJoinTokenNestedInput = {
+  create?: Prisma.XOR<Prisma.QueueCreateWithoutJoinTokenInput, Prisma.QueueUncheckedCreateWithoutJoinTokenInput>
+  connectOrCreate?: Prisma.QueueCreateOrConnectWithoutJoinTokenInput
+  upsert?: Prisma.QueueUpsertWithoutJoinTokenInput
+  connect?: Prisma.QueueWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.QueueUpdateToOneWithWhereWithoutJoinTokenInput, Prisma.QueueUpdateWithoutJoinTokenInput>, Prisma.QueueUncheckedUpdateWithoutJoinTokenInput>
+}
+
 export type QueueCreateNestedOneWithoutTicketsInput = {
   create?: Prisma.XOR<Prisma.QueueCreateWithoutTicketsInput, Prisma.QueueUncheckedCreateWithoutTicketsInput>
   connectOrCreate?: Prisma.QueueCreateOrConnectWithoutTicketsInput
@@ -548,6 +569,7 @@ export type QueueCreateWithoutBusinessInput = {
   branch: Prisma.BranchCreateNestedOneWithoutQueuesInput
   service?: Prisma.ServiceCreateNestedOneWithoutQueuesInput
   tickets?: Prisma.TicketCreateNestedManyWithoutQueueInput
+  joinToken?: Prisma.QueueJoinTokenCreateNestedOneWithoutQueueInput
 }
 
 export type QueueUncheckedCreateWithoutBusinessInput = {
@@ -559,6 +581,7 @@ export type QueueUncheckedCreateWithoutBusinessInput = {
   branchId: string
   serviceId?: string | null
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutQueueInput
+  joinToken?: Prisma.QueueJoinTokenUncheckedCreateNestedOneWithoutQueueInput
 }
 
 export type QueueCreateOrConnectWithoutBusinessInput = {
@@ -610,6 +633,7 @@ export type QueueCreateWithoutBranchInput = {
   business: Prisma.BusinessCreateNestedOneWithoutQueuesInput
   service?: Prisma.ServiceCreateNestedOneWithoutQueuesInput
   tickets?: Prisma.TicketCreateNestedManyWithoutQueueInput
+  joinToken?: Prisma.QueueJoinTokenCreateNestedOneWithoutQueueInput
 }
 
 export type QueueUncheckedCreateWithoutBranchInput = {
@@ -621,6 +645,7 @@ export type QueueUncheckedCreateWithoutBranchInput = {
   businessId: string
   serviceId?: string | null
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutQueueInput
+  joinToken?: Prisma.QueueJoinTokenUncheckedCreateNestedOneWithoutQueueInput
 }
 
 export type QueueCreateOrConnectWithoutBranchInput = {
@@ -658,6 +683,7 @@ export type QueueCreateWithoutServiceInput = {
   business: Prisma.BusinessCreateNestedOneWithoutQueuesInput
   branch: Prisma.BranchCreateNestedOneWithoutQueuesInput
   tickets?: Prisma.TicketCreateNestedManyWithoutQueueInput
+  joinToken?: Prisma.QueueJoinTokenCreateNestedOneWithoutQueueInput
 }
 
 export type QueueUncheckedCreateWithoutServiceInput = {
@@ -669,6 +695,7 @@ export type QueueUncheckedCreateWithoutServiceInput = {
   businessId: string
   branchId: string
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutQueueInput
+  joinToken?: Prisma.QueueJoinTokenUncheckedCreateNestedOneWithoutQueueInput
 }
 
 export type QueueCreateOrConnectWithoutServiceInput = {
@@ -697,6 +724,70 @@ export type QueueUpdateManyWithWhereWithoutServiceInput = {
   data: Prisma.XOR<Prisma.QueueUpdateManyMutationInput, Prisma.QueueUncheckedUpdateManyWithoutServiceInput>
 }
 
+export type QueueCreateWithoutJoinTokenInput = {
+  id?: string
+  name: string
+  active?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  business: Prisma.BusinessCreateNestedOneWithoutQueuesInput
+  branch: Prisma.BranchCreateNestedOneWithoutQueuesInput
+  service?: Prisma.ServiceCreateNestedOneWithoutQueuesInput
+  tickets?: Prisma.TicketCreateNestedManyWithoutQueueInput
+}
+
+export type QueueUncheckedCreateWithoutJoinTokenInput = {
+  id?: string
+  name: string
+  active?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  businessId: string
+  branchId: string
+  serviceId?: string | null
+  tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutQueueInput
+}
+
+export type QueueCreateOrConnectWithoutJoinTokenInput = {
+  where: Prisma.QueueWhereUniqueInput
+  create: Prisma.XOR<Prisma.QueueCreateWithoutJoinTokenInput, Prisma.QueueUncheckedCreateWithoutJoinTokenInput>
+}
+
+export type QueueUpsertWithoutJoinTokenInput = {
+  update: Prisma.XOR<Prisma.QueueUpdateWithoutJoinTokenInput, Prisma.QueueUncheckedUpdateWithoutJoinTokenInput>
+  create: Prisma.XOR<Prisma.QueueCreateWithoutJoinTokenInput, Prisma.QueueUncheckedCreateWithoutJoinTokenInput>
+  where?: Prisma.QueueWhereInput
+}
+
+export type QueueUpdateToOneWithWhereWithoutJoinTokenInput = {
+  where?: Prisma.QueueWhereInput
+  data: Prisma.XOR<Prisma.QueueUpdateWithoutJoinTokenInput, Prisma.QueueUncheckedUpdateWithoutJoinTokenInput>
+}
+
+export type QueueUpdateWithoutJoinTokenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  business?: Prisma.BusinessUpdateOneRequiredWithoutQueuesNestedInput
+  branch?: Prisma.BranchUpdateOneRequiredWithoutQueuesNestedInput
+  service?: Prisma.ServiceUpdateOneWithoutQueuesNestedInput
+  tickets?: Prisma.TicketUpdateManyWithoutQueueNestedInput
+}
+
+export type QueueUncheckedUpdateWithoutJoinTokenInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  businessId?: Prisma.StringFieldUpdateOperationsInput | string
+  branchId?: Prisma.StringFieldUpdateOperationsInput | string
+  serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tickets?: Prisma.TicketUncheckedUpdateManyWithoutQueueNestedInput
+}
+
 export type QueueCreateWithoutTicketsInput = {
   id?: string
   name: string
@@ -706,6 +797,7 @@ export type QueueCreateWithoutTicketsInput = {
   business: Prisma.BusinessCreateNestedOneWithoutQueuesInput
   branch: Prisma.BranchCreateNestedOneWithoutQueuesInput
   service?: Prisma.ServiceCreateNestedOneWithoutQueuesInput
+  joinToken?: Prisma.QueueJoinTokenCreateNestedOneWithoutQueueInput
 }
 
 export type QueueUncheckedCreateWithoutTicketsInput = {
@@ -717,6 +809,7 @@ export type QueueUncheckedCreateWithoutTicketsInput = {
   businessId: string
   branchId: string
   serviceId?: string | null
+  joinToken?: Prisma.QueueJoinTokenUncheckedCreateNestedOneWithoutQueueInput
 }
 
 export type QueueCreateOrConnectWithoutTicketsInput = {
@@ -744,6 +837,7 @@ export type QueueUpdateWithoutTicketsInput = {
   business?: Prisma.BusinessUpdateOneRequiredWithoutQueuesNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutQueuesNestedInput
   service?: Prisma.ServiceUpdateOneWithoutQueuesNestedInput
+  joinToken?: Prisma.QueueJoinTokenUpdateOneWithoutQueueNestedInput
 }
 
 export type QueueUncheckedUpdateWithoutTicketsInput = {
@@ -755,6 +849,7 @@ export type QueueUncheckedUpdateWithoutTicketsInput = {
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  joinToken?: Prisma.QueueJoinTokenUncheckedUpdateOneWithoutQueueNestedInput
 }
 
 export type QueueCreateManyBusinessInput = {
@@ -776,6 +871,7 @@ export type QueueUpdateWithoutBusinessInput = {
   branch?: Prisma.BranchUpdateOneRequiredWithoutQueuesNestedInput
   service?: Prisma.ServiceUpdateOneWithoutQueuesNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutQueueNestedInput
+  joinToken?: Prisma.QueueJoinTokenUpdateOneWithoutQueueNestedInput
 }
 
 export type QueueUncheckedUpdateWithoutBusinessInput = {
@@ -787,6 +883,7 @@ export type QueueUncheckedUpdateWithoutBusinessInput = {
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutQueueNestedInput
+  joinToken?: Prisma.QueueJoinTokenUncheckedUpdateOneWithoutQueueNestedInput
 }
 
 export type QueueUncheckedUpdateManyWithoutBusinessInput = {
@@ -818,6 +915,7 @@ export type QueueUpdateWithoutBranchInput = {
   business?: Prisma.BusinessUpdateOneRequiredWithoutQueuesNestedInput
   service?: Prisma.ServiceUpdateOneWithoutQueuesNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutQueueNestedInput
+  joinToken?: Prisma.QueueJoinTokenUpdateOneWithoutQueueNestedInput
 }
 
 export type QueueUncheckedUpdateWithoutBranchInput = {
@@ -829,6 +927,7 @@ export type QueueUncheckedUpdateWithoutBranchInput = {
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
   serviceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutQueueNestedInput
+  joinToken?: Prisma.QueueJoinTokenUncheckedUpdateOneWithoutQueueNestedInput
 }
 
 export type QueueUncheckedUpdateManyWithoutBranchInput = {
@@ -860,6 +959,7 @@ export type QueueUpdateWithoutServiceInput = {
   business?: Prisma.BusinessUpdateOneRequiredWithoutQueuesNestedInput
   branch?: Prisma.BranchUpdateOneRequiredWithoutQueuesNestedInput
   tickets?: Prisma.TicketUpdateManyWithoutQueueNestedInput
+  joinToken?: Prisma.QueueJoinTokenUpdateOneWithoutQueueNestedInput
 }
 
 export type QueueUncheckedUpdateWithoutServiceInput = {
@@ -871,6 +971,7 @@ export type QueueUncheckedUpdateWithoutServiceInput = {
   businessId?: Prisma.StringFieldUpdateOperationsInput | string
   branchId?: Prisma.StringFieldUpdateOperationsInput | string
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutQueueNestedInput
+  joinToken?: Prisma.QueueJoinTokenUncheckedUpdateOneWithoutQueueNestedInput
 }
 
 export type QueueUncheckedUpdateManyWithoutServiceInput = {
@@ -927,6 +1028,7 @@ export type QueueSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   service?: boolean | Prisma.Queue$serviceArgs<ExtArgs>
   tickets?: boolean | Prisma.Queue$ticketsArgs<ExtArgs>
+  joinToken?: boolean | Prisma.Queue$joinTokenArgs<ExtArgs>
   _count?: boolean | Prisma.QueueCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["queue"]>
 
@@ -975,6 +1077,7 @@ export type QueueInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   branch?: boolean | Prisma.BranchDefaultArgs<ExtArgs>
   service?: boolean | Prisma.Queue$serviceArgs<ExtArgs>
   tickets?: boolean | Prisma.Queue$ticketsArgs<ExtArgs>
+  joinToken?: boolean | Prisma.Queue$joinTokenArgs<ExtArgs>
   _count?: boolean | Prisma.QueueCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type QueueIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -995,6 +1098,7 @@ export type $QueuePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     branch: Prisma.$BranchPayload<ExtArgs>
     service: Prisma.$ServicePayload<ExtArgs> | null
     tickets: Prisma.$TicketPayload<ExtArgs>[]
+    joinToken: Prisma.$QueueJoinTokenPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1403,6 +1507,7 @@ export interface Prisma__QueueClient<T, Null = never, ExtArgs extends runtime.Ty
   branch<T extends Prisma.BranchDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BranchDefaultArgs<ExtArgs>>): Prisma.Prisma__BranchClient<runtime.Types.Result.GetResult<Prisma.$BranchPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   service<T extends Prisma.Queue$serviceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Queue$serviceArgs<ExtArgs>>): Prisma.Prisma__ServiceClient<runtime.Types.Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   tickets<T extends Prisma.Queue$ticketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Queue$ticketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  joinToken<T extends Prisma.Queue$joinTokenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Queue$joinTokenArgs<ExtArgs>>): Prisma.Prisma__QueueJoinTokenClient<runtime.Types.Result.GetResult<Prisma.$QueueJoinTokenPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1881,6 +1986,25 @@ export type Queue$ticketsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.TicketScalarFieldEnum | Prisma.TicketScalarFieldEnum[]
+}
+
+/**
+ * Queue.joinToken
+ */
+export type Queue$joinTokenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QueueJoinToken
+   */
+  select?: Prisma.QueueJoinTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QueueJoinToken
+   */
+  omit?: Prisma.QueueJoinTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QueueJoinTokenInclude<ExtArgs> | null
+  where?: Prisma.QueueJoinTokenWhereInput
 }
 
 /**

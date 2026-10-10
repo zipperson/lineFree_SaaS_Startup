@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { randomBytes } from 'node:crypto';
 import * as bcrypt from 'bcryptjs';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
@@ -502,6 +503,21 @@ async function main() {
   if (terminalQueues.length > 0) {
     await seedCommuteQueues(terminal.id, terminalBranch.id, terminalQueues);
   }
+
+  // Give every queue a public "scan to join" token so the dashboard QR works
+  // out of the box for the demo. (base64url of 16 random bytes.)
+  const allQueues = await prisma.queue.findMany({ select: { id: true } });
+  for (const q of allQueues) {
+    await prisma.queueJoinToken.upsert({
+      where: { queueId: q.id },
+      update: {},
+      create: {
+        queueId: q.id,
+        token: randomBytes(16).toString('base64url'),
+      },
+    });
+  }
+  console.log(`Seeded join tokens for ${allQueues.length} queues.`);
 
   const businessCount = await prisma.business.count();
   const staffCount = await prisma.staff.count();

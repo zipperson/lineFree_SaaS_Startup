@@ -409,6 +409,7 @@ export const ModelName = {
   Favorite: 'Favorite',
   Service: 'Service',
   Queue: 'Queue',
+  QueueJoinToken: 'QueueJoinToken',
   Ticket: 'Ticket',
   Resource: 'Resource',
   OpeningHours: 'OpeningHours',
@@ -430,7 +431,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "business" | "branch" | "businessHours" | "staff" | "refreshToken" | "emailVerificationToken" | "passwordResetToken" | "otpCode" | "customer" | "favorite" | "service" | "queue" | "ticket" | "resource" | "openingHours" | "reservation" | "complaint" | "activityLog"
+    modelProps: "business" | "branch" | "businessHours" | "staff" | "refreshToken" | "emailVerificationToken" | "passwordResetToken" | "otpCode" | "customer" | "favorite" | "service" | "queue" | "queueJoinToken" | "ticket" | "resource" | "openingHours" | "reservation" | "complaint" | "activityLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1322,6 +1323,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    QueueJoinToken: {
+      payload: Prisma.$QueueJoinTokenPayload<ExtArgs>
+      fields: Prisma.QueueJoinTokenFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.QueueJoinTokenFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueueJoinTokenPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.QueueJoinTokenFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueueJoinTokenPayload>
+        }
+        findFirst: {
+          args: Prisma.QueueJoinTokenFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueueJoinTokenPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.QueueJoinTokenFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueueJoinTokenPayload>
+        }
+        findMany: {
+          args: Prisma.QueueJoinTokenFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueueJoinTokenPayload>[]
+        }
+        create: {
+          args: Prisma.QueueJoinTokenCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueueJoinTokenPayload>
+        }
+        createMany: {
+          args: Prisma.QueueJoinTokenCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.QueueJoinTokenCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueueJoinTokenPayload>[]
+        }
+        delete: {
+          args: Prisma.QueueJoinTokenDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueueJoinTokenPayload>
+        }
+        update: {
+          args: Prisma.QueueJoinTokenUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueueJoinTokenPayload>
+        }
+        deleteMany: {
+          args: Prisma.QueueJoinTokenDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.QueueJoinTokenUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.QueueJoinTokenUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueueJoinTokenPayload>[]
+        }
+        upsert: {
+          args: Prisma.QueueJoinTokenUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QueueJoinTokenPayload>
+        }
+        aggregate: {
+          args: Prisma.QueueJoinTokenAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateQueueJoinToken>
+        }
+        groupBy: {
+          args: Prisma.QueueJoinTokenGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QueueJoinTokenGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.QueueJoinTokenCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QueueJoinTokenCountAggregateOutputType> | number
+        }
+      }
+    }
     Ticket: {
       payload: Prisma.$TicketPayload<ExtArgs>
       fields: Prisma.TicketFieldRefs
@@ -1972,6 +2047,18 @@ export const QueueScalarFieldEnum = {
 export type QueueScalarFieldEnum = (typeof QueueScalarFieldEnum)[keyof typeof QueueScalarFieldEnum]
 
 
+export const QueueJoinTokenScalarFieldEnum = {
+  id: 'id',
+  token: 'token',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  queueId: 'queueId'
+} as const
+
+export type QueueJoinTokenScalarFieldEnum = (typeof QueueJoinTokenScalarFieldEnum)[keyof typeof QueueJoinTokenScalarFieldEnum]
+
+
 export const TicketScalarFieldEnum = {
   id: 'id',
   number: 'number',
@@ -2380,6 +2467,7 @@ export type GlobalOmitConfig = {
   favorite?: Prisma.FavoriteOmit
   service?: Prisma.ServiceOmit
   queue?: Prisma.QueueOmit
+  queueJoinToken?: Prisma.QueueJoinTokenOmit
   ticket?: Prisma.TicketOmit
   resource?: Prisma.ResourceOmit
   openingHours?: Prisma.OpeningHoursOmit
