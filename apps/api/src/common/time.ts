@@ -36,3 +36,27 @@ export function manilaDayOfWeek(instant: Date): number {
 export function manilaMinuteOfDay(instant: Date): number {
   return toManilaWallClock(instant).minuteOfDay;
 }
+
+export type OpenStatus = 'open' | 'after_hours' | 'closed';
+
+/**
+ * Compute a business's current operating status from its manual-close switch
+ * and its weekly hours (minutes-from-midnight, PH-local). Pure function so it
+ * can be reused without an extra DB query. `now` defaults to the current time.
+ *   'open'        — within today's open window
+ *   'after_hours' — has hours today, but outside the current window
+ *   'closed'      — manually closed, or no hours configured for today
+ */
+export function computeOpenStatus(
+  manuallyClosed: boolean,
+  hours: { dayOfWeek: number; openMinute: number; closeMinute: number }[],
+  now: Date = new Date(),
+): OpenStatus {
+  if (manuallyClosed) return 'closed';
+  const { dayOfWeek, minuteOfDay } = toManilaWallClock(now);
+  const today = hours.find((h) => h.dayOfWeek === dayOfWeek);
+  if (!today) return 'closed';
+  return minuteOfDay >= today.openMinute && minuteOfDay < today.closeMinute
+    ? 'open'
+    : 'after_hours';
+}

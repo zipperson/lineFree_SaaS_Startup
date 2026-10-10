@@ -25,6 +25,10 @@ class Business {
   final List<Service> services;
   final List<QueueInfo> queues;
   final List<ResourceInfo> resources;
+  // Current operating status computed server-side (PH-local):
+  // 'open' | 'after_hours' | 'closed'. Null when the API didn't provide it.
+  final String? status;
+  final List<BusinessHours> hours;
 
   Business({
     required this.id,
@@ -37,10 +41,16 @@ class Business {
     this.services = const [],
     this.queues = const [],
     this.resources = const [],
+    this.status,
+    this.hours = const [],
   });
 
   bool get hasQueue => queues.isNotEmpty;
   bool get hasReservations => resources.isNotEmpty;
+
+  /// True only when the business is open right now. 'after_hours' and 'closed'
+  /// both read as not open. When status is unknown we optimistically allow it.
+  bool get isOpen => status == null || status == 'open';
 
   factory Business.fromJson(Map<String, dynamic> j) => Business(
         id: j['id'] as String,
@@ -50,6 +60,7 @@ class Business {
         category: (j['category'] ?? 'Other') as String,
         rating: ((j['rating'] ?? 0) as num).toDouble(),
         imageUrl: j['imageUrl'] as String?,
+        status: j['status'] as String?,
         services: ((j['services'] as List?) ?? [])
             .map((s) => Service.fromJson(s as Map<String, dynamic>))
             .toList(),
@@ -59,6 +70,29 @@ class Business {
         resources: ((j['resources'] as List?) ?? [])
             .map((r) => ResourceInfo.fromJson(r as Map<String, dynamic>))
             .toList(),
+        hours: ((j['hours'] as List?) ?? [])
+            .map((h) => BusinessHours.fromJson(h as Map<String, dynamic>))
+            .toList(),
+      );
+}
+
+/// A single day's operating window. Times are minutes-from-midnight in
+/// Philippine local time (as stored/served by the API).
+class BusinessHours {
+  final int dayOfWeek; // 0 = Sunday .. 6 = Saturday
+  final int openMinute;
+  final int closeMinute;
+
+  BusinessHours({
+    required this.dayOfWeek,
+    required this.openMinute,
+    required this.closeMinute,
+  });
+
+  factory BusinessHours.fromJson(Map<String, dynamic> j) => BusinessHours(
+        dayOfWeek: (j['dayOfWeek'] as num).toInt(),
+        openMinute: (j['openMinute'] as num).toInt(),
+        closeMinute: (j['closeMinute'] as num).toInt(),
       );
 }
 

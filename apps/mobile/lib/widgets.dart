@@ -122,6 +122,12 @@ class InfoPill extends StatelessWidget {
         fg: const Color(0xFF027A48),
       );
 
+  factory InfoPill.closed([String text = 'Closed']) => InfoPill(
+        text: text,
+        bg: const Color(0xFFFEF3F2),
+        fg: const Color(0xFFB42318),
+      );
+
   @override
   Widget build(BuildContext context) {
     return Container(

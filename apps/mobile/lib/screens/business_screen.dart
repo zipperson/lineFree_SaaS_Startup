@@ -91,11 +91,16 @@ class _BusinessScreenState extends State<BusinessScreen> {
                     Text(b.address!,
                         style: const TextStyle(color: LFColors.slate)),
                   ],
+                  if (b.status != null) ...[
+                    const SizedBox(height: 10),
+                    _StatusChip(status: b.status!),
+                  ],
                   const SizedBox(height: 20),
 
                   if (b.hasQueue)
                     FilledButton(
-                      onPressed: _joining ? null : _joinFirstQueue,
+                      onPressed:
+                          (!b.isOpen || _joining) ? null : _joinFirstQueue,
                       child: _joining
                           ? const SizedBox(
                               width: 20,
@@ -103,14 +108,14 @@ class _BusinessScreenState extends State<BusinessScreen> {
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: Colors.white),
                             )
-                          : const Text('Join Queue Now'),
+                          : Text(b.isOpen ? 'Join Queue Now' : 'Closed'),
                     ),
                   if (b.hasQueue && b.hasReservations)
                     const SizedBox(height: 12),
                   if (b.hasReservations)
                     OutlinedButton(
-                      onPressed: () => _openBooking(),
-                      child: const Text('Make Reservation'),
+                      onPressed: b.isOpen ? () => _openBooking() : null,
+                      child: Text(b.isOpen ? 'Make Reservation' : 'Closed'),
                     ),
 
                   if (b.description != null) ...[
@@ -124,6 +129,13 @@ class _BusinessScreenState extends State<BusinessScreen> {
                         height: 1.5,
                       ),
                     ),
+                  ],
+
+                  if (b.hours.isNotEmpty) ...[
+                    const SizedBox(height: 24),
+                    const _Heading('Operating Hours'),
+                    const SizedBox(height: 8),
+                    _OperatingHours(business: b),
                   ],
 
                   if (b.services.isNotEmpty) ...[
@@ -269,6 +281,131 @@ class _Heading extends StatelessWidget {
         fontSize: 18,
         fontWeight: FontWeight.w800,
         color: LFColors.ink,
+      ),
+    );
+  }
+}
+
+/// Open/closed status chip shown under the business name.
+class _StatusChip extends StatelessWidget {
+  final String status; // 'open' | 'after_hours' | 'closed'
+  const _StatusChip({required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    late final Color bg;
+    late final Color fg;
+    late final String label;
+    switch (status) {
+      case 'open':
+        bg = const Color(0xFFECFDF3);
+        fg = const Color(0xFF027A48);
+        label = 'Open now';
+        break;
+      case 'after_hours':
+        bg = const Color(0xFFFEF0C7);
+        fg = const Color(0xFFB54708);
+        label = 'Closed · outside hours';
+        break;
+      default:
+        bg = const Color(0xFFFEF3F2);
+        fg = const Color(0xFFB42318);
+        label = 'Closed';
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: 12),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Weekly operating-hours table (Sun..Sat), highlighting today's row. Times
+/// are Philippine-local minutes-from-midnight as served by the API.
+class _OperatingHours extends StatelessWidget {
+  final Business business;
+  const _OperatingHours({required this.business});
+
+  static const _dayNames = [
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+  ];
+
+  // Current PH-local weekday (UTC+8), so "today" matches the server.
+  int get _todayPh {
+    final nowPh = DateTime.now().toUtc().add(const Duration(hours: 8));
+    return nowPh.weekday % 7; // DateTime: Mon=1..Sun=7 -> 0=Sun..6=Sat
+  }
+
+  String _fmt(int minuteOfDay) {
+    final h24 = minuteOfDay ~/ 60;
+    final m = minuteOfDay % 60;
+    final ampm = h24 >= 12 ? 'PM' : 'AM';
+    final h12 = h24 % 12 == 0 ? 12 : h24 % 12;
+    return '$h12:${m.toString().padLeft(2, '0')} $ampm';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final byDay = {for (final h in business.hours) h.dayOfWeek: h};
+    final today = _todayPh;
+    return LFCard(
+      child: Column(
+        children: List.generate(7, (dow) {
+          final h = byDay[dow];
+          final isToday = dow == today;
+          final text =
+              h == null ? 'Closed' : '${_fmt(h.openMinute)} – ${_fmt(h.closeMinute)}';
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _dayNames[dow],
+                    style: TextStyle(
+                      color: isToday ? LFColors.ink : LFColors.slate,
+                      fontWeight:
+                          isToday ? FontWeight.w800 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Text(
+                  text,
+                  style: TextStyle(
+                    color: h == null
+                        ? LFColors.danger
+                        : (isToday ? LFColors.ink : LFColors.slate),
+                    fontWeight:
+                        isToday ? FontWeight.w800 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
       ),
     );
   }

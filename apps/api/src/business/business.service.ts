@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ActivityService } from '../activity/activity.service.js';
-import { toManilaWallClock } from '../common/time.js';
+import { computeOpenStatus } from '../common/time.js';
 import type { UpdateBusinessDto } from './dto/business.dto.js';
 
 @Injectable()
@@ -136,23 +136,9 @@ export class BusinessService {
     });
     if (!business) throw new NotFoundException('Business not found');
 
-    if (business.manuallyClosed) {
-      return { name: business.name, status: 'closed' };
-    }
-
-    const { dayOfWeek: dow, minuteOfDay: minutes } = toManilaWallClock(
-      new Date(),
-    );
-    const today = business.hours.find((h) => h.dayOfWeek === dow);
-
-    if (!today) {
-      // No hours configured for today → treated as closed.
-      return { name: business.name, status: 'closed' };
-    }
-    const open = minutes >= today.openMinute && minutes < today.closeMinute;
     return {
       name: business.name,
-      status: open ? 'open' : 'after_hours',
+      status: computeOpenStatus(business.manuallyClosed, business.hours),
     };
   }
 

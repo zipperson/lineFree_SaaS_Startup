@@ -317,23 +317,26 @@ class BusinessCard extends StatelessWidget {
                 Expanded(
                   child: FilledButton(
                     // Join directly from the card via the queue popup, instead
-                    // of first routing to the business page.
-                    onPressed: () => joinQueueFlow(context, b),
+                    // of first routing to the business page. Disabled while the
+                    // business is closed (the server rejects it anyway).
+                    onPressed:
+                        b.isOpen ? () => joinQueueFlow(context, b) : null,
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(44),
                     ),
-                    child: const Text('Join Queue'),
+                    child: Text(b.isOpen ? 'Join Queue' : 'Closed'),
                   ),
                 ),
               if (b.hasQueue && b.hasReservations) const SizedBox(width: 10),
               if (b.hasReservations)
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () => openBookingFlow(context, b),
+                    onPressed:
+                        b.isOpen ? () => openBookingFlow(context, b) : null,
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(44),
                     ),
-                    child: const Text('Reserve'),
+                    child: Text(b.isOpen ? 'Reserve' : 'Closed'),
                   ),
                 ),
             ],
@@ -344,6 +347,9 @@ class BusinessCard extends StatelessWidget {
   }
 
   Widget _waitPill(Business b) {
+    // When the business is closed (or after hours), surface that instead of a
+    // wait estimate — you can't join a line that isn't open.
+    if (!b.isOpen) return InfoPill.closed();
     // Mock wait indicator derived from rating so cards feel alive.
     if (b.rating >= 4.85) return InfoPill.available();
     final mins = b.hasQueue ? (10 + ((b.name.length % 4) * 5)) : 15;

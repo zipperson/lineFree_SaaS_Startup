@@ -38,11 +38,48 @@ async function main() {
   const password = await bcrypt.hash('password123', 10);
 
   // Weekday + weekend opening hours: 8:00 (480) to 20:00 (1200), all week.
+  // (Used for bookable resource OpeningHours.)
   const openingHoursForAllWeek = Array.from({ length: 7 }, (_, dayOfWeek) => ({
     dayOfWeek,
     openMinute: 8 * 60,
     closeMinute: 20 * 60,
   }));
+
+  const randInt = (min: number, max: number) =>
+    min + Math.floor(Math.random() * (max - min + 1));
+
+  // Generate a randomized weekly BusinessHours schedule (PH-local minutes from
+  // midnight). Each business opens somewhere 6:00-10:00 and closes 17:00-22:00,
+  // with a chance of being closed on one or two days (no row = closed). The
+  // varied windows mean some businesses read "open" and others "closed"
+  // depending on the current time of day.
+  const makeWeeklyHours = (
+    businessId: string,
+    branchId: string,
+  ): {
+    dayOfWeek: number;
+    openMinute: number;
+    closeMinute: number;
+    businessId: string;
+    branchId: string;
+  }[] => {
+    const openMinute = randInt(6, 10) * 60; // 06:00..10:00
+    const closeMinute = randInt(17, 22) * 60; // 17:00..22:00
+    // Pick 0-2 random days to be fully closed (e.g. a weekly rest day).
+    const closedDays = new Set<number>();
+    const numClosed = randInt(0, 2);
+    while (closedDays.size < numClosed) closedDays.add(randInt(0, 6));
+    const rows = [];
+    for (let dayOfWeek = 0; dayOfWeek < 7; dayOfWeek++) {
+      if (closedDays.has(dayOfWeek)) continue;
+      rows.push({ dayOfWeek, openMinute, closeMinute, businessId, branchId });
+    }
+    return rows;
+  };
+
+  // Collects (businessId, branchId) pairs to backfill BusinessHours after all
+  // businesses + branches exist.
+  const hoursTargets: { businessId: string; branchId: string }[] = [];
 
   // -------------------------------------------------------------------------
   // Business 1: a clinic (queue-focused)
@@ -68,6 +105,7 @@ async function main() {
       businessId: clinic.id,
     },
   });
+  hoursTargets.push({ businessId: clinic.id, branchId: clinicBranch.id });
   await prisma.staff.createMany({
     data: [
       {
@@ -136,6 +174,7 @@ async function main() {
       businessId: venue.id,
     },
   });
+  hoursTargets.push({ businessId: venue.id, branchId: venueBranch.id });
   await prisma.staff.createMany({
     data: [
       {
@@ -285,6 +324,7 @@ async function main() {
         businessId: biz.id,
       },
     });
+    hoursTargets.push({ businessId: biz.id, branchId: branch.id });
     await prisma.staff.create({
       data: {
         email: d.email,
@@ -347,6 +387,7 @@ async function main() {
       businessId: terminal.id,
     },
   });
+  hoursTargets.push({ businessId: terminal.id, branchId: terminalBranch.id });
   await prisma.staff.create({
     data: {
       email: 'owner@ayalaterminal.test',
@@ -402,6 +443,14 @@ async function main() {
       { phone: '+639170000002', name: 'Maria Clara' },
     ],
   });
+
+  // Randomized weekly operating hours (PH-local) for every business, so the
+  // customer app shows a realistic mix of open/closed businesses.
+  for (const t of hoursTargets) {
+    await prisma.businessHours.createMany({
+      data: makeWeeklyHours(t.businessId, t.branchId),
+    });
+  }
 
   // Seeded demo data is pre-verified so it shows up in the customer app:
   // mark every business manually verified and every owner's email verified.
