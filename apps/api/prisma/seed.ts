@@ -150,6 +150,21 @@ async function main() {
     sunriseQueues.push({ id: queue.id, serviceId: service.id, serviceName: name });
   }
 
+  // Bookable consultation rooms so Sunrise also supports reservations.
+  const sunriseResources: { id: string }[] = [];
+  for (const roomName of ['Consultation Room A', 'Consultation Room B']) {
+    const room = await prisma.resource.create({
+      data: {
+        name: roomName,
+        slotMinutes: 30,
+        businessId: clinic.id,
+        branchId: clinicBranch.id,
+        openingHours: { create: openingHoursForAllWeek },
+      },
+    });
+    sunriseResources.push({ id: room.id });
+  }
+
   // -------------------------------------------------------------------------
   // Business 2: a pickleball venue (reservation-focused)
   // -------------------------------------------------------------------------
@@ -470,6 +485,16 @@ async function main() {
     });
   }
 
+  // Live operational data for Sunrise Medical Clinic: current waiting lines,
+  // pending + booked reservations, and a few complaints — so the dashboard's
+  // Live Queues, Reservations, and Complaints views have content to show.
+  await seedClinicLiveData({
+    businessId: clinic.id,
+    branchId: clinicBranch.id,
+    queues: sunriseQueues,
+    resourceIds: sunriseResources.map((r) => r.id),
+  });
+
   // -------------------------------------------------------------------------
   // Fill the commute terminal's route queues with people currently waiting to
   // board, so each bus-code queue has a live line in the dashboard + app.
@@ -571,6 +596,196 @@ async function seedCommuteQueues(
 
   console.log(
     `Seeded live waiting lines across ${queues.length} commute route queues.`,
+  );
+}
+
+/**
+ * Seed live operational data for Sunrise Medical Clinic: current waiting lines
+ * (incl. one being served per queue), upcoming reservations (PENDING awaiting
+ * approval + already BOOKED), and a few complaints (OPEN + RESOLVED). This
+ * populates the dashboard's Live Queues, Reservations, and Complaints views.
+ */
+async function seedClinicLiveData(clinic: {
+  businessId: string;
+  branchId: string;
+  queues: { id: string; serviceId: string; serviceName: string }[];
+  resourceIds: string[];
+}): Promise<void> {
+  const customers = await prisma.customer.findMany({ select: { id: true } });
+  if (customers.length === 0) return;
+  const pick = <T>(arr: T[]): T =>
+    arr[Math.floor(Math.random() * arr.length)] as T;
+  const customerIds = customers.map((c) => c.id);
+  const now = Date.now();
+
+  // --- Live queue lines -----------------------------------------------------
+  // The historical backfill already used ticket numbers on these queues, so
+  // continue numbering from the current max per queue.
+  for (const q of clinic.queues) {
+    const last = await prisma.ticket.findFirst({
+      where: { queueId: q.id },
+      orderBy: { number: 'desc' },
+      select: { number: true },
+    });
+    let number = last?.number ?? 0;
+
+    // One customer currently being served (CALLED).
+    number += 1;
+    const calledCreated = new Date(now - 15 * 60_000);
+    await prisma.ticket.create({
+      data: {
+        queueId: q.id,
+        businessId: clinic.businessId,
+        branchId: clinic.branchId,
+        customerId: pick(customerIds),
+        serviceId: q.serviceId,
+        number,
+        position: 0,
+        status: 'CALLED',
+        createdAt: calledCreated,
+        calledAt: new Date(now - 2 * 60_000),
+      },
+    });
+
+    // 2-6 people waiting, position 1 = next.
+    const waiting = 2 + Math.floor(Math.random() * 5);
+    const pool = [...customerIds].sort(() => Math.random() - 0.5);
+    for (let pos = 1; pos <= waiting; pos++) {
+      number += 1;
+      await prisma.ticket.create({
+        data: {
+          queueId: q.id,
+          businessId: clinic.businessId,
+          branchId: clinic.branchId,
+          customerId: pool[(pos - 1) % pool.length] as string,
+          serviceId: q.serviceId,
+          number,
+          position: pos,
+          status: 'WAITING',
+          createdAt: new Date(now - (waiting - pos + 1) * 3 * 60_000),
+        },
+      });
+    }
+  }
+
+  // --- Reservations (PENDING awaiting approval + BOOKED) --------------------
+  // Rooms are 30-min slots, open 08:00-20:00 PH. Build future slots on the
+  // next few days. startTime is the real UTC instant for the PH-local slot.
+  const PH_OFFSET_MS = 8 * 60 * 60 * 1000;
+  const nowPh = new Date(now + PH_OFFSET_MS);
+  const phMidnightUtc = (dayOffset: number) =>
+    Date.UTC(
+      nowPh.getUTCFullYear(),
+      nowPh.getUTCMonth(),
+      nowPh.getUTCDate() + dayOffset,
+    ) - PH_OFFSET_MS;
+
+  const resStatuses: ('PENDING' | 'BOOKED')[] = [
+    'PENDING',
+    'PENDING',
+    'PENDING',
+    'BOOKED',
+    'BOOKED',
+  ];
+  const resNotes = [
+    'First visit, please confirm parking.',
+    'Follow-up checkup.',
+    'Prefer the earliest available doctor.',
+    null,
+    'Bringing a senior citizen ID for discount.',
+  ];
+  let noteIdx = 0;
+  for (const resourceId of clinic.resourceIds) {
+    for (let i = 0; i < resStatuses.length; i++) {
+      // Spread across the next 3 days at varied open-hour slots.
+      const dayOffset = 1 + (i % 3);
+      const slotHour = 9 + i * 2; // 9,11,13,15,17 — inside 08:00-20:00
+      const startMs =
+        phMidnightUtc(dayOffset) + slotHour * 60 * 60_000;
+      const start = new Date(startMs);
+      const end = new Date(startMs + 30 * 60_000);
+      try {
+        await prisma.reservation.create({
+          data: {
+            resourceId,
+            businessId: clinic.businessId,
+            branchId: clinic.branchId,
+            customerId: pick(customerIds),
+            startTime: start,
+            endTime: end,
+            status: resStatuses[i],
+            notes: resNotes[noteIdx % resNotes.length],
+          },
+        });
+      } catch {
+        // Ignore the rare unique-slot collision across rooms.
+      }
+      noteIdx += 1;
+    }
+  }
+
+  // --- Complaints (OPEN + RESOLVED, some with replies) ----------------------
+  const complaints: {
+    subject: string;
+    message: string;
+    status: 'OPEN' | 'RESOLVED';
+    reply?: string;
+    daysAgo: number;
+  }[] = [
+    {
+      subject: 'Long wait despite appointment',
+      message:
+        'I had a 10am slot but waited almost an hour before being called. '
+        + 'Please improve scheduling.',
+      status: 'OPEN',
+      daysAgo: 1,
+    },
+    {
+      subject: 'Front desk was unresponsive',
+      message:
+        'Nobody answered the phone when I tried to reschedule my lab test.',
+      status: 'OPEN',
+      daysAgo: 3,
+    },
+    {
+      subject: 'Billing discrepancy',
+      message: 'I was charged for a service I did not receive.',
+      status: 'RESOLVED',
+      reply:
+        'Apologies for the mix-up — we have refunded the amount to your account.',
+      daysAgo: 8,
+    },
+    {
+      subject: 'Great service, minor AC issue',
+      message: 'The waiting room was a bit warm. Otherwise excellent care!',
+      status: 'RESOLVED',
+      reply: 'Thanks for the feedback — the AC has been serviced.',
+      daysAgo: 12,
+    },
+  ];
+  for (const c of complaints) {
+    const createdAt = new Date(now - c.daysAgo * 24 * 60 * 60_000);
+    await prisma.complaint.create({
+      data: {
+        subject: c.subject,
+        message: c.message,
+        status: c.status,
+        reply: c.reply ?? null,
+        repliedAt: c.reply ? new Date(createdAt.getTime() + 60 * 60_000) : null,
+        resolvedAt:
+          c.status === 'RESOLVED'
+            ? new Date(createdAt.getTime() + 2 * 60 * 60_000)
+            : null,
+        businessId: clinic.businessId,
+        branchId: clinic.branchId,
+        customerId: pick(customerIds),
+        createdAt,
+      },
+    });
+  }
+
+  console.log(
+    `Seeded live data for Sunrise Medical Clinic: waiting lines, reservations, complaints.`,
   );
 }
 
