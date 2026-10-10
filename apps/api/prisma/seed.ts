@@ -352,6 +352,81 @@ async function main() {
   }
 
   // -------------------------------------------------------------------------
+  // Commute terminal: a public-transport queue hub at the Ayala Center Cebu
+  // terminal. Each route is its own queue, named by its bus/route code, so a
+  // commuter can line up for a specific destination. Walk-in only (no bookable
+  // resource) — you queue, you board.
+  // -------------------------------------------------------------------------
+  const terminal = await prisma.business.create({
+    data: {
+      name: 'Ayala Terminal Commute Hub',
+      description:
+        'Public transport queue hub at the Ayala Center Cebu terminal. '
+        + 'Line up by route code for buses and modern jeepneys to your destination.',
+      address: 'Ayala Center Cebu Terminal, Cebu Business Park, Cebu City, Cebu',
+      phone: '+63 32 888 2000',
+      category: 'Commute',
+      rating: 4.5,
+      imageUrl:
+        'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=800&q=60',
+    },
+  });
+  const terminalBranch = await prisma.branch.create({
+    data: {
+      name: 'Ayala Terminal',
+      address: terminal.address,
+      phone: terminal.phone,
+      isPrimary: true,
+      businessId: terminal.id,
+    },
+  });
+  await prisma.staff.create({
+    data: {
+      email: 'owner@ayalaterminal.test',
+      passwordHash: password,
+      name: 'Ayala Terminal Dispatcher',
+      role: 'OWNER',
+      businessId: terminal.id,
+    },
+  });
+
+  // Bus/route codes -> destination. The queue name is the boarding code so the
+  // commuter lines up for the exact route they need.
+  const busRoutes: { code: string; destination: string }[] = [
+    { code: '04L', destination: 'Lahug – IT Park' },
+    { code: '13C', destination: 'Colon – Carbon' },
+    { code: '17B', destination: 'Talamban' },
+    { code: '22I', destination: 'Mandaue – Consolacion' },
+    { code: 'MyBus N', destination: 'SM Seaside (North)' },
+    { code: 'MyBus S', destination: 'SM City Cebu (South)' },
+  ];
+  const terminalQueues: { id: string; serviceId: string; code: string }[] = [];
+  for (const route of busRoutes) {
+    // A service per route keeps the destination readable in the dashboard,
+    // while the queue carries the boarding code commuters look for.
+    const service = await prisma.service.create({
+      data: {
+        name: `${route.code} → ${route.destination}`,
+        businessId: terminal.id,
+        branchId: terminalBranch.id,
+      },
+    });
+    const queue = await prisma.queue.create({
+      data: {
+        name: route.code,
+        businessId: terminal.id,
+        branchId: terminalBranch.id,
+        serviceId: service.id,
+      },
+    });
+    terminalQueues.push({
+      id: queue.id,
+      serviceId: service.id,
+      code: route.code,
+    });
+  }
+
+  // -------------------------------------------------------------------------
   // A couple of demo customers. The first one has unlimited AI access.
   // -------------------------------------------------------------------------
   await prisma.customer.createMany({
@@ -375,6 +450,14 @@ async function main() {
     await seedDentalStatistics(metroDental);
   }
 
+  // -------------------------------------------------------------------------
+  // Fill the commute terminal's route queues with people currently waiting to
+  // board, so each bus-code queue has a live line in the dashboard + app.
+  // -------------------------------------------------------------------------
+  if (terminalQueues.length > 0) {
+    await seedCommuteQueues(terminal.id, terminalBranch.id, terminalQueues);
+  }
+
   const businessCount = await prisma.business.count();
   const staffCount = await prisma.staff.count();
   const resourceCount = await prisma.resource.count();
@@ -384,6 +467,91 @@ async function main() {
   console.log('Business logins (password: password123):');
   console.log('  owner@clinic.test / staff@clinic.test');
   console.log('  owner@ace.test / staff@ace.test');
+}
+
+/**
+ * Seed each commute route queue with a live line of waiting commuters. Each
+ * queue gets a handful of WAITING tickets with sequential positions (1 = next
+ * to board) and staggered arrival times, plus a few already-DONE tickets so
+ * the dashboard shows some throughput. Uses a dedicated pool of commuter
+ * customers so the two demo customers aren't spread thin.
+ */
+async function seedCommuteQueues(
+  businessId: string,
+  branchId: string,
+  queues: { id: string; serviceId: string; code: string }[],
+): Promise<void> {
+  // A pool of commuter customers to populate the lines.
+  const commuterData = Array.from({ length: 40 }, (_, i) => ({
+    phone: `+63918${String(1000000 + i).padStart(7, '0')}`,
+    name: `Commuter ${i + 1}`,
+  }));
+  await prisma.customer.createMany({ data: commuterData, skipDuplicates: true });
+  const commuters = await prisma.customer.findMany({
+    where: { phone: { in: commuterData.map((c) => c.phone) } },
+    select: { id: true },
+  });
+  const commuterIds = commuters.map((c) => c.id);
+  if (commuterIds.length === 0) return;
+
+  const pick = <T>(arr: T[]): T =>
+    arr[Math.floor(Math.random() * arr.length)] as T;
+  const now = Date.now();
+
+  for (const q of queues) {
+    let number = 0;
+
+    // A few already-boarded (DONE) tickets earlier today for throughput.
+    const doneCount = 2 + Math.floor(Math.random() * 4); // 2-5
+    for (let i = 0; i < doneCount; i++) {
+      number += 1;
+      const createdAt = new Date(now - (90 - i * 10) * 60_000);
+      const calledAt = new Date(createdAt.getTime() + 8 * 60_000);
+      await prisma.ticket.create({
+        data: {
+          queueId: q.id,
+          businessId,
+          branchId,
+          customerId: pick(commuterIds),
+          serviceId: q.serviceId,
+          number,
+          position: 0,
+          status: 'DONE',
+          createdAt,
+          calledAt,
+          servedAt: calledAt,
+          doneAt: new Date(calledAt.getTime() + 2 * 60_000),
+        },
+      });
+    }
+
+    // The live line: 3-8 people currently WAITING, position 1 = next.
+    const waitingCount = 3 + Math.floor(Math.random() * 6); // 3-8
+    // Avoid giving the same commuter two active tickets in one queue.
+    const pool = [...commuterIds].sort(() => Math.random() - 0.5);
+    for (let pos = 1; pos <= waitingCount; pos++) {
+      number += 1;
+      const customerId = pool[(pos - 1) % pool.length] as string;
+      const createdAt = new Date(now - (waitingCount - pos + 1) * 4 * 60_000);
+      await prisma.ticket.create({
+        data: {
+          queueId: q.id,
+          businessId,
+          branchId,
+          customerId,
+          serviceId: q.serviceId,
+          number,
+          position: pos,
+          status: 'WAITING',
+          createdAt,
+        },
+      });
+    }
+  }
+
+  console.log(
+    `Seeded live waiting lines across ${queues.length} commute route queues.`,
+  );
 }
 
 /**

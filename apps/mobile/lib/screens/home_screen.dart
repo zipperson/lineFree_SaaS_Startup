@@ -31,6 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
     'Salons',
     'Clinics',
     'Sports',
+    'Commute',
   ];
 
   @override

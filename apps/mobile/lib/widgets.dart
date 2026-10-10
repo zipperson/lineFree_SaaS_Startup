@@ -214,6 +214,8 @@ IconData categoryIcon(String category) {
       return Icons.local_hospital_rounded;
     case 'sports':
       return Icons.sports_tennis_rounded;
+    case 'commute':
+      return Icons.directions_bus_rounded;
     default:
       return Icons.storefront_rounded;
   }
