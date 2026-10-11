@@ -80,18 +80,35 @@ export const AI_TOOLS: OpenAiTool[] = [
     function: {
       name: 'join_queue',
       description:
-        'Join a walk-in queue for the customer. Confirm the business/queue ' +
-        'with the user before calling if ambiguous.',
+        'Join a walk-in queue for the customer. Prefer passing the exact ' +
+        'queueId from search_businesses. If you only know the names (e.g. the ' +
+        'user said a route code or business name), also pass queueName and ' +
+        'businessName so the server can resolve them.',
       parameters: {
         type: 'object',
         properties: {
-          queueId: { type: 'string' },
+          queueId: {
+            type: 'string',
+            description: 'Exact queue id from search_businesses (preferred).',
+          },
+          queueName: {
+            type: 'string',
+            description:
+              'The queue name the user referred to, e.g. a bus route code ' +
+              'like "04L" or "Consultation Queue". Used to resolve the queue ' +
+              'when queueId is unknown.',
+          },
+          businessName: {
+            type: 'string',
+            description:
+              'The business name the user referred to, e.g. "Ayala Terminal ' +
+              'Commute Hub". Used to disambiguate the queue.',
+          },
           serviceId: {
             type: 'string',
             description: 'Optional service the customer is queueing for.',
           },
         },
-        required: ['queueId'],
       },
     },
   },

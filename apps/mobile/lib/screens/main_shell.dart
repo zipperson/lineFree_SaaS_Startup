@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
+import 'chrome_visibility.dart';
 import 'home_screen.dart';
 import 'my_queues_screen.dart';
 import 'ai_assistant_screen.dart';
@@ -16,6 +17,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _index = 0;
+  final _chrome = ChromeVisibility();
 
   // IndexedStack keeps each tab's state alive while switching.
   final _tabs = const [
@@ -26,16 +28,33 @@ class _MainShellState extends State<MainShell> {
   ];
 
   @override
+  void dispose() {
+    _chrome.dispose();
+    super.dispose();
+  }
+
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final subtle = LFColors.subtle(context);
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: IndexedStack(index: _index, children: _tabs),
+        child: ChromeScope(
+          notifier: _chrome,
+          child: IndexedStack(index: _index, children: _tabs),
+        ),
       ),
-      // A labeled bottom tab bar with a hairline top edge, so the chrome reads
-      // as a floating layer over the content. Teal brand for the active tab.
-      bottomNavigationBar: DecoratedBox(
+      // A labeled bottom tab bar that slides down on scroll-down and back up on
+      // scroll-up, so it gets out of the way while reading. Hairline top edge
+      // keeps it reading as a floating layer. Teal brand for the active tab.
+      bottomNavigationBar: _AnimatedBottomBar(
+        chrome: _chrome,
+        child: DecoratedBox(
         decoration: BoxDecoration(
           color: LFColors.surface(context),
           border: Border(top: BorderSide(color: LFColors.line(context))),
@@ -57,7 +76,10 @@ class _MainShellState extends State<MainShell> {
           ),
           child: NavigationBar(
             selectedIndex: _index,
-            onDestinationSelected: (i) => setState(() => _index = i),
+            onDestinationSelected: (i) {
+              _chrome.reveal(); // switching tabs always shows the bar
+              setState(() => _index = i);
+            },
             height: 66,
             destinations: [
               NavigationDestination(
@@ -88,6 +110,34 @@ class _MainShellState extends State<MainShell> {
           ),
         ),
       ),
+      ),
+    );
+  }
+}
+
+/// Slides the bottom bar down (off-screen) when [chrome] is hidden and back up
+/// when shown. Honors reduce-motion by snapping instead of sliding.
+class _AnimatedBottomBar extends StatelessWidget {
+  final ChromeVisibility chrome;
+  final Widget child;
+  const _AnimatedBottomBar({required this.chrome, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    return ValueListenableBuilder<bool>(
+      valueListenable: chrome,
+      builder: (context, visible, child) {
+        return AnimatedSlide(
+          offset: visible ? Offset.zero : const Offset(0, 1),
+          duration:
+              Duration(milliseconds: reduceMotion ? 0 : 260),
+          curve: Curves.easeOutCubic,
+          child: child,
+        );
+      },
+      child: child,
     );
   }
 }

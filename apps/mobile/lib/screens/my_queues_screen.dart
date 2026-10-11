@@ -99,13 +99,49 @@ class _MyQueuesScreenState extends State<MyQueuesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Queues',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 24)),
+      body: SafeArea(
+        bottom: false,
+        child: RefreshIndicator(
+          onRefresh: () => _load(),
+          child: _buildBody(),
+        ),
       ),
-      body: RefreshIndicator(
-        onRefresh: () => _load(),
-        child: _buildBody(),
+    );
+  }
+
+  Widget _header() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.access_time_filled_rounded,
+                  color: LFColors.teal, size: 18),
+              const SizedBox(width: 4),
+              Text(
+                'YOUR ACTIVITY',
+                style: TextStyle(
+                  color: LFColors.subtle(context),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'My Queues',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+              color: LFColors.text(context),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -116,7 +152,8 @@ class _MyQueuesScreenState extends State<MyQueuesScreen> {
     }
     if (_error != null) {
       return ListView(children: [
-        const SizedBox(height: 80),
+        _header(),
+        const SizedBox(height: 60),
         Center(child: Text(_error!)),
         const SizedBox(height: 12),
         Center(
@@ -124,39 +161,50 @@ class _MyQueuesScreenState extends State<MyQueuesScreen> {
         ),
       ]);
     }
+    var i = 0;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      padding: const EdgeInsets.only(bottom: 24),
       children: [
-        _sectionLabel('ACTIVE QUEUES (${_tickets.length})'),
-        const SizedBox(height: 10),
-        if (_tickets.isEmpty)
-          _emptyHint("You're not in any queues right now.")
-        else
-          ..._tickets.map(_queueCard),
-        const SizedBox(height: 24),
-        _sectionLabel('UPCOMING RESERVATIONS (${_reservations.length})'),
-        const SizedBox(height: 10),
-        if (_reservations.isEmpty)
-          _emptyHint('No upcoming reservations.')
-        else
-          ..._reservations.map(_reservationCard),
+        _header(),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _sectionLabel('ACTIVE QUEUES (${_tickets.length})'),
+              const SizedBox(height: 10),
+              if (_tickets.isEmpty)
+                _emptyHint("You're not in any queues right now.")
+              else
+                ..._tickets.map((t) => Entrance(index: i++, child: _queueCard(t))),
+              const SizedBox(height: 24),
+              _sectionLabel('UPCOMING RESERVATIONS (${_reservations.length})'),
+              const SizedBox(height: 10),
+              if (_reservations.isEmpty)
+                _emptyHint('No upcoming reservations.')
+              else
+                ..._reservations
+                    .map((r) => Entrance(index: i++, child: _reservationCard(r))),
+            ],
+          ),
+        ),
       ],
     );
   }
 
   Widget _sectionLabel(String text) => Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
-          color: LFColors.slate,
+          color: LFColors.subtle(context),
           letterSpacing: 0.5,
         ),
       );
 
   Widget _emptyHint(String text) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Text(text, style: const TextStyle(color: LFColors.slate)),
+        child: Text(text, style: TextStyle(color: LFColors.subtle(context))),
       );
 
   Widget _queueCard(Ticket t) {
@@ -164,10 +212,11 @@ class _MyQueuesScreenState extends State<MyQueuesScreen> {
     final pos = t.position;
     final progress = pos <= 1 ? 0.92 : (1 / (pos + 1)).clamp(0.1, 0.9);
     final estWait = pos <= 0 ? 0 : pos * 4; // ~4 min per person (mock)
+    final called = t.status == 'CALLED' || t.status == 'SERVING';
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: LFCard(
-        borderColor: pos <= 1 ? LFColors.teal : LFColors.border,
+        borderColor: pos <= 1 ? LFColors.teal : LFColors.line(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -176,17 +225,15 @@ class _MyQueuesScreenState extends State<MyQueuesScreen> {
                 Expanded(
                   child: Text(
                     t.queueName ?? 'Queue',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
-                      color: LFColors.ink,
+                      color: LFColors.text(context),
                     ),
                   ),
                 ),
                 Text(
-                  t.status == 'CALLED' || t.status == 'SERVING'
-                      ? "It's your turn"
-                      : '#${t.position} in line',
+                  called ? "It's your turn" : '#${t.position} in line',
                   style: const TextStyle(
                     color: LFColors.teal,
                     fontWeight: FontWeight.w700,
@@ -200,7 +247,7 @@ class _MyQueuesScreenState extends State<MyQueuesScreen> {
                 Expanded(
                   child: Text(
                     'Est. wait: $estWait min${estWait == 1 ? '' : 's'}',
-                    style: const TextStyle(color: LFColors.slate),
+                    style: TextStyle(color: LFColors.subtle(context)),
                   ),
                 ),
                 Text(
@@ -213,16 +260,22 @@ class _MyQueuesScreenState extends State<MyQueuesScreen> {
               ],
             ),
             const SizedBox(height: 8),
+            // Progress bar eases to its value so position changes read as motion.
             ClipRRect(
               borderRadius: BorderRadius.circular(999),
-              child: LinearProgressIndicator(
-                value: progress.toDouble(),
-                minHeight: 8,
-                backgroundColor: const Color(0xFFE4E7EC),
-                color: LFColors.teal,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: progress.toDouble()),
+                duration: const Duration(milliseconds: 600),
+                curve: Curves.easeOutCubic,
+                builder: (context, v, _) => LinearProgressIndicator(
+                  value: v,
+                  minHeight: 8,
+                  backgroundColor: LFColors.line(context),
+                  color: LFColors.teal,
+                ),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
@@ -252,10 +305,10 @@ class _MyQueuesScreenState extends State<MyQueuesScreen> {
                 Expanded(
                   child: Text(
                     r.businessName ?? r.resourceName ?? 'Reservation',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: LFColors.ink,
+                      color: LFColors.text(context),
                     ),
                   ),
                 ),
@@ -273,12 +326,12 @@ class _MyQueuesScreenState extends State<MyQueuesScreen> {
                 const Icon(Icons.calendar_today_outlined,
                     size: 16, color: LFColors.teal),
                 const SizedBox(width: 6),
-                Text(date, style: const TextStyle(color: LFColors.slate)),
+                Text(date, style: TextStyle(color: LFColors.subtle(context))),
                 const SizedBox(width: 16),
                 const Icon(Icons.access_time, size: 16, color: LFColors.teal),
                 const SizedBox(width: 6),
                 Text('$time (UTC)',
-                    style: const TextStyle(color: LFColors.slate)),
+                    style: TextStyle(color: LFColors.subtle(context))),
               ],
             ),
             const SizedBox(height: 12),

@@ -19,15 +19,43 @@ class ProfileScreen extends StatelessWidget {
     final phone = auth.customer?.phone ?? '';
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profile',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 24)),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         children: [
+          // Grab-style header
+          Row(
+            children: [
+              const Icon(Icons.person_rounded, color: LFColors.teal, size: 18),
+              const SizedBox(width: 4),
+              Text(
+                'ACCOUNT',
+                style: TextStyle(
+                  color: LFColors.subtle(context),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Profile',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+              color: LFColors.text(context),
+            ),
+          ),
+          const SizedBox(height: 16),
+
           // Account header
-          LFCard(
+          Entrance(
+            index: 0,
+            child: LFCard(
             child: Row(
               children: [
                 CircleAvatar(
@@ -48,25 +76,29 @@ class ProfileScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(name,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
-                              color: LFColors.ink)),
+                              color: LFColors.text(context))),
                       if (phone.isNotEmpty)
                         Text(phone,
-                            style: const TextStyle(color: LFColors.slate)),
+                            style: TextStyle(color: LFColors.subtle(context))),
                     ],
                   ),
                 ),
               ],
             ),
           ),
+          ),
           const SizedBox(height: 20),
 
-          _groupLabel('ACTIVITY'),
-          LFCard(
+          _groupLabel(context, 'ACTIVITY'),
+          Entrance(
+            index: 1,
+            child: LFCard(
             padding: EdgeInsets.zero,
             child: _tile(
+              context,
               icon: Icons.receipt_long_outlined,
               title: 'My Activity',
               subtitle: 'Tickets and reservation history',
@@ -75,10 +107,13 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
           ),
+          ),
           const SizedBox(height: 20),
 
-          _groupLabel('APPEARANCE'),
-          LFCard(
+          _groupLabel(context, 'APPEARANCE'),
+          Entrance(
+            index: 2,
+            child: LFCard(
             padding: EdgeInsets.zero,
             child: SwitchListTile(
               value: settings.isDark,
@@ -93,10 +128,13 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
           ),
+          ),
           const SizedBox(height: 20),
 
-          _groupLabel('ACCESSIBILITY'),
-          LFCard(
+          _groupLabel(context, 'ACCESSIBILITY'),
+          Entrance(
+            index: 3,
+            child: LFCard(
             padding: EdgeInsets.zero,
             child: Column(
               children: [
@@ -139,43 +177,51 @@ class ProfileScreen extends StatelessWidget {
                   label: '${(settings.textScale * 100).round()}%',
                   onChanged: settings.setTextScale,
                 ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   child: Text(
                     'Screen readers (TalkBack / VoiceOver) are fully supported — '
                     'enable them in your device settings.',
-                    style: TextStyle(fontSize: 12, color: LFColors.slate),
+                    style:
+                        TextStyle(fontSize: 12, color: LFColors.subtle(context)),
                   ),
                 ),
               ],
             ),
           ),
+          ),
           const SizedBox(height: 20),
 
-          _groupLabel('LEGAL'),
-          LFCard(
+          _groupLabel(context, 'LEGAL'),
+          Entrance(
+            index: 4,
+            child: LFCard(
             padding: EdgeInsets.zero,
             child: Column(
               children: [
                 _tile(
+                  context,
                   icon: Icons.privacy_tip_outlined,
                   title: 'Privacy Policy',
                   onTap: () => _openLegal(context, LegalDoc.privacy),
                 ),
                 const Divider(height: 1),
                 _tile(
+                  context,
                   icon: Icons.description_outlined,
                   title: 'Terms of Service',
                   onTap: () => _openLegal(context, LegalDoc.terms),
                 ),
                 const Divider(height: 1),
                 _tile(
+                  context,
                   icon: Icons.storage_outlined,
                   title: 'How your data is stored',
                   onTap: () => _openLegal(context, LegalDoc.data),
                 ),
               ],
             ),
+          ),
           ),
           const SizedBox(height: 24),
 
@@ -190,6 +236,7 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -199,30 +246,31 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _groupLabel(String text) => Padding(
+  Widget _groupLabel(BuildContext context, String text) => Padding(
         padding: const EdgeInsets.only(bottom: 8, left: 4),
         child: Text(
           text,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: LFColors.slate,
+            color: LFColors.subtle(context),
             letterSpacing: 0.5,
           ),
         ),
       );
 
-  Widget _tile({
+  Widget _tile(
+    BuildContext context, {
     required IconData icon,
     required String title,
     String? subtitle,
     VoidCallback? onTap,
   }) {
     return ListTile(
-      leading: Icon(icon, color: LFColors.slate),
+      leading: Icon(icon, color: LFColors.subtle(context)),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: subtitle == null ? null : Text(subtitle),
-      trailing: const Icon(Icons.chevron_right, color: LFColors.slate),
+      trailing: Icon(Icons.chevron_right, color: LFColors.subtle(context)),
       onTap: onTap,
     );
   }

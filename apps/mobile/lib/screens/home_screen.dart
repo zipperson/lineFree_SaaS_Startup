@@ -8,6 +8,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'business_screen.dart';
+import 'chrome_visibility.dart';
 
 /// Home tab: greeting, search, category chips, and nearby business cards.
 class HomeScreen extends StatefulWidget {
@@ -45,6 +46,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _chrome = ChromeScope.maybeOf(context);
+  }
+
+  @override
   void dispose() {
     _scroll.removeListener(_onScroll);
     _scroll.dispose();
@@ -52,9 +59,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onScroll() {
+    // Drive the shared chrome (bottom nav) from scroll direction.
+    final dir = _scroll.position.userScrollDirection;
+    _chrome?.onDirection(dir);
+    if (_scroll.offset <= 0) _chrome?.reveal();
+
     final show = _scroll.offset > 400;
     if (show != _showBackToTop) setState(() => _showBackToTop = show);
   }
+
+  ChromeVisibility? _chrome;
 
   void _scrollToTop() {
     _scroll.animateTo(
@@ -96,9 +110,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return _all.where((b) {
       final catOk = _category == 'All'
           ? true
-          : _category == 'Favorites'
-              ? favoriteIds.contains(b.id)
-              : b.category == _category;
+          : _category == 'Open Now'
+              ? b.isOpen
+              : _category == 'Favorites'
+                  ? favoriteIds.contains(b.id)
+                  : b.category == _category;
       final qOk = q.isEmpty ||
           b.name.toLowerCase().contains(q) ||
           b.category.toLowerCase().contains(q) ||
@@ -130,16 +146,21 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-        // Floating "Back to Top" pill (Grab affordance): springs in once the
-        // user has scrolled a bit, scrolls to top on tap.
+        // Floating "Back to Top" pill: appears once scrolled a bit, and rides
+        // with the chrome — hidden while scrolling down, shown on scroll up.
         Positioned(
           bottom: 16 + MediaQuery.of(context).viewPadding.bottom,
           left: 0,
           right: 0,
-          child: _BackToTopPill(
-            visible: _showBackToTop,
-            onTap: _scrollToTop,
-          ),
+          child: _chrome == null
+              ? _BackToTopPill(visible: _showBackToTop, onTap: _scrollToTop)
+              : ValueListenableBuilder<bool>(
+                  valueListenable: _chrome!,
+                  builder: (context, chromeVisible, _) => _BackToTopPill(
+                    visible: _showBackToTop && chromeVisible,
+                    onTap: _scrollToTop,
+                  ),
+                ),
         ),
       ],
     );
@@ -263,9 +284,12 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
-                child: _RailHeader(title: 'Open Now'),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                child: _RailHeader(
+                  title: 'Open Now',
+                  onTap: () => setState(() => _category = 'Open Now'),
+                ),
               ),
               SizedBox(
                 height: 232,
@@ -276,7 +300,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   separatorBuilder: (_, __) => const SizedBox(width: 12),
                   itemBuilder: (_, i) => SizedBox(
                     width: 260,
-                    child: _Entrance(
+                    child: Entrance(
                       index: i,
                       child: BusinessCard(business: openNow[i], compact: true),
                     ),
@@ -295,7 +319,11 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
           child: SectionTitle(
-            _category == 'Favorites' ? 'Your Favorites' : 'Nearby Businesses',
+            _category == 'Favorites'
+                ? 'Your Favorites'
+                : _category == 'Open Now'
+                    ? 'Open Now'
+                    : 'Nearby Businesses',
           ),
         ),
       ),
@@ -307,7 +335,7 @@ class _HomeScreenState extends State<HomeScreen> {
         sliver: SliverList.separated(
           itemCount: items.length,
           separatorBuilder: (_, __) => const SizedBox(height: 14),
-          itemBuilder: (_, i) => _Entrance(
+          itemBuilder: (_, i) => Entrance(
             index: i,
             child: BusinessCard(business: items[i]),
           ),
@@ -320,48 +348,35 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 /// Section header for a horizontal rail: bold title + a chevron affordance.
+/// Tapping it (when [onTap] is set) opens the full list — "See all".
 class _RailHeader extends StatelessWidget {
   final String title;
-  const _RailHeader({required this.title});
+  final VoidCallback? onTap;
+  const _RailHeader({required this.title, this.onTap});
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        SectionTitle(title),
-        const SizedBox(width: 6),
-        Icon(Icons.chevron_right_rounded,
-            color: LFColors.subtle(context), size: 22),
-      ],
-    );
-  }
-}
-
-/// A one-shot fade + slide-up entrance, staggered by [index]. No-ops under
-/// reduce-motion so it stays accessible.
-class _Entrance extends StatelessWidget {
-  final int index;
-  final Widget child;
-  const _Entrance({required this.index, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    final reduceMotion =
-        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    if (reduceMotion) return child;
-    // Cap the stagger so late items don't wait too long.
-    final delayMs = (index.clamp(0, 8)) * 45;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 360 + delayMs),
-      curve: Curves.easeOutCubic,
-      builder: (context, t, child) => Opacity(
-        opacity: t.clamp(0.0, 1.0),
-        child: Transform.translate(
-          offset: Offset(0, (1 - t) * 14),
-          child: child,
-        ),
+    return PressableScale(
+      onTap: onTap,
+      pressedScale: 0.98,
+      child: Row(
+        children: [
+          SectionTitle(title),
+          const SizedBox(width: 6),
+          Icon(Icons.chevron_right_rounded,
+              color: LFColors.subtle(context), size: 22),
+          if (onTap != null) ...[
+            const Spacer(),
+            Text(
+              'See all',
+              style: TextStyle(
+                color: LFColors.teal,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ],
       ),
-      child: child,
     );
   }
 }
@@ -390,26 +405,27 @@ class _BackToTopPill extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
-                  color: LFColors.text(context),
+                  color: LFColors.surface(context),
                   borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: LFColors.line(context)),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.18),
-                      blurRadius: 12,
+                      color: Colors.black.withValues(alpha: 0.12),
+                      blurRadius: 14,
                       offset: const Offset(0, 4),
                     ),
                   ],
                 ),
-                child: Row(
+                child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.keyboard_arrow_up_rounded,
-                        color: LFColors.background(context), size: 18),
-                    const SizedBox(width: 4),
+                        color: LFColors.teal, size: 18),
+                    SizedBox(width: 4),
                     Text(
                       'Back to Top',
                       style: TextStyle(
-                        color: LFColors.background(context),
+                        color: LFColors.teal,
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),

@@ -386,6 +386,8 @@ export class AiService {
   private async resolveQueueId(
     queueId?: string,
     businessId?: string,
+    queueName?: string,
+    businessName?: string,
   ): Promise<string | null> {
     if (queueId) {
       const q = await this.prisma.queue.findUnique({
@@ -397,6 +399,38 @@ export class AiService {
       // fall back to that business's first active queue.
       businessId = businessId ?? q?.businessId ?? queueId;
     }
+
+    // Resolve a business by name hint if we don't have an id yet. This is what
+    // makes "join the 04L queue at Ayala Terminal" work when the model only
+    // passes names.
+    if (!businessId && businessName && businessName.trim()) {
+      const biz = await this.findBusinessByName(businessName);
+      if (biz) businessId = biz;
+    }
+
+    // If we know the queue's name (e.g. a route code "04L"), match it within
+    // the resolved business (or across all businesses as a last resort).
+    if (queueName && queueName.trim()) {
+      const name = queueName.trim().toLowerCase();
+      const candidates = await this.prisma.queue.findMany({
+        where: {
+          active: true,
+          ...(businessId ? { businessId } : {}),
+        },
+        select: { id: true, name: true },
+        orderBy: { createdAt: 'asc' },
+      });
+      // Prefer an exact (case-insensitive) match, else a contains match.
+      const exact = candidates.find((c) => c.name.toLowerCase() === name);
+      if (exact) return exact.id;
+      const partial = candidates.find(
+        (c) =>
+          c.name.toLowerCase().includes(name) ||
+          name.includes(c.name.toLowerCase()),
+      );
+      if (partial) return partial.id;
+    }
+
     if (businessId) {
       const q = await this.prisma.queue.findFirst({
         where: { businessId, active: true },
@@ -406,6 +440,25 @@ export class AiService {
       return q?.id ?? null;
     }
     return null;
+  }
+
+  /** Resolve a verified business id from a (fuzzy) name. */
+  private async findBusinessByName(name: string): Promise<string | null> {
+    const n = name.trim().toLowerCase();
+    if (!n) return null;
+    const all = await this.prisma.business.findMany({
+      where: {
+        verified: true,
+        staff: { some: { role: 'OWNER', emailVerified: true } },
+      },
+      select: { id: true, name: true },
+    });
+    const exact = all.find((b) => b.name.toLowerCase() === n);
+    if (exact) return exact.id;
+    const partial = all.find(
+      (b) => b.name.toLowerCase().includes(n) || n.includes(b.name.toLowerCase()),
+    );
+    return partial?.id ?? null;
   }
 
   /**
@@ -449,6 +502,8 @@ export class AiService {
         const queueId = await this.resolveQueueId(
           args.queueId ? String(args.queueId) : undefined,
           args.businessId ? String(args.businessId) : undefined,
+          args.queueName ? String(args.queueName) : undefined,
+          args.businessName ? String(args.businessName) : undefined,
         );
         if (queueId) {
           const q = await this.prisma.queue.findUnique({
@@ -548,6 +603,13 @@ export class AiService {
       '  Pass the party size / special requests as the notes field.',
       '- If no slot matches the requested time, tell the user the closest',
       '  available times instead of guessing.',
+      '- To join a queue: FIRST call search_businesses to find the business',
+      '  and its queues, then call join_queue with the exact queueId. If the',
+      '  user named a specific queue (e.g. a bus route code like "04L") or a',
+      '  specific business, ALSO pass queueName and businessName so the server',
+      '  can resolve them even if the id is uncertain. A business can have',
+      '  several queues (e.g. the commute terminal has one per route) — match',
+      "  the queue to what the user asked for; don't just pick the first.",
       '',
       'Keep replies short (2-4 sentences) and mention next steps.',
     ]
@@ -664,6 +726,8 @@ export class AiService {
           const queueId = await this.resolveQueueId(
             args.queueId ? String(args.queueId) : undefined,
             args.businessId ? String(args.businessId) : undefined,
+            args.queueName ? String(args.queueName) : undefined,
+            args.businessName ? String(args.businessName) : undefined,
           );
           if (!queueId) {
             return {
