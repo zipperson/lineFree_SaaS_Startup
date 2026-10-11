@@ -199,7 +199,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
               width: 36,
               height: 36,
               decoration: const BoxDecoration(
-                color: Color(0xFFE6F6F3),
+                color: LFColors.violetSoft,
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.auto_awesome, color: LFColors.teal, size: 20),
@@ -343,7 +343,7 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
                     width: 38,
                     height: 38,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFE6F6F3),
+                      color: LFColors.violetSoft,
                       shape: BoxShape.circle,
                     ),
                     child: Icon(categoryIcon(s.category),

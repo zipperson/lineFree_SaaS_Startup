@@ -27,6 +27,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final _scroll = ScrollController();
   bool _showBackToTop = false;
+  // Discovery list layout: image-forward cards vs. compact rows.
+  bool _listView = false;
 
   static const _categories = [
     'All',
@@ -190,14 +192,24 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           const SizedBox(height: 2),
-          Text(
-            'Hello, $name 👋',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.4,
-              color: LFColors.text(context),
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Hello, $name 👋',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.4,
+                    color: LFColors.text(context),
+                  ),
+                ),
+              ),
+              _ViewToggle(
+                listView: _listView,
+                onChanged: (v) => setState(() => _listView = v),
+              ),
+            ],
           ),
           const SizedBox(height: 14),
           TextField(
@@ -334,16 +346,184 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 20),
         sliver: SliverList.separated(
           itemCount: items.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 14),
+          separatorBuilder: (_, __) =>
+              SizedBox(height: _listView ? 10 : 14),
           itemBuilder: (_, i) => Entrance(
             index: i,
-            child: BusinessCard(business: items[i]),
+            child: _listView
+                ? _CompactRow(business: items[i])
+                : BusinessCard(business: items[i]),
           ),
         ),
       ),
     );
 
     return slivers;
+  }
+}
+
+/// Segmented control to switch the discovery list between image-forward cards
+/// and compact rows.
+class _ViewToggle extends StatelessWidget {
+  final bool listView;
+  final ValueChanged<bool> onChanged;
+  const _ViewToggle({required this.listView, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: LFColors.surface(context),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: LFColors.line(context)),
+      ),
+      padding: const EdgeInsets.all(2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _seg(context, Icons.grid_view_rounded, !listView, () => onChanged(false)),
+          _seg(context, Icons.view_agenda_outlined, listView, () => onChanged(true)),
+        ],
+      ),
+    );
+  }
+
+  Widget _seg(
+    BuildContext context,
+    IconData icon,
+    bool active,
+    VoidCallback onTap,
+  ) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.all(7),
+        decoration: BoxDecoration(
+          color: active ? LFColors.teal : Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Icon(
+          icon,
+          size: 18,
+          color: active ? Colors.white : LFColors.subtle(context),
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact discovery row: small left thumbnail + name, meta, status — the
+/// denser "list view" alternative to the image-forward card.
+class _CompactRow extends StatelessWidget {
+  final Business business;
+  const _CompactRow({required this.business});
+
+  void _open(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => BusinessScreen(business: business)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b = business;
+    final chip = _statusChip(b);
+    final radius = BorderRadius.circular(12);
+    final placeholder = Container(
+      color: LFColors.violetSoft,
+      alignment: Alignment.center,
+      child: Icon(categoryIcon(b.category), color: LFColors.teal, size: 26),
+    );
+    return PressableScale(
+      onTap: () => _open(context),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: LFColors.surface(context),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: LFColors.line(context)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Small thumbnail (shares the Hero so the detail transition works
+            // from either view).
+            ClipRRect(
+              borderRadius: radius,
+              child: SizedBox(
+                width: 64,
+                height: 64,
+                child: Hero(
+                  tag: 'biz-image-${b.id}',
+                  child: b.imageUrl == null
+                      ? placeholder
+                      : Image.network(
+                          b.imageUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => placeholder,
+                          loadingBuilder: (c, child, p) =>
+                              p == null ? child : placeholder,
+                        ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          b.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: LFColors.text(context),
+                          ),
+                        ),
+                      ),
+                      FavoriteButton(businessId: b.id, size: 20),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  _MetaLine(business: b),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      OverlayChip(
+                        text: chip.text,
+                        bg: chip.bg,
+                        icon: chip.icon,
+                      ),
+                      if ((b.address ?? '').trim().isNotEmpty) ...[
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            b.address!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: LFColors.subtle(context),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -551,7 +731,7 @@ class _CardImage extends StatelessWidget {
     final b = business;
     final chip = _statusChip(b);
     final placeholder = Container(
-      color: const Color(0xFFE6F6F3),
+      color: LFColors.violetSoft,
       alignment: Alignment.center,
       child: Icon(categoryIcon(b.category), color: LFColors.teal, size: 40),
     );

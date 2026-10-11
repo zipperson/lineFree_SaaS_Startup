@@ -3,8 +3,25 @@ import 'package:flutter/material.dart';
 /// LineFree brand palette (matches the mobile mockups and the web dashboard
 /// accent family: teal primary, dark navy text, light-gray surfaces).
 class LFColors {
-  static const teal = Color(0xFF0E9F8E); // primary action color
-  static const tealDark = Color(0xFF0B8176);
+  // Brand palette from the LineFree logo: a blue → violet gradient. Violet is
+  // the primary action color (matches the web dashboard accent), blue is the
+  // secondary/gradient partner.
+  //
+  // NOTE: the `teal`/`tealDark` names are kept for backward-compat so every
+  // existing reference re-themes at once — they now hold the violet brand.
+  static const violet = Color(0xFF6D4AFF); // primary (logo violet)
+  static const violetDark = Color(0xFF5A33F0);
+  static const blue = Color(0xFF2E90FA); // secondary (logo blue)
+  static const teal = violet; // alias: existing usages become violet
+  static const tealDark = violetDark;
+
+  /// Logo gradient (blue → violet), left-to-right.
+  static const brandGradient = LinearGradient(
+    begin: Alignment.bottomLeft,
+    end: Alignment.topRight,
+    colors: [blue, violet],
+  );
+
   static const ink = Color(0xFF101828); // headings / primary text
   static const slate = Color(0xFF667085); // secondary text
   static const bg = Color(0xFFF6F7F9); // scaffold background
@@ -14,6 +31,8 @@ class LFColors {
   static const success = Color(0xFF12B76A);
   static const amber = Color(0xFFF79009);
   static const blueChip = Color(0xFFEFF4FF);
+  // Pale violet tint for avatars, placeholders, and the nav indicator.
+  static const violetSoft = Color(0xFFEDE9FE);
 
   // Dark-theme surface equivalents.
   static const inkDark = Color(0xFF0B0F17); // scaffold background (dark)

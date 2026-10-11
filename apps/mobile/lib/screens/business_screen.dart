@@ -195,7 +195,7 @@ class _BusinessScreenState extends State<BusinessScreen> {
 
   Widget _hero(Business b) {
     final fallback = Container(
-      color: const Color(0xFFE6F6F3),
+      color: LFColors.violetSoft,
       child: Icon(categoryIcon(b.category), size: 72, color: LFColors.teal),
     );
     // Shared tag with the discovery card so the image flies into the detail

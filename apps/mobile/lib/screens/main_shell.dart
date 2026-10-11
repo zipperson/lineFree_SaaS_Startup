@@ -62,7 +62,7 @@ class _MainShellState extends State<MainShell> {
         child: NavigationBarTheme(
           data: NavigationBarThemeData(
             backgroundColor: LFColors.surface(context),
-            indicatorColor: const Color(0xFFE6F6F3),
+            indicatorColor: LFColors.violetSoft,
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             labelTextStyle: WidgetStateProperty.resolveWith(
               (states) => TextStyle(
