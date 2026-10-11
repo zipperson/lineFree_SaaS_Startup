@@ -19,7 +19,7 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
       <div className="min-w-0">
-        <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+        <h1 className="text-xl font-bold leading-tight tracking-tight text-slate-900 sm:text-2xl">
           {title}
         </h1>
         {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
@@ -29,7 +29,7 @@ export function PageHeader({
         <button
           type="button"
           aria-label="Notifications"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition-transform duration-100 hover:bg-slate-50 active:scale-90"
         >
           <BellIcon />
         </button>
@@ -167,7 +167,7 @@ function prettyStatus(status: string): string {
 // min-width, keeping table/row action groups visually uniform.
 // `full` makes the button stretch (used for form submits / full-width CTAs).
 const BTN_BASE =
-  'inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40';
+  'inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-transform duration-100 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100';
 const BTN_MINW = 'min-w-[88px]';
 
 /** Primary violet button. */
@@ -257,7 +257,7 @@ export function IconButton({
       title={label}
       onClick={onClick}
       disabled={disabled}
-      className={`flex h-8 w-8 items-center justify-center rounded-lg transition disabled:opacity-40 ${toneCls}`}
+      className={`flex h-8 w-8 items-center justify-center rounded-lg transition-transform duration-100 active:scale-90 disabled:opacity-40 disabled:active:scale-100 ${toneCls}`}
     >
       {children}
     </button>

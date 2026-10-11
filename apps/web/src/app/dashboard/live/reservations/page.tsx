@@ -22,6 +22,7 @@ import {
   PrimaryButton,
   StatusPill,
 } from '@/components/ui';
+import { Modal } from '@/components/modal';
 import type {
   AvailableSlot,
   BusinessReservation,
@@ -260,7 +261,7 @@ export default function LiveReservationsPage() {
           {remainingByResource.map(([name, count]) => (
             <Card key={name}>
               <p className="text-sm text-slate-500">{name}</p>
-              <p className="mt-2 text-2xl font-bold text-slate-900">
+              <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-slate-900">
                 {count} <span className="text-sm font-normal text-slate-400">confirmed</span>
               </p>
             </Card>
@@ -369,7 +370,7 @@ function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <Card>
       <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-2 text-2xl font-bold text-slate-900">{value}</p>
+      <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-slate-900">{value}</p>
     </Card>
   );
 }
@@ -472,8 +473,8 @@ function AddReservationModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+    <Modal open onClose={onClose} className="max-w-md p-6">
+      <div>
         <h3 className="text-lg font-semibold text-slate-900">Add Reservation</h3>
         <p className="mt-1 text-sm text-slate-500">
           Book a slot directly for a walk-in or phone customer. This is
@@ -587,6 +588,6 @@ function AddReservationModal({
           </PrimaryButton>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

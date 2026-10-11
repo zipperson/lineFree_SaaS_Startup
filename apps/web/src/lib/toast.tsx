@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 
 type ToastKind = 'success' | 'error' | 'info';
 
@@ -55,9 +56,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         aria-live="polite"
         aria-atomic="true"
       >
-        {toasts.map((t) => (
-          <ToastCard key={t.id} toast={t} onClose={() => remove(t.id)} />
-        ))}
+        <AnimatePresence initial={false}>
+          {toasts.map((t) => (
+            <ToastCard key={t.id} toast={t} onClose={() => remove(t.id)} />
+          ))}
+        </AnimatePresence>
       </div>
     </ToastContext.Provider>
   );
@@ -70,8 +73,13 @@ function ToastCard({ toast, onClose }: { toast: Toast; onClose: () => void }) {
     info: 'border-slate-200 bg-white text-slate-800',
   };
   return (
-    <div
+    <motion.div
       role="status"
+      layout
+      initial={{ opacity: 0, x: 40, scale: 0.9 }}
+      animate={{ opacity: 1, x: 0, scale: 1 }}
+      exit={{ opacity: 0, x: 40, scale: 0.9 }}
+      transition={{ type: 'spring', bounce: 0.25, duration: 0.4 }}
       className={`pointer-events-auto flex items-start gap-2 rounded-xl border px-4 py-3 text-sm shadow-lg ${styles[toast.kind]}`}
     >
       <span className="mt-0.5 shrink-0">
@@ -88,11 +96,11 @@ function ToastCard({ toast, onClose }: { toast: Toast; onClose: () => void }) {
         type="button"
         onClick={onClose}
         aria-label="Dismiss"
-        className="shrink-0 opacity-50 transition hover:opacity-100"
+        className="shrink-0 opacity-50 transition hover:opacity-100 active:scale-90"
       >
         <IconClose />
       </button>
-    </div>
+    </motion.div>
   );
 }
 

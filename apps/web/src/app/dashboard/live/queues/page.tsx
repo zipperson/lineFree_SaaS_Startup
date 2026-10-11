@@ -26,6 +26,8 @@ import {
   StatusPill,
 } from '@/components/ui';
 import { QueueQrModal } from '@/components/queue-qr-modal';
+import { Modal } from '@/components/modal';
+import { AnimatePresence, motion } from 'motion/react';
 import type {
   QueueDetail,
   QueueSummary,
@@ -313,6 +315,7 @@ export default function LiveQueuesPage() {
               </tr>
             </thead>
             <tbody>
+              <AnimatePresence initial={false}>
               {sortedRows.map((t) => (
                 <TicketRow
                   key={t.id}
@@ -348,6 +351,7 @@ export default function LiveQueuesPage() {
                   }
                 />
               ))}
+              </AnimatePresence>
               {active.length + waiting.length === 0 && (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400">
@@ -360,27 +364,26 @@ export default function LiveQueuesPage() {
         </div>
       </Card>
 
-      {showWalkIn && selectedId && (
-        <AddWalkInModal
-          services={services}
-          onClose={() => setShowWalkIn(false)}
-          onAdd={async (name, phone, serviceId) => {
-            await act(
-              () => addWalkIn(selectedId, { name, phone, serviceId }),
-              'Walk-in added to the queue',
-            );
-            setShowWalkIn(false);
-          }}
-        />
-      )}
+      <AddWalkInModal
+        open={showWalkIn && selectedId !== null}
+        services={services}
+        onClose={() => setShowWalkIn(false)}
+        onAdd={async (name, phone, serviceId) => {
+          if (!selectedId) return;
+          await act(
+            () => addWalkIn(selectedId, { name, phone, serviceId }),
+            'Walk-in added to the queue',
+          );
+          setShowWalkIn(false);
+        }}
+      />
 
-      {showQr && selectedId && (
-        <QueueQrModal
-          queueId={selectedId}
-          queueName={detail?.queue.name ?? 'Queue'}
-          onClose={() => setShowQr(false)}
-        />
-      )}
+      <QueueQrModal
+        open={showQr}
+        queueId={selectedId}
+        queueName={detail?.queue.name ?? 'Queue'}
+        onClose={() => setShowQr(false)}
+      />
 
     </div>
   );
@@ -390,7 +393,7 @@ function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <Card>
       <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-2 text-2xl font-bold text-slate-900">{value}</p>
+      <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-slate-900">{value}</p>
     </Card>
   );
 }
@@ -451,7 +454,12 @@ function TicketRow({
   // Clicking the row (anywhere but the action buttons) opens the detail view.
   const stop = (e: MouseEvent) => e.stopPropagation();
   return (
-    <tr
+    <motion.tr
+      layout
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
       className="cursor-pointer border-b border-slate-50 hover:bg-slate-50"
       onClick={onOpen}
       title="View ticket details"
@@ -489,15 +497,17 @@ function TicketRow({
           )}
         </div>
       </td>
-    </tr>
+    </motion.tr>
   );
 }
 
 function AddWalkInModal({
+  open,
   services,
   onClose,
   onAdd,
 }: {
+  open: boolean;
   services: Service[];
   onClose: () => void;
   onAdd: (
@@ -512,8 +522,8 @@ function AddWalkInModal({
   const [saving, setSaving] = useState(false);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+    <Modal open={open} onClose={onClose} className="max-w-sm p-6">
+      <div>
         <h3 className="text-lg font-semibold text-slate-900">Add Walk-In</h3>
         <p className="mt-1 text-sm text-slate-500">
           Add a customer to the queue manually.
@@ -580,6 +590,6 @@ function AddWalkInModal({
           </PrimaryButton>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

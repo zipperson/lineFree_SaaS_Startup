@@ -496,7 +496,7 @@ function NavLink({
       title={rail ? label : undefined}
       className={`flex items-center gap-3 rounded-lg px-3 py-2 ${
         small ? 'text-[13px]' : 'text-sm font-medium'
-      } transition ${rail ? 'lg:justify-center' : ''} ${
+      } transition duration-100 active:scale-[0.98] ${rail ? 'lg:justify-center' : ''} ${
         active
           ? 'bg-[var(--sidebar-active)] text-white'
           : 'text-slate-300 hover:bg-white/5 hover:text-white'

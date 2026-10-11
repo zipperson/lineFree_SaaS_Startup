@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { getJoinToken, rotateJoinToken } from '@/lib/queue-api';
 import { ApiError } from '@/lib/api';
+import { Modal } from './modal';
 
 // Public web origin the QR should point at. Falls back to the current origin
 // (the dashboard and customer page are the same Next.js app).
@@ -15,7 +16,8 @@ function webOrigin(): string {
 }
 
 interface Props {
-  queueId: string;
+  open: boolean;
+  queueId: string | null;
   queueName: string;
   onClose: () => void;
 }
@@ -24,7 +26,7 @@ interface Props {
  * Modal that renders a scannable QR for a queue. A customer scans it with their
  * phone camera (no app) and lands on /q/<token> to join via phone+OTP.
  */
-export function QueueQrModal({ queueId, queueName, onClose }: Props) {
+export function QueueQrModal({ open, queueId, queueName, onClose }: Props) {
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -33,7 +35,9 @@ export function QueueQrModal({ queueId, queueName, onClose }: Props) {
   const joinUrl = token ? `${webOrigin()}/q/${token}` : '';
 
   const load = useCallback(() => {
+    if (!queueId) return;
     setError(null);
+    setToken(null);
     getJoinToken(queueId)
       .then((r) => setToken(r.token))
       .catch((e) =>
@@ -42,10 +46,11 @@ export function QueueQrModal({ queueId, queueName, onClose }: Props) {
   }, [queueId]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    if (open) load();
+  }, [open, load]);
 
   async function rotate() {
+    if (!queueId) return;
     setBusy(true);
     setError(null);
     try {
@@ -75,16 +80,8 @@ export function QueueQrModal({ queueId, queueName, onClose }: Props) {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
-    >
-      <div
-        className="qr-print-area w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Modal open={open} onClose={onClose} className="qr-print-area max-w-sm p-6">
+      <div>
         <div className="mb-4 flex items-start justify-between">
           <div>
             <h2 className="text-lg font-bold text-slate-900">Scan to join</h2>
@@ -93,7 +90,7 @@ export function QueueQrModal({ queueId, queueName, onClose }: Props) {
           <button
             onClick={onClose}
             aria-label="Close"
-            className="qr-no-print rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="qr-no-print rounded-lg p-1 text-slate-400 transition-transform duration-100 hover:bg-slate-100 hover:text-slate-600 active:scale-90"
           >
             ✕
           </button>
@@ -124,27 +121,27 @@ export function QueueQrModal({ queueId, queueName, onClose }: Props) {
           <button
             onClick={copyLink}
             disabled={!token}
-            className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition-transform duration-100 hover:bg-slate-50 active:scale-[0.97] disabled:opacity-50 disabled:active:scale-100"
           >
             {copied ? 'Copied!' : 'Copy link'}
           </button>
           <button
             onClick={print}
             disabled={!token}
-            className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition-transform duration-100 hover:bg-slate-50 active:scale-[0.97] disabled:opacity-50 disabled:active:scale-100"
           >
             Print
           </button>
           <button
             onClick={rotate}
             disabled={busy || !token}
-            className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition-transform duration-100 hover:bg-slate-50 active:scale-[0.97] disabled:opacity-50 disabled:active:scale-100"
             title="Generates a new code; previously printed QR codes stop working"
           >
             {busy ? 'Rotating…' : 'Rotate'}
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

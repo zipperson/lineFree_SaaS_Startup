@@ -80,6 +80,44 @@ body {
   border-color: #1a2230 !important;
 }
 
+/*
+ * Accessibility: honor the user's motion / transparency / contrast settings.
+ * Motion springs are handled by <MotionConfig reducedMotion="user">; these
+ * rules cover plain CSS transitions (press states, hovers) and the
+ * backdrop-filter surfaces that MotionConfig doesn't touch.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  /* Make blurred/translucent chrome solid for legibility. */
+  .backdrop-blur-sm,
+  .backdrop-blur-xl,
+  [class*="backdrop-blur"] {
+    backdrop-filter: none !important;
+  }
+  .bg-black\/30 {
+    background-color: rgba(0, 0, 0, 0.6) !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border: #94a3b8;
+  }
+  .dark {
+    --border: #64748b;
+  }
+}
+
 /* Print support for the "Scan to join" QR modal: when printing, hide
    everything except the QR card so a clean, scannable sheet comes out. */
 @media print {

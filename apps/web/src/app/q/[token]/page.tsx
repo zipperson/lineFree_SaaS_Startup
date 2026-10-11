@@ -2,6 +2,7 @@
 
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   cancelTicket,
   getCustomerToken,
@@ -415,19 +416,47 @@ function JoinedView({
     <div className="mt-6 text-center">
       {called ? (
         <>
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-3xl">
+          {/* The emotional peak: the bell springs in with a little bounce
+              (momentum-appropriate), then wiggles, synced to the chime +
+              vibration fired by alertCalled(). */}
+          <motion.div
+            initial={{ scale: 0, rotate: -30 }}
+            animate={{
+              scale: 1,
+              rotate: [0, -14, 12, -8, 0],
+            }}
+            transition={{
+              scale: { type: 'spring', bounce: 0.45, duration: 0.6 },
+              rotate: { delay: 0.25, duration: 0.6, ease: 'easeInOut' },
+            }}
+            className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-3xl"
+          >
             🔔
-          </div>
-          <h2 className="text-xl font-extrabold text-emerald-700">
+          </motion.div>
+          <motion.h2
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
+            className="text-xl font-extrabold tracking-tight text-emerald-700"
+          >
             It&apos;s your turn!
-          </h2>
+          </motion.h2>
           <div className="mt-4 rounded-xl bg-emerald-50 py-5">
             <p className="text-xs uppercase tracking-wide text-emerald-500">
               Now calling
             </p>
-            <p className="text-5xl font-extrabold text-emerald-600">
+            {/* Number pops in big, then breathes to keep drawing the eye. */}
+            <motion.p
+              initial={{ scale: 0.4, opacity: 0 }}
+              animate={{ scale: [1.25, 1, 1.04, 1], opacity: 1 }}
+              transition={{
+                scale: { type: 'spring', bounce: 0.5, duration: 0.7 },
+                opacity: { duration: 0.2 },
+              }}
+              className="text-5xl font-extrabold tabular-nums tracking-tight text-emerald-600"
+            >
               #{ticket.number}
-            </p>
+            </motion.p>
           </div>
           <p className="mt-4 text-sm font-medium text-slate-600">
             Please proceed to the counter.
@@ -445,7 +474,7 @@ function JoinedView({
             <p className="text-xs uppercase tracking-wide text-slate-400">
               Your number
             </p>
-            <p className="text-4xl font-extrabold text-emerald-600">
+            <p className="text-4xl font-extrabold tabular-nums tracking-tight text-emerald-600">
               #{ticket.number}
             </p>
             <p className="mt-2 text-sm text-slate-500">
