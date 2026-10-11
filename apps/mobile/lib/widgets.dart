@@ -149,28 +149,80 @@ class InfoPill extends StatelessWidget {
   }
 }
 
-/// Category selector chip row value.
+/// Wraps a tappable child so it springs down on press and settles back on
+/// release — the "respond on pointer-down, 1:1, interruptible" feel. Honors
+/// the OS reduce-motion setting (then it's a plain tap with no scale).
+class PressableScale extends StatefulWidget {
+  final Widget child;
+  final VoidCallback? onTap;
+  final double pressedScale;
+  final BorderRadius? borderRadius;
+  const PressableScale({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.pressedScale = 0.97,
+    this.borderRadius,
+  });
+
+  @override
+  State<PressableScale> createState() => _PressableScaleState();
+}
+
+class _PressableScaleState extends State<PressableScale> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down != v) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final target = _down && !reduceMotion ? widget.pressedScale : 1.0;
+    return GestureDetector(
+      onTap: widget.onTap,
+      onTapDown: widget.onTap == null ? null : (_) => _set(true),
+      onTapUp: widget.onTap == null ? null : (_) => _set(false),
+      onTapCancel: widget.onTap == null ? null : () => _set(false),
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedScale(
+        scale: target,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOut,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Category / filter selector chip. Grab-style rounded pill with an optional
+/// leading icon; selected state fills with the brand teal.
 class CategoryChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final IconData? icon;
   const CategoryChip({
     super.key,
     required this.label,
     required this.selected,
     required this.onTap,
+    this.icon,
   });
 
   @override
   Widget build(BuildContext context) {
+    final fg = selected ? Colors.white : LFColors.subtle(context);
     return Semantics(
       button: true,
       selected: selected,
       label: label,
-      child: GestureDetector(
+      child: PressableScale(
         onTap: onTap,
+        pressedScale: 0.94,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
           decoration: BoxDecoration(
             color: selected ? LFColors.teal : LFColors.surface(context),
             borderRadius: BorderRadius.circular(999),
@@ -178,15 +230,72 @@ class CategoryChip extends StatelessWidget {
               color: selected ? LFColors.teal : LFColors.line(context),
             ),
           ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: selected ? Colors.white : LFColors.subtle(context),
-              fontWeight: FontWeight.w600,
-              fontSize: 14,
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 16, color: fg),
+                const SizedBox(width: 6),
+              ],
+              Text(
+                label,
+                style: TextStyle(
+                  color: fg,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A small pill overlaid on a card image (status or offer), e.g. "Open now",
+/// "~15 min", "Closed". Has a solid translucent-dark or colored background so
+/// it stays legible over any photo.
+class OverlayChip extends StatelessWidget {
+  final String text;
+  final Color bg;
+  final Color fg;
+  final IconData? icon;
+  const OverlayChip({
+    super.key,
+    required this.text,
+    required this.bg,
+    this.fg = Colors.white,
+    this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: icon != null ? 8 : 10,
+        vertical: 5,
+      ),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 13, color: fg),
+            const SizedBox(width: 4),
+          ],
+          Text(
+            text,
+            style: TextStyle(
+              color: fg,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -198,12 +198,18 @@ class _BusinessScreenState extends State<BusinessScreen> {
       color: const Color(0xFFE6F6F3),
       child: Icon(categoryIcon(b.category), size: 72, color: LFColors.teal),
     );
-    if (b.imageUrl == null) return fallback;
-    return Image.network(
-      b.imageUrl!,
-      fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => fallback,
-      loadingBuilder: (c, child, p) => p == null ? child : fallback,
+    // Shared tag with the discovery card so the image flies into the detail
+    // hero on open (spatial continuity).
+    return Hero(
+      tag: 'biz-image-${b.id}',
+      child: b.imageUrl == null
+          ? fallback
+          : Image.network(
+              b.imageUrl!,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => fallback,
+              loadingBuilder: (c, child, p) => p == null ? child : fallback,
+            ),
     );
   }
 

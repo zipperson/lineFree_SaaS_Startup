@@ -24,6 +24,9 @@ class _HomeScreenState extends State<HomeScreen> {
   String _query = '';
   String _category = 'All';
 
+  final _scroll = ScrollController();
+  bool _showBackToTop = false;
+
   static const _categories = [
     'All',
     'Favorites',
@@ -37,7 +40,28 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(_onScroll);
     _load();
+  }
+
+  @override
+  void dispose() {
+    _scroll.removeListener(_onScroll);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    final show = _scroll.offset > 400;
+    if (show != _showBackToTop) setState(() => _showBackToTop = show);
+  }
+
+  void _scrollToTop() {
+    _scroll.animateTo(
+      0,
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   Future<void> _load() async {
@@ -88,77 +112,105 @@ class _HomeScreenState extends State<HomeScreen> {
     final auth = context.watch<AuthService>();
     final favorites = context.watch<FavoritesService>();
     final name = auth.customer?.name?.split(' ').first ?? 'there';
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Welcome back',
-                      style: TextStyle(color: LFColors.slate)),
-                  Text(
-                    'Hello, $name 👋',
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: LFColors.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    onChanged: (v) => setState(() => _query = v),
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.search, color: LFColors.slate),
-                      hintText: 'Search services, salons, clinics...',
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    height: 40,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _categories.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (_, i) => CategoryChip(
-                        label: _categories[i],
-                        selected: _category == _categories[i],
-                        onTap: () =>
-                            setState(() => _category = _categories[i]),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  SectionTitle(
-                    _category == 'Favorites'
-                        ? 'Your Favorites'
-                        : 'Nearby Businesses',
-                  ),
-                  const SizedBox(height: 12),
-                ],
+    return Stack(
+      children: [
+        RefreshIndicator(
+          onRefresh: _load,
+          child: CustomScrollView(
+            controller: _scroll,
+            slivers: [
+              SliverToBoxAdapter(child: _header(name)),
+              ..._buildBodySlivers(favorites.ids),
+              // Clear the bottom nav bar + the device's gesture/nav inset.
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 24 + MediaQuery.of(context).viewPadding.bottom,
+                ),
+              ),
+            ],
+          ),
+        ),
+        // Floating "Back to Top" pill (Grab affordance): springs in once the
+        // user has scrolled a bit, scrolls to top on tap.
+        Positioned(
+          bottom: 16 + MediaQuery.of(context).viewPadding.bottom,
+          left: 0,
+          right: 0,
+          child: _BackToTopPill(
+            visible: _showBackToTop,
+            onTap: _scrollToTop,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // --- Location header + search + filter pills ------------------------------
+  Widget _header(String name) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.location_on_rounded,
+                  color: LFColors.teal, size: 18),
+              const SizedBox(width: 4),
+              Text(
+                'DISCOVER NEARBY',
+                style: TextStyle(
+                  color: LFColors.subtle(context),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Hello, $name 👋',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+              color: LFColors.text(context),
+            ),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            onChanged: (v) => setState(() => _query = v),
+            decoration: InputDecoration(
+              prefixIcon: Icon(Icons.search, color: LFColors.subtle(context)),
+              hintText: 'Search services, salons, clinics...',
+            ),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 40,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: _categories.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (_, i) => CategoryChip(
+                label: _categories[i],
+                selected: _category == _categories[i],
+                icon: i == 0 ? Icons.tune_rounded : null,
+                onTap: () => setState(() => _category = _categories[i]),
               ),
             ),
           ),
-          ..._buildListSlivers(favorites.ids),
-          // Clear the bottom nav bar + the device's gesture/nav inset so the
-          // last card isn't hidden behind it.
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height: 24 + MediaQuery.of(context).viewPadding.bottom,
-            ),
-          ),
+          const SizedBox(height: 18),
         ],
       ),
     );
   }
 
-  List<Widget> _buildListSlivers(Set<String> favoriteIds) {
+  List<Widget> _buildBodySlivers(Set<String> favoriteIds) {
     if (_loading) {
-      return [
-        const SliverToBoxAdapter(
+      return const [
+        SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.only(top: 60),
             child: Center(child: CircularProgressIndicator()),
@@ -182,6 +234,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ];
     }
+
     final items = _filteredWith(favoriteIds);
     if (items.isEmpty) {
       final msg = _category == 'Favorites'
@@ -191,30 +244,211 @@ class _HomeScreenState extends State<HomeScreen> {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.only(top: 60),
-            child: Center(
-              child: Text(msg, textAlign: TextAlign.center),
-            ),
+            child: Center(child: Text(msg, textAlign: TextAlign.center)),
           ),
         ),
       ];
     }
-    return [
+
+    // "Open Now" rail: open businesses, horizontally scrollable. Only shown on
+    // the unfiltered "All" view (and when there are enough to be worth a rail).
+    final openNow = items.where((b) => b.isOpen).toList();
+    final showRail =
+        _category == 'All' && _query.trim().isEmpty && openNow.length >= 3;
+
+    final slivers = <Widget>[];
+    if (showRail) {
+      slivers.add(
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+                child: _RailHeader(title: 'Open Now'),
+              ),
+              SizedBox(
+                height: 232,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: openNow.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 12),
+                  itemBuilder: (_, i) => SizedBox(
+                    width: 260,
+                    child: _Entrance(
+                      index: i,
+                      child: BusinessCard(business: openNow[i], compact: true),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+            ],
+          ),
+        ),
+      );
+    }
+
+    slivers.add(
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          child: SectionTitle(
+            _category == 'Favorites' ? 'Your Favorites' : 'Nearby Businesses',
+          ),
+        ),
+      ),
+    );
+
+    slivers.add(
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         sliver: SliverList.separated(
           itemCount: items.length,
           separatorBuilder: (_, __) => const SizedBox(height: 14),
-          itemBuilder: (_, i) => BusinessCard(business: items[i]),
+          itemBuilder: (_, i) => _Entrance(
+            index: i,
+            child: BusinessCard(business: items[i]),
+          ),
         ),
       ),
-    ];
+    );
+
+    return slivers;
   }
 }
 
-/// A business card with image, category, rating, wait pill, and actions.
+/// Section header for a horizontal rail: bold title + a chevron affordance.
+class _RailHeader extends StatelessWidget {
+  final String title;
+  const _RailHeader({required this.title});
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SectionTitle(title),
+        const SizedBox(width: 6),
+        Icon(Icons.chevron_right_rounded,
+            color: LFColors.subtle(context), size: 22),
+      ],
+    );
+  }
+}
+
+/// A one-shot fade + slide-up entrance, staggered by [index]. No-ops under
+/// reduce-motion so it stays accessible.
+class _Entrance extends StatelessWidget {
+  final int index;
+  final Widget child;
+  const _Entrance({required this.index, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (reduceMotion) return child;
+    // Cap the stagger so late items don't wait too long.
+    final delayMs = (index.clamp(0, 8)) * 45;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 360 + delayMs),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) => Opacity(
+        opacity: t.clamp(0.0, 1.0),
+        child: Transform.translate(
+          offset: Offset(0, (1 - t) * 14),
+          child: child,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// The floating "Back to Top" pill. Springs/fades in and out with [visible].
+class _BackToTopPill extends StatelessWidget {
+  final bool visible;
+  final VoidCallback onTap;
+  const _BackToTopPill({required this.visible, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      ignoring: !visible,
+      child: AnimatedSlide(
+        offset: visible ? Offset.zero : const Offset(0, 1.5),
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+        child: AnimatedOpacity(
+          opacity: visible ? 1 : 0,
+          duration: const Duration(milliseconds: 220),
+          child: Center(
+            child: PressableScale(
+              onTap: onTap,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                  color: LFColors.text(context),
+                  borderRadius: BorderRadius.circular(999),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.18),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.keyboard_arrow_up_rounded,
+                        color: LFColors.background(context), size: 18),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Back to Top',
+                      style: TextStyle(
+                        color: LFColors.background(context),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Returns the status/offer chip for a card image overlay (Open / after-hours
+/// / closed / wait estimate), with a legible-on-photo background.
+({String text, Color bg, IconData? icon}) _statusChip(Business b) {
+  if (b.status == 'closed') {
+    return (text: 'Closed', bg: const Color(0xE6D92D20), icon: Icons.lock_clock);
+  }
+  if (b.status == 'after_hours') {
+    return (text: 'Closed now', bg: const Color(0xE6B54708), icon: Icons.schedule);
+  }
+  if (b.rating >= 4.85) {
+    return (text: 'Available now', bg: const Color(0xE6027A48), icon: Icons.bolt);
+  }
+  final mins = b.hasQueue ? (10 + ((b.name.length % 4) * 5)) : 15;
+  return (text: '~$mins min wait', bg: const Color(0xCC101828), icon: Icons.schedule);
+}
+
+/// Grab-style image-forward business card: full-width photo header with the
+/// favorite heart + status chip overlaid, then name, a metadata line
+/// (rating · category · wait), address, and the Join/Reserve actions.
 class BusinessCard extends StatelessWidget {
   final Business business;
-  const BusinessCard({super.key, required this.business});
+  /// Compact variant for horizontal rails (fixed width, no action buttons).
+  final bool compact;
+  const BusinessCard({super.key, required this.business, this.compact = false});
 
   void _open(BuildContext context) {
     Navigator.of(context).push(
@@ -225,182 +459,195 @@ class BusinessCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final b = business;
-    return LFCard(
+    final radius = BorderRadius.circular(16);
+    return PressableScale(
       onTap: () => _open(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // IntrinsicHeight lets the thumbnail stretch to match the height of
-          // the text column beside it (top aligns with the category row, bottom
-          // aligns with the address row).
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _Thumb(business: b),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: LFColors.surface(context),
+          borderRadius: radius,
+          border: Border.all(color: LFColors.line(context)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _CardImage(business: b),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    b.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: LFColors.text(context),
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  _MetaLine(business: b),
+                  if ((b.address ?? '').trim().isNotEmpty) ...[
+                    const SizedBox(height: 5),
                     Row(
                       children: [
-                        // Category + wait pill grouped on the left; the pill
-                        // truncates rather than pushing the right-side items.
+                        Icon(Icons.location_on_outlined,
+                            size: 14, color: LFColors.subtle(context)),
+                        const SizedBox(width: 3),
                         Expanded(
-                          child: Row(
-                            children: [
-                              Text(
-                                b.category.toUpperCase(),
-                                style: const TextStyle(
-                                  color: LFColors.teal,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(child: _waitPill(b)),
-                            ],
-                          ),
-                        ),
-                        // Rating + heart pinned to the right.
-                        RatingBadge(rating: b.rating),
-                        const SizedBox(width: 4),
-                        FavoriteButton(businessId: b.id),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      b.name,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: LFColors.ink,
-                      ),
-                    ),
-                    if ((b.address ?? '').trim().isNotEmpty) ...[
-                      const SizedBox(height: 3),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.location_on_outlined,
-                            size: 14,
-                            color: LFColors.slate,
-                          ),
-                          const SizedBox(width: 3),
-                          Expanded(
-                            child: Text(
-                              b.address!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: LFColors.slate,
-                              ),
+                          child: Text(
+                            b.address!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: LFColors.subtle(context),
                             ),
                           ),
-                        ],
-                      ),
-                    ],
-                    ],
-                  ),
-                ),
-              ],
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (!compact) ...[
+                    const SizedBox(height: 14),
+                    _Actions(business: b),
+                  ],
+                ],
+              ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The image header with heart + status overlays. Shared by full + compact.
+class _CardImage extends StatelessWidget {
+  final Business business;
+  const _CardImage({required this.business});
+
+  @override
+  Widget build(BuildContext context) {
+    final b = business;
+    final chip = _statusChip(b);
+    final placeholder = Container(
+      color: const Color(0xFFE6F6F3),
+      alignment: Alignment.center,
+      child: Icon(categoryIcon(b.category), color: LFColors.teal, size: 40),
+    );
+    return AspectRatio(
+      aspectRatio: 16 / 9,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Hero(
+            tag: 'biz-image-${b.id}',
+            child: b.imageUrl == null
+                ? placeholder
+                : Image.network(
+                    b.imageUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => placeholder,
+                    loadingBuilder: (c, child, p) =>
+                        p == null ? child : placeholder,
+                  ),
           ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              if (b.hasQueue)
-                Expanded(
-                  child: FilledButton(
-                    // Join directly from the card via the queue popup, instead
-                    // of first routing to the business page. Disabled while the
-                    // business is closed (the server rejects it anyway).
-                    onPressed:
-                        b.isOpen ? () => joinQueueFlow(context, b) : null,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(44),
-                    ),
-                    child: Text(b.isOpen ? 'Join Queue' : 'Closed'),
-                  ),
-                ),
-              if (b.hasQueue && b.hasReservations) const SizedBox(width: 10),
-              if (b.hasReservations)
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed:
-                        b.isOpen ? () => openBookingFlow(context, b) : null,
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(44),
-                    ),
-                    child: Text(b.isOpen ? 'Reserve' : 'Closed'),
-                  ),
-                ),
-            ],
+          // Status/offer chip, bottom-left.
+          Positioned(
+            left: 10,
+            bottom: 10,
+            child: OverlayChip(text: chip.text, bg: chip.bg, icon: chip.icon),
+          ),
+          // Favorite heart on a translucent circle, top-right.
+          Positioned(
+            top: 8,
+            right: 8,
+            child: Container(
+              decoration: const BoxDecoration(
+                color: Color(0xE6FFFFFF),
+                shape: BoxShape.circle,
+              ),
+              padding: const EdgeInsets.all(5),
+              child: FavoriteButton(businessId: b.id, size: 20),
+            ),
           ),
         ],
       ),
     );
   }
-
-  Widget _waitPill(Business b) {
-    // When the business is closed (or after hours), surface that instead of a
-    // wait estimate — you can't join a line that isn't open.
-    if (!b.isOpen) return InfoPill.closed();
-    // Mock wait indicator derived from rating so cards feel alive.
-    if (b.rating >= 4.85) return InfoPill.available();
-    final mins = b.hasQueue ? (10 + ((b.name.length % 4) * 5)) : 15;
-    return InfoPill.wait('~$mins min wait');
-  }
 }
 
-class _Thumb extends StatelessWidget {
+/// Rating · category · wait metadata line (Grab's one-line summary).
+class _MetaLine extends StatelessWidget {
   final Business business;
-  const _Thumb({required this.business});
-
-  // Fixed width; the height stretches to match the text column (the parent Row
-  // uses CrossAxisAlignment.stretch inside an IntrinsicHeight), so the top of
-  // the image lines up with the category and the bottom with the address.
-  static const double _width = 64;
-  static const double _minHeight = 64;
+  const _MetaLine({required this.business});
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(12);
-    final placeholder = Container(
-      color: const Color(0xFFE6F6F3),
-      child: Icon(categoryIcon(business.category), color: LFColors.teal),
-    );
-
-    // Positioned.fill lets the image/placeholder fill the height the parent
-    // Row allots (which stretches to the text column) WITHOUT the image
-    // reporting an unbounded intrinsic height — that previously collapsed the
-    // whole card. The outer SizedBox fixes only the width + a minimum height.
-    final Widget inner = Stack(
+    final b = business;
+    final dotStyle = TextStyle(color: LFColors.subtle(context), fontSize: 13);
+    return Row(
       children: [
-        Positioned.fill(
-          child: business.imageUrl == null
-              ? placeholder
-              : Image.network(
-                  business.imageUrl!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => placeholder,
-                  loadingBuilder: (c, child, p) =>
-                      p == null ? child : placeholder,
-                ),
+        const Icon(Icons.star_rounded, color: LFColors.amber, size: 17),
+        const SizedBox(width: 2),
+        Text(
+          b.rating.toStringAsFixed(1),
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+            color: LFColors.text(context),
+          ),
+        ),
+        Text('  ·  ', style: dotStyle),
+        Flexible(
+          child: Text(
+            b.category,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: dotStyle,
+          ),
         ),
       ],
     );
+  }
+}
 
-    return SizedBox(
-      width: _width,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: _minHeight),
-        child: ClipRRect(borderRadius: radius, child: inner),
-      ),
+/// Join / Reserve action row (full card only).
+class _Actions extends StatelessWidget {
+  final Business business;
+  const _Actions({required this.business});
+
+  @override
+  Widget build(BuildContext context) {
+    final b = business;
+    return Row(
+      children: [
+        if (b.hasQueue)
+          Expanded(
+            child: FilledButton(
+              onPressed: b.isOpen ? () => joinQueueFlow(context, b) : null,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(44),
+              ),
+              child: Text(b.isOpen ? 'Join Queue' : 'Closed'),
+            ),
+          ),
+        if (b.hasQueue && b.hasReservations) const SizedBox(width: 10),
+        if (b.hasReservations)
+          Expanded(
+            child: OutlinedButton(
+              onPressed: b.isOpen ? () => openBookingFlow(context, b) : null,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(44),
+              ),
+              child: Text(b.isOpen ? 'Reserve' : 'Closed'),
+            ),
+          ),
+      ],
     );
   }
 }

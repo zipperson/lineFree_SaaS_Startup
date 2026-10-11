@@ -27,48 +27,65 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final subtle = LFColors.subtle(context);
     return Scaffold(
-      body: SafeArea(bottom: false, child: IndexedStack(index: _index, children: _tabs)),
-      bottomNavigationBar: NavigationBarTheme(
-        data: NavigationBarThemeData(
-          backgroundColor: Colors.white,
-          indicatorColor: const Color(0xFFE6F6F3),
-          labelTextStyle: WidgetStateProperty.resolveWith(
-            (states) => TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: states.contains(WidgetState.selected)
-                  ? LFColors.teal
-                  : LFColors.slate,
+      body: SafeArea(
+        bottom: false,
+        child: IndexedStack(index: _index, children: _tabs),
+      ),
+      // A labeled bottom tab bar with a hairline top edge, so the chrome reads
+      // as a floating layer over the content. Teal brand for the active tab.
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: LFColors.surface(context),
+          border: Border(top: BorderSide(color: LFColors.line(context))),
+        ),
+        child: NavigationBarTheme(
+          data: NavigationBarThemeData(
+            backgroundColor: LFColors.surface(context),
+            indicatorColor: const Color(0xFFE6F6F3),
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            labelTextStyle: WidgetStateProperty.resolveWith(
+              (states) => TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: states.contains(WidgetState.selected)
+                    ? LFColors.teal
+                    : subtle,
+              ),
             ),
           ),
-        ),
-        child: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          height: 66,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined, color: LFColors.slate),
-              selectedIcon: Icon(Icons.home_rounded, color: LFColors.teal),
-              label: 'Home',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.access_time_rounded, color: LFColors.slate),
-              selectedIcon: Icon(Icons.access_time_filled_rounded, color: LFColors.teal),
-              label: 'My Queues',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.auto_awesome_outlined, color: LFColors.slate),
-              selectedIcon: Icon(Icons.auto_awesome, color: LFColors.teal),
-              label: 'AI Assistant',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline_rounded, color: LFColors.slate),
-              selectedIcon: Icon(Icons.person_rounded, color: LFColors.teal),
-              label: 'Profile',
-            ),
-          ],
+          child: NavigationBar(
+            selectedIndex: _index,
+            onDestinationSelected: (i) => setState(() => _index = i),
+            height: 66,
+            destinations: [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined, color: subtle),
+                selectedIcon:
+                    const Icon(Icons.home_rounded, color: LFColors.teal),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.access_time_rounded, color: subtle),
+                selectedIcon: const Icon(Icons.access_time_filled_rounded,
+                    color: LFColors.teal),
+                label: 'My Queues',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.auto_awesome_outlined, color: subtle),
+                selectedIcon:
+                    const Icon(Icons.auto_awesome, color: LFColors.teal),
+                label: 'AI Assistant',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.person_outline_rounded, color: subtle),
+                selectedIcon:
+                    const Icon(Icons.person_rounded, color: LFColors.teal),
+                label: 'Profile',
+              ),
+            ],
+          ),
         ),
       ),
     );
