@@ -115,8 +115,10 @@ class _MainShellState extends State<MainShell> {
   }
 }
 
-/// Slides the bottom bar down (off-screen) when [chrome] is hidden and back up
-/// when shown. Honors reduce-motion by snapping instead of sliding.
+/// Reveals/hides the bottom bar as [chrome] toggles. It both slides the bar
+/// down AND collapses the space it reserves (via an Align heightFactor), so no
+/// empty strip is left behind blocking content when it's hidden. Honors
+/// reduce-motion by snapping.
 class _AnimatedBottomBar extends StatelessWidget {
   final ChromeVisibility chrome;
   final Widget child;
@@ -126,18 +128,35 @@ class _AnimatedBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    final duration = Duration(milliseconds: reduceMotion ? 0 : 260);
     return ValueListenableBuilder<bool>(
       valueListenable: chrome,
+      child: child,
       builder: (context, visible, child) {
-        return AnimatedSlide(
-          offset: visible ? Offset.zero : const Offset(0, 1),
-          duration:
-              Duration(milliseconds: reduceMotion ? 0 : 260),
+        // TweenAnimationBuilder drives a single 0→1 "reveal" value: the Align
+        // heightFactor collapses the reserved height to 0 when hidden, and the
+        // slide moves the bar down in sync so it reads as sliding away rather
+        // than being clipped.
+        return TweenAnimationBuilder<double>(
+          tween: Tween(begin: 1, end: visible ? 1.0 : 0.0),
+          duration: duration,
           curve: Curves.easeOutCubic,
           child: child,
+          builder: (context, t, child) {
+            if (t <= 0.001) return const SizedBox.shrink();
+            return ClipRect(
+              child: Align(
+                alignment: Alignment.topCenter,
+                heightFactor: t,
+                child: Transform.translate(
+                  offset: Offset(0, (1 - t) * 66),
+                  child: child,
+                ),
+              ),
+            );
+          },
         );
       },
-      child: child,
     );
   }
 }
