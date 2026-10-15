@@ -158,6 +158,7 @@ export class ReservationController {
       starts,
       user.businessId,
       dto.customerName,
+      dto.force ?? false,
     );
   }
 }

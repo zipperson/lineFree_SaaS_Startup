@@ -461,9 +461,16 @@ export class ReservationService {
     startTimeIsos: string[],
     businessId: string,
     customerName: string,
+    force = false,
   ) {
     if (!Array.isArray(startTimeIsos) || startTimeIsos.length === 0) {
       throw new BadRequestException('No slots selected');
+    }
+    // Unless the staff explicitly overrides, a booking can't be created while
+    // the business is closed. Checked once up front so a multi-slot booking
+    // fails fast rather than part-way.
+    if (!force) {
+      await this.business.assertOpen(businessId);
     }
     // De-dupe and order the slots so activity reads naturally.
     const unique = [...new Set(startTimeIsos)].sort();

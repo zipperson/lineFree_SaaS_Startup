@@ -2,6 +2,7 @@ import {
   ArrayMaxSize,
   ArrayNotEmpty,
   IsArray,
+  IsBoolean,
   IsISO8601,
   IsNotEmpty,
   IsOptional,
@@ -55,4 +56,10 @@ export class CreateStaffReservationDto {
   @IsString()
   @IsNotEmpty()
   customerName!: string;
+
+  // Staff override: book even when the business is currently closed
+  // (e.g. a phone booking taken after hours). Defaults to false.
+  @IsOptional()
+  @IsBoolean()
+  force?: boolean;
 }

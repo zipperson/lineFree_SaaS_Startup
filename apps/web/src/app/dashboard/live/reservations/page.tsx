@@ -456,7 +456,7 @@ function AddReservationModal({
   const canSave =
     resourceId && selected.length > 0 && customerName.trim().length > 0;
 
-  async function save() {
+  async function save({ force = false }: { force?: boolean } = {}) {
     setSaving(true);
     setError(null);
     try {
@@ -464,10 +464,27 @@ function AddReservationModal({
         resourceId,
         startTimes: [...selected].sort(),
         customerName: customerName.trim(),
+        force,
       });
       onDone();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Failed to create');
+      const msg = e instanceof ApiError ? e.message : 'Failed to create';
+      // The server blocks out-of-hours staff bookings; offer an explicit
+      // override instead of a dead end.
+      if (
+        !force &&
+        e instanceof ApiError &&
+        /currently closed/i.test(e.message)
+      ) {
+        const ok = window.confirm(
+          `${msg}\n\nBook this reservation anyway?`,
+        );
+        if (ok) {
+          void save({ force: true });
+          return;
+        }
+      }
+      setError(msg);
       setSaving(false);
     }
   }
@@ -583,7 +600,7 @@ function AddReservationModal({
 
         <div className="mt-6 flex justify-end gap-2">
           <GhostButton onClick={onClose}>Cancel</GhostButton>
-          <PrimaryButton disabled={!canSave || saving} onClick={save}>
+          <PrimaryButton disabled={!canSave || saving} onClick={() => save()}>
             {saving ? 'Booking…' : 'Book Reservation'}
           </PrimaryButton>
         </div>

@@ -62,6 +62,8 @@ export function createStaffReservation(body: {
   resourceId: string;
   startTimes: string[];
   customerName: string;
+  // Book even if the business is currently closed (staff override).
+  force?: boolean;
 }): Promise<BusinessReservation[]> {
   return apiFetch<BusinessReservation[]>('/business/reservations', {
     method: 'POST',
