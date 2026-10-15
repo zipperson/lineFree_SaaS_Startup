@@ -61,6 +61,7 @@ export default function LiveReservationsPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
+  const [view, setView] = useState<'list' | 'timetable'>('list');
 
   const openDetail = (id: string) =>
     router.push(`/dashboard/live/reservations/${id}`);
@@ -108,6 +109,26 @@ export default function LiveReservationsPage() {
 
   const nextUp = pending[0];
 
+  // A reservation "conflicts" when another active (PENDING/BOOKED) reservation
+  // on the SAME resource overlaps its time window. Slots are fixed-length so
+  // this is usually an exact same-start collision, but we check interval
+  // overlap to be safe. Returns the conflicting reservations for a given one.
+  const conflictsFor = useCallback(
+    (r: BusinessReservation): BusinessReservation[] => {
+      const start = new Date(r.startTime).getTime();
+      const end = new Date(r.endTime).getTime();
+      return reservations.filter((o) => {
+        if (o.id === r.id) return false;
+        if (o.resource.id !== r.resource.id) return false;
+        if (o.status !== 'PENDING' && o.status !== 'BOOKED') return false;
+        const os = new Date(o.startTime).getTime();
+        const oe = new Date(o.endTime).getTime();
+        return os < end && start < oe; // intervals overlap
+      });
+    },
+    [reservations],
+  );
+
   async function act(fn: () => Promise<unknown>) {
     setBusy(true);
     setError(null);
@@ -121,12 +142,46 @@ export default function LiveReservationsPage() {
     }
   }
 
+  // Accept, but if the request overlaps another reservation on the same
+  // resource, require an explicit double-confirm first.
+  function acceptWithConflictGuard(r: BusinessReservation) {
+    const clash = conflictsFor(r);
+    if (clash.length > 0) {
+      const other = clash[0];
+      const ok = window.confirm(
+        `Heads up: ${r.resource.name} already has a reservation at ` +
+          `${fmtDate(r.startTime)} ${fmtTime(r.startTime)} ` +
+          `(${other.status === 'BOOKED' ? 'confirmed' : 'pending'} for ` +
+          `${customerLabel(other)}).\n\nAccept this one anyway?`,
+      );
+      if (!ok) return;
+    }
+    void act(() => acceptReservation(r.id));
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Live Reservation Manager"
         subtitle="Review incoming booking requests, accept or reject them, and track confirmed reservations."
         businessName={businessName ?? undefined}
+        actions={
+          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+            {(['list', 'timetable'] as const).map((v) => (
+              <button
+                key={v}
+                onClick={() => setView(v)}
+                className={`rounded-md px-3 py-1.5 text-sm font-medium capitalize transition ${
+                  view === v
+                    ? 'bg-[var(--accent)] text-white'
+                    : 'text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+        }
       />
 
       {error && (
@@ -135,6 +190,16 @@ export default function LiveReservationsPage() {
         </p>
       )}
 
+      {view === 'timetable' && (
+        <ReservationTimetable
+          reservations={reservations}
+          conflictsFor={conflictsFor}
+          onOpen={openDetail}
+        />
+      )}
+
+      {view === 'list' && (
+        <div className="space-y-6">
       {/* Hero: incoming request + stat cards */}
       <div className="grid gap-4 md:grid-cols-[1fr_220px_220px]">
         <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -169,7 +234,7 @@ export default function LiveReservationsPage() {
               </GhostButton>
               <PrimaryButton
                 disabled={busy}
-                onClick={() => act(() => acceptReservation(nextUp.id))}
+                onClick={() => acceptWithConflictGuard(nextUp)}
               >
                 Accept
               </PrimaryButton>
@@ -220,6 +285,14 @@ export default function LiveReservationsPage() {
                   <td className="py-3 text-slate-500">{r.resource.name}</td>
                   <td className="py-3 text-slate-500">
                     {fmtDate(r.startTime)} {fmtTime(r.startTime)}
+                    {conflictsFor(r).length > 0 && (
+                      <span
+                        className="ml-2 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700"
+                        title="Overlaps another reservation on this resource"
+                      >
+                        ⚠ Time conflict
+                      </span>
+                    )}
                   </td>
                   <td className="py-3">
                     <StatusPill status={r.status} />
@@ -235,7 +308,7 @@ export default function LiveReservationsPage() {
                       </GhostButton>
                       <PrimaryButton
                         disabled={busy}
-                        onClick={() => act(() => acceptReservation(r.id))}
+                        onClick={() => acceptWithConflictGuard(r)}
                       >
                         Accept
                       </PrimaryButton>
@@ -351,6 +424,8 @@ export default function LiveReservationsPage() {
           </table>
         </div>
       </Card>
+        </div>
+      )}
 
       {showAdd && (
         <AddReservationModal
@@ -371,6 +446,184 @@ function StatCard({ label, value }: { label: string; value: string }) {
     <Card>
       <p className="text-sm text-slate-500">{label}</p>
       <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-slate-900">{value}</p>
+    </Card>
+  );
+}
+
+// UTC-wall-clock minute-of-day for an ISO string (matches fmtTime's contract).
+function minuteOfDayUtc(iso: string): number {
+  const d = new Date(iso);
+  return d.getUTCHours() * 60 + d.getUTCMinutes();
+}
+function dateKeyUtc(iso: string): string {
+  return new Date(iso).toISOString().slice(0, 10);
+}
+
+/**
+ * A day timetable: resources as columns, time down the axis, each PENDING /
+ * BOOKED reservation drawn as a block (amber = pending, green = confirmed,
+ * red ring = overlaps another). Gives the business a broad "what does today
+ * look like" overview. Built entirely from the already-loaded reservations.
+ */
+function ReservationTimetable({
+  reservations,
+  conflictsFor,
+  onOpen,
+}: {
+  reservations: BusinessReservation[];
+  conflictsFor: (r: BusinessReservation) => BusinessReservation[];
+  onOpen: (id: string) => void;
+}) {
+  const [date, setDate] = useState(todayUtc());
+
+  const active = reservations.filter(
+    (r) => r.status === 'PENDING' || r.status === 'BOOKED',
+  );
+  const dayItems = active.filter((r) => dateKeyUtc(r.startTime) === date);
+
+  // Resource columns: every resource that has a booking today, sorted by name.
+  const resources = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const r of dayItems) map.set(r.resource.id, r.resource.name);
+    return [...map.entries()]
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [dayItems]);
+
+  // Vertical scale: 1 minute = pxPerMin. Window spans the earliest start to
+  // the latest end across the day (fallback 8:00–20:00).
+  const pxPerMin = 1.1;
+  const starts = dayItems.map((r) => minuteOfDayUtc(r.startTime));
+  const ends = dayItems.map((r) => minuteOfDayUtc(r.endTime));
+  const dayStartMin = Math.min(8 * 60, ...(starts.length ? starts : [8 * 60]));
+  const dayEndMin = Math.max(20 * 60, ...(ends.length ? ends : [20 * 60]));
+  const totalMin = dayEndMin - dayStartMin;
+  const hourLines: number[] = [];
+  for (let m = Math.ceil(dayStartMin / 60) * 60; m <= dayEndMin; m += 60) {
+    hourLines.push(m);
+  }
+
+  function hourLabel(min: number): string {
+    const h = Math.floor(min / 60);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const hh = h % 12 === 0 ? 12 : h % 12;
+    return `${hh} ${ampm}`;
+  }
+
+  return (
+    <Card>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold text-slate-900">
+          Timetable — {fmtDate(`${date}T00:00:00.000Z`)}
+        </h2>
+        <input
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 outline-none focus:border-[var(--accent)]"
+        />
+      </div>
+
+      {resources.length === 0 ? (
+        <p className="py-10 text-center text-sm text-slate-400">
+          No reservations on this day.
+        </p>
+      ) : (
+        <div className="-mx-5 overflow-x-auto px-5">
+          <div className="flex min-w-[520px]">
+            {/* Time gutter */}
+            <div
+              className="relative w-14 shrink-0"
+              style={{ height: totalMin * pxPerMin }}
+            >
+              {hourLines.map((m) => (
+                <div
+                  key={m}
+                  className="absolute right-1 -translate-y-1/2 text-[11px] text-slate-400"
+                  style={{ top: (m - dayStartMin) * pxPerMin }}
+                >
+                  {hourLabel(m)}
+                </div>
+              ))}
+            </div>
+
+            {/* Resource columns */}
+            <div className="flex flex-1 gap-2">
+              {resources.map((res) => {
+                const items = dayItems.filter((r) => r.resource.id === res.id);
+                return (
+                  <div key={res.id} className="min-w-[120px] flex-1">
+                    <p className="mb-1 truncate text-center text-xs font-semibold text-slate-600">
+                      {res.name}
+                    </p>
+                    <div
+                      className="relative rounded-lg border border-slate-100 bg-slate-50/50"
+                      style={{ height: totalMin * pxPerMin }}
+                    >
+                      {/* hour gridlines */}
+                      {hourLines.map((m) => (
+                        <div
+                          key={m}
+                          className="absolute left-0 right-0 border-t border-slate-100"
+                          style={{ top: (m - dayStartMin) * pxPerMin }}
+                        />
+                      ))}
+                      {items.map((r) => {
+                        const top =
+                          (minuteOfDayUtc(r.startTime) - dayStartMin) *
+                          pxPerMin;
+                        const h =
+                          (minuteOfDayUtc(r.endTime) -
+                            minuteOfDayUtc(r.startTime)) *
+                          pxPerMin;
+                        const conflict = conflictsFor(r).length > 0;
+                        const booked = r.status === 'BOOKED';
+                        return (
+                          <button
+                            key={r.id}
+                            onClick={() => onOpen(r.id)}
+                            title={`${customerLabel(r)} · ${fmtTime(r.startTime)}`}
+                            className={`absolute inset-x-1 overflow-hidden rounded-md px-2 py-1 text-left text-[11px] leading-tight transition hover:opacity-90 ${
+                              booked
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-amber-100 text-amber-800'
+                            } ${conflict ? 'ring-2 ring-red-400' : ''}`}
+                            style={{ top, height: Math.max(h, 18) }}
+                          >
+                            <span className="block truncate font-semibold">
+                              {customerLabel(r)}
+                            </span>
+                            <span className="block truncate opacity-80">
+                              {fmtTime(r.startTime)}
+                              {conflict ? ' · ⚠' : ''}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Legend */}
+          <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-500">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-3 w-3 rounded bg-emerald-100 ring-1 ring-emerald-200" />
+              Confirmed
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-3 w-3 rounded bg-amber-100 ring-1 ring-amber-200" />
+              Pending
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-3 w-3 rounded ring-2 ring-red-400" />
+              Time conflict
+            </span>
+          </div>
+        </div>
+      )}
     </Card>
   );
 }

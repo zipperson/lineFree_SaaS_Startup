@@ -275,6 +275,8 @@ export class ReservationService {
         resource: { select: { id: true, name: true } },
         customer: { select: { id: true, name: true, phone: true } },
       },
+      // endTime is included by default (no `select`), so the timetable can
+      // render each reservation as a block.
     });
   }
 
