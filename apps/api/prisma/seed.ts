@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import * as bcrypt from 'bcryptjs';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
+import { slugifyName } from '../src/common/slug.js';
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL,
@@ -88,6 +89,7 @@ async function main() {
   const clinic = await prisma.business.create({
     data: {
       name: 'Sunrise Medical Clinic',
+      slug: slugifyName('Sunrise Medical Clinic'),
       description: 'Walk-in clinic with digital queuing.',
       address: 'Fuente Osmeña Circle, Cebu City, Cebu',
       phone: '+63 32 255 1234',
@@ -172,6 +174,7 @@ async function main() {
   const venue = await prisma.business.create({
     data: {
       name: 'Ace Pickleball Courts',
+      slug: slugifyName('Ace Pickleball Courts'),
       description: 'Book a court by the hour.',
       address: 'Cebu IT Park, Lahug, Cebu City, Cebu',
       phone: '+63 32 231 7788',
@@ -325,6 +328,7 @@ async function main() {
     const biz = await prisma.business.create({
       data: {
         name: d.name,
+        slug: slugifyName(d.name),
         description: d.description,
         address: d.address,
         category: d.category,
@@ -383,6 +387,7 @@ async function main() {
   const terminal = await prisma.business.create({
     data: {
       name: 'Ayala Terminal Commute Hub',
+      slug: slugifyName('Ayala Terminal Commute Hub'),
       description:
         'Public transport queue hub at the Ayala Center Cebu terminal. '
         + 'Line up by route code for buses and modern jeepneys to your destination.',

@@ -37,6 +37,7 @@ export type BusinessSumAggregateOutputType = {
 export type BusinessMinAggregateOutputType = {
   id: string | null
   name: string | null
+  slug: string | null
   description: string | null
   address: string | null
   phone: string | null
@@ -53,6 +54,7 @@ export type BusinessMinAggregateOutputType = {
 export type BusinessMaxAggregateOutputType = {
   id: string | null
   name: string | null
+  slug: string | null
   description: string | null
   address: string | null
   phone: string | null
@@ -69,6 +71,7 @@ export type BusinessMaxAggregateOutputType = {
 export type BusinessCountAggregateOutputType = {
   id: number
   name: number
+  slug: number
   description: number
   address: number
   phone: number
@@ -95,6 +98,7 @@ export type BusinessSumAggregateInputType = {
 export type BusinessMinAggregateInputType = {
   id?: true
   name?: true
+  slug?: true
   description?: true
   address?: true
   phone?: true
@@ -111,6 +115,7 @@ export type BusinessMinAggregateInputType = {
 export type BusinessMaxAggregateInputType = {
   id?: true
   name?: true
+  slug?: true
   description?: true
   address?: true
   phone?: true
@@ -127,6 +132,7 @@ export type BusinessMaxAggregateInputType = {
 export type BusinessCountAggregateInputType = {
   id?: true
   name?: true
+  slug?: true
   description?: true
   address?: true
   phone?: true
@@ -230,6 +236,7 @@ export type BusinessGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 export type BusinessGroupByOutputType = {
   id: string
   name: string
+  slug: string
   description: string | null
   address: string | null
   phone: string | null
@@ -269,6 +276,7 @@ export type BusinessWhereInput = {
   NOT?: Prisma.BusinessWhereInput | Prisma.BusinessWhereInput[]
   id?: Prisma.StringFilter<"Business"> | string
   name?: Prisma.StringFilter<"Business"> | string
+  slug?: Prisma.StringFilter<"Business"> | string
   description?: Prisma.StringNullableFilter<"Business"> | string | null
   address?: Prisma.StringNullableFilter<"Business"> | string | null
   phone?: Prisma.StringNullableFilter<"Business"> | string | null
@@ -296,6 +304,7 @@ export type BusinessWhereInput = {
 export type BusinessOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -322,6 +331,7 @@ export type BusinessOrderByWithRelationInput = {
 
 export type BusinessWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  slug?: string
   AND?: Prisma.BusinessWhereInput | Prisma.BusinessWhereInput[]
   OR?: Prisma.BusinessWhereInput[]
   NOT?: Prisma.BusinessWhereInput | Prisma.BusinessWhereInput[]
@@ -348,11 +358,12 @@ export type BusinessWhereUniqueInput = Prisma.AtLeast<{
   hours?: Prisma.BusinessHoursListRelationFilter
   activityLogs?: Prisma.ActivityLogListRelationFilter
   favorites?: Prisma.FavoriteListRelationFilter
-}, "id">
+}, "id" | "slug">
 
 export type BusinessOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -377,6 +388,7 @@ export type BusinessScalarWhereWithAggregatesInput = {
   NOT?: Prisma.BusinessScalarWhereWithAggregatesInput | Prisma.BusinessScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Business"> | string
   name?: Prisma.StringWithAggregatesFilter<"Business"> | string
+  slug?: Prisma.StringWithAggregatesFilter<"Business"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Business"> | string | null
   address?: Prisma.StringNullableWithAggregatesFilter<"Business"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"Business"> | string | null
@@ -393,6 +405,7 @@ export type BusinessScalarWhereWithAggregatesInput = {
 export type BusinessCreateInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -420,6 +433,7 @@ export type BusinessCreateInput = {
 export type BusinessUncheckedCreateInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -447,6 +461,7 @@ export type BusinessUncheckedCreateInput = {
 export type BusinessUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -474,6 +489,7 @@ export type BusinessUpdateInput = {
 export type BusinessUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -501,6 +517,7 @@ export type BusinessUncheckedUpdateInput = {
 export type BusinessCreateManyInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -517,6 +534,7 @@ export type BusinessCreateManyInput = {
 export type BusinessUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -533,6 +551,7 @@ export type BusinessUpdateManyMutationInput = {
 export type BusinessUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -549,6 +568,7 @@ export type BusinessUncheckedUpdateManyInput = {
 export type BusinessCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   address?: Prisma.SortOrder
   phone?: Prisma.SortOrder
@@ -569,6 +589,7 @@ export type BusinessAvgOrderByAggregateInput = {
 export type BusinessMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   address?: Prisma.SortOrder
   phone?: Prisma.SortOrder
@@ -585,6 +606,7 @@ export type BusinessMaxOrderByAggregateInput = {
 export type BusinessMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   address?: Prisma.SortOrder
   phone?: Prisma.SortOrder
@@ -788,6 +810,7 @@ export type BusinessUpdateOneRequiredWithoutActivityLogsNestedInput = {
 export type BusinessCreateWithoutBranchesInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -814,6 +837,7 @@ export type BusinessCreateWithoutBranchesInput = {
 export type BusinessUncheckedCreateWithoutBranchesInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -856,6 +880,7 @@ export type BusinessUpdateToOneWithWhereWithoutBranchesInput = {
 export type BusinessUpdateWithoutBranchesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -882,6 +907,7 @@ export type BusinessUpdateWithoutBranchesInput = {
 export type BusinessUncheckedUpdateWithoutBranchesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -908,6 +934,7 @@ export type BusinessUncheckedUpdateWithoutBranchesInput = {
 export type BusinessCreateWithoutHoursInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -934,6 +961,7 @@ export type BusinessCreateWithoutHoursInput = {
 export type BusinessUncheckedCreateWithoutHoursInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -976,6 +1004,7 @@ export type BusinessUpdateToOneWithWhereWithoutHoursInput = {
 export type BusinessUpdateWithoutHoursInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1002,6 +1031,7 @@ export type BusinessUpdateWithoutHoursInput = {
 export type BusinessUncheckedUpdateWithoutHoursInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1028,6 +1058,7 @@ export type BusinessUncheckedUpdateWithoutHoursInput = {
 export type BusinessCreateWithoutStaffInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1054,6 +1085,7 @@ export type BusinessCreateWithoutStaffInput = {
 export type BusinessUncheckedCreateWithoutStaffInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1096,6 +1128,7 @@ export type BusinessUpdateToOneWithWhereWithoutStaffInput = {
 export type BusinessUpdateWithoutStaffInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1122,6 +1155,7 @@ export type BusinessUpdateWithoutStaffInput = {
 export type BusinessUncheckedUpdateWithoutStaffInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1148,6 +1182,7 @@ export type BusinessUncheckedUpdateWithoutStaffInput = {
 export type BusinessCreateWithoutFavoritesInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1174,6 +1209,7 @@ export type BusinessCreateWithoutFavoritesInput = {
 export type BusinessUncheckedCreateWithoutFavoritesInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1216,6 +1252,7 @@ export type BusinessUpdateToOneWithWhereWithoutFavoritesInput = {
 export type BusinessUpdateWithoutFavoritesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1242,6 +1279,7 @@ export type BusinessUpdateWithoutFavoritesInput = {
 export type BusinessUncheckedUpdateWithoutFavoritesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1268,6 +1306,7 @@ export type BusinessUncheckedUpdateWithoutFavoritesInput = {
 export type BusinessCreateWithoutServicesInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1294,6 +1333,7 @@ export type BusinessCreateWithoutServicesInput = {
 export type BusinessUncheckedCreateWithoutServicesInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1336,6 +1376,7 @@ export type BusinessUpdateToOneWithWhereWithoutServicesInput = {
 export type BusinessUpdateWithoutServicesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1362,6 +1403,7 @@ export type BusinessUpdateWithoutServicesInput = {
 export type BusinessUncheckedUpdateWithoutServicesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1388,6 +1430,7 @@ export type BusinessUncheckedUpdateWithoutServicesInput = {
 export type BusinessCreateWithoutQueuesInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1414,6 +1457,7 @@ export type BusinessCreateWithoutQueuesInput = {
 export type BusinessUncheckedCreateWithoutQueuesInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1456,6 +1500,7 @@ export type BusinessUpdateToOneWithWhereWithoutQueuesInput = {
 export type BusinessUpdateWithoutQueuesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1482,6 +1527,7 @@ export type BusinessUpdateWithoutQueuesInput = {
 export type BusinessUncheckedUpdateWithoutQueuesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1508,6 +1554,7 @@ export type BusinessUncheckedUpdateWithoutQueuesInput = {
 export type BusinessCreateWithoutTicketsInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1534,6 +1581,7 @@ export type BusinessCreateWithoutTicketsInput = {
 export type BusinessUncheckedCreateWithoutTicketsInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1576,6 +1624,7 @@ export type BusinessUpdateToOneWithWhereWithoutTicketsInput = {
 export type BusinessUpdateWithoutTicketsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1602,6 +1651,7 @@ export type BusinessUpdateWithoutTicketsInput = {
 export type BusinessUncheckedUpdateWithoutTicketsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1628,6 +1678,7 @@ export type BusinessUncheckedUpdateWithoutTicketsInput = {
 export type BusinessCreateWithoutResourcesInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1654,6 +1705,7 @@ export type BusinessCreateWithoutResourcesInput = {
 export type BusinessUncheckedCreateWithoutResourcesInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1696,6 +1748,7 @@ export type BusinessUpdateToOneWithWhereWithoutResourcesInput = {
 export type BusinessUpdateWithoutResourcesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1722,6 +1775,7 @@ export type BusinessUpdateWithoutResourcesInput = {
 export type BusinessUncheckedUpdateWithoutResourcesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1748,6 +1802,7 @@ export type BusinessUncheckedUpdateWithoutResourcesInput = {
 export type BusinessCreateWithoutReservationsInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1774,6 +1829,7 @@ export type BusinessCreateWithoutReservationsInput = {
 export type BusinessUncheckedCreateWithoutReservationsInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1816,6 +1872,7 @@ export type BusinessUpdateToOneWithWhereWithoutReservationsInput = {
 export type BusinessUpdateWithoutReservationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1842,6 +1899,7 @@ export type BusinessUpdateWithoutReservationsInput = {
 export type BusinessUncheckedUpdateWithoutReservationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1868,6 +1926,7 @@ export type BusinessUncheckedUpdateWithoutReservationsInput = {
 export type BusinessCreateWithoutComplaintsInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1894,6 +1953,7 @@ export type BusinessCreateWithoutComplaintsInput = {
 export type BusinessUncheckedCreateWithoutComplaintsInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -1936,6 +1996,7 @@ export type BusinessUpdateToOneWithWhereWithoutComplaintsInput = {
 export type BusinessUpdateWithoutComplaintsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1962,6 +2023,7 @@ export type BusinessUpdateWithoutComplaintsInput = {
 export type BusinessUncheckedUpdateWithoutComplaintsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1988,6 +2050,7 @@ export type BusinessUncheckedUpdateWithoutComplaintsInput = {
 export type BusinessCreateWithoutActivityLogsInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -2014,6 +2077,7 @@ export type BusinessCreateWithoutActivityLogsInput = {
 export type BusinessUncheckedCreateWithoutActivityLogsInput = {
   id?: string
   name: string
+  slug: string
   description?: string | null
   address?: string | null
   phone?: string | null
@@ -2056,6 +2120,7 @@ export type BusinessUpdateToOneWithWhereWithoutActivityLogsInput = {
 export type BusinessUpdateWithoutActivityLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2082,6 +2147,7 @@ export type BusinessUpdateWithoutActivityLogsInput = {
 export type BusinessUncheckedUpdateWithoutActivityLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2229,6 +2295,7 @@ export type BusinessCountOutputTypeCountFavoritesArgs<ExtArgs extends runtime.Ty
 export type BusinessSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
+  slug?: boolean
   description?: boolean
   address?: boolean
   phone?: boolean
@@ -2257,6 +2324,7 @@ export type BusinessSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type BusinessSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
+  slug?: boolean
   description?: boolean
   address?: boolean
   phone?: boolean
@@ -2273,6 +2341,7 @@ export type BusinessSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 export type BusinessSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
+  slug?: boolean
   description?: boolean
   address?: boolean
   phone?: boolean
@@ -2289,6 +2358,7 @@ export type BusinessSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 export type BusinessSelectScalar = {
   id?: boolean
   name?: boolean
+  slug?: boolean
   description?: boolean
   address?: boolean
   phone?: boolean
@@ -2302,7 +2372,7 @@ export type BusinessSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BusinessOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "address" | "phone" | "logoUrl" | "category" | "rating" | "imageUrl" | "verified" | "manuallyClosed" | "createdAt" | "updatedAt", ExtArgs["result"]["business"]>
+export type BusinessOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "address" | "phone" | "logoUrl" | "category" | "rating" | "imageUrl" | "verified" | "manuallyClosed" | "createdAt" | "updatedAt", ExtArgs["result"]["business"]>
 export type BusinessInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branches?: boolean | Prisma.Business$branchesArgs<ExtArgs>
   staff?: boolean | Prisma.Business$staffArgs<ExtArgs>
@@ -2338,6 +2408,7 @@ export type $BusinessPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
+    slug: string
     description: string | null
     address: string | null
     phone: string | null
@@ -2785,6 +2856,7 @@ export interface Prisma__BusinessClient<T, Null = never, ExtArgs extends runtime
 export interface BusinessFieldRefs {
   readonly id: Prisma.FieldRef<"Business", 'String'>
   readonly name: Prisma.FieldRef<"Business", 'String'>
+  readonly slug: Prisma.FieldRef<"Business", 'String'>
   readonly description: Prisma.FieldRef<"Business", 'String'>
   readonly address: Prisma.FieldRef<"Business", 'String'>
   readonly phone: Prisma.FieldRef<"Business", 'String'>

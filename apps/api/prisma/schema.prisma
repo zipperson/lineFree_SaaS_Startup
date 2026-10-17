@@ -51,6 +51,10 @@ enum ComplaintStatus {
 model Business {
   id          String   @id @default(cuid())
   name        String
+  // Frozen, URL-safe public handle (e.g. "juans-barbershop"). Generated once
+  // at signup from the name and never changed on rename, so shared links
+  // (Google Maps / Facebook) remain stable. Used by the public /b/[slug] page.
+  slug        String   @unique
   description String?
   address     String?
   phone       String?

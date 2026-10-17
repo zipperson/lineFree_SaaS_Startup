@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { OtpService } from './otp/otp.service.js';
 import { MailService } from './mail/mail.service.js';
 import { TokenService, type TokenPair } from './token.service.js';
+import { allocateUniqueSlug } from '../common/slug.js';
 import type {
   CustomerJwtPayload,
   StaffJwtPayload,
@@ -89,8 +90,17 @@ export class AuthService {
 
     // Create the brand, its primary branch, and the owner account together.
     const { staff } = await this.prisma.$transaction(async (tx) => {
+      const businessName = input.businessName.trim();
+      // Allocate a frozen, URL-safe public slug (checked against the tx so
+      // concurrent signups don't collide; the @unique constraint is the final
+      // backstop). Never regenerated on later renames.
+      const slug = await allocateUniqueSlug(
+        businessName,
+        async (candidate) =>
+          (await tx.business.count({ where: { slug: candidate } })) > 0,
+      );
       const business = await tx.business.create({
-        data: { name: input.businessName.trim() },
+        data: { name: businessName, slug },
       });
       await tx.branch.create({
         data: {
