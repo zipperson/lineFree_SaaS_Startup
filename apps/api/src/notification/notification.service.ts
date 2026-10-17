@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { cert, initializeApp, type App } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { WebPushService } from './web-push.service.js';
 
 export interface PushMessage {
   title: string;
@@ -23,7 +24,10 @@ export class NotificationService implements OnModuleInit {
   private app: App | null = null;
   private enabled = false;
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly webPush: WebPushService,
+  ) {}
 
   onModuleInit(): void {
     // Two ways to provide the Firebase service account:
@@ -78,8 +82,16 @@ export class NotificationService implements OnModuleInit {
     });
   }
 
-  /** Send a push to a customer by id. No-ops safely if disabled / no token. */
+  /**
+   * Send a push to a customer by id across every channel they have: FCM (the
+   * mobile app) AND Web Push (the no-app browser flow). No-ops safely per
+   * channel if that channel is disabled or the customer has no token/sub.
+   * Returns whether the FCM leg sent (kept for back-compat callers).
+   */
   async sendToCustomer(customerId: string, msg: PushMessage): Promise<boolean> {
+    // Fan out to the browser subscription(s) too — independent of FCM.
+    void this.webPush.sendToCustomer(customerId, msg);
+
     const customer = await this.prisma.customer.findUnique({
       where: { id: customerId },
       select: { fcmToken: true },

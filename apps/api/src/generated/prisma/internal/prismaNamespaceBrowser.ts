@@ -60,6 +60,7 @@ export const ModelName = {
   PasswordResetToken: 'PasswordResetToken',
   OtpCode: 'OtpCode',
   Customer: 'Customer',
+  WebPushSubscription: 'WebPushSubscription',
   Favorite: 'Favorite',
   Service: 'Service',
   Queue: 'Queue',
@@ -213,6 +214,18 @@ export const CustomerScalarFieldEnum = {
 } as const
 
 export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
+
+
+export const WebPushSubscriptionScalarFieldEnum = {
+  id: 'id',
+  endpoint: 'endpoint',
+  p256dh: 'p256dh',
+  auth: 'auth',
+  createdAt: 'createdAt',
+  customerId: 'customerId'
+} as const
+
+export type WebPushSubscriptionScalarFieldEnum = (typeof WebPushSubscriptionScalarFieldEnum)[keyof typeof WebPushSubscriptionScalarFieldEnum]
 
 
 export const FavoriteScalarFieldEnum = {

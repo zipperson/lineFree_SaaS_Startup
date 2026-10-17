@@ -242,6 +242,24 @@ model Customer {
   reservations Reservation[]
   complaints   Complaint[]
   favorites    Favorite[]
+  webPushSubscriptions WebPushSubscription[]
+}
+
+// A browser Web Push subscription for a customer (for the no-app web flow).
+// One customer may have several (different browsers/devices). Stored so the
+// server can push "it's your turn" / "reservation accepted" even when the
+// customer's tab is closed.
+model WebPushSubscription {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
 }
 
 // A customer's favorited business (shown in the mobile Favorites view).

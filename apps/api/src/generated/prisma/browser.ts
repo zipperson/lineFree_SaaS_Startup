@@ -63,6 +63,11 @@ export type OtpCode = Prisma.OtpCodeModel
  */
 export type Customer = Prisma.CustomerModel
 /**
+ * Model WebPushSubscription
+ * 
+ */
+export type WebPushSubscription = Prisma.WebPushSubscriptionModel
+/**
  * Model Favorite
  * 
  */

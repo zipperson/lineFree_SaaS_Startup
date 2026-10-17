@@ -252,6 +252,7 @@ export type CustomerWhereInput = {
   reservations?: Prisma.ReservationListRelationFilter
   complaints?: Prisma.ComplaintListRelationFilter
   favorites?: Prisma.FavoriteListRelationFilter
+  webPushSubscriptions?: Prisma.WebPushSubscriptionListRelationFilter
 }
 
 export type CustomerOrderByWithRelationInput = {
@@ -268,6 +269,7 @@ export type CustomerOrderByWithRelationInput = {
   reservations?: Prisma.ReservationOrderByRelationAggregateInput
   complaints?: Prisma.ComplaintOrderByRelationAggregateInput
   favorites?: Prisma.FavoriteOrderByRelationAggregateInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionOrderByRelationAggregateInput
 }
 
 export type CustomerWhereUniqueInput = Prisma.AtLeast<{
@@ -287,6 +289,7 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   reservations?: Prisma.ReservationListRelationFilter
   complaints?: Prisma.ComplaintListRelationFilter
   favorites?: Prisma.FavoriteListRelationFilter
+  webPushSubscriptions?: Prisma.WebPushSubscriptionListRelationFilter
 }, "id" | "phone">
 
 export type CustomerOrderByWithAggregationInput = {
@@ -335,6 +338,7 @@ export type CustomerCreateInput = {
   reservations?: Prisma.ReservationCreateNestedManyWithoutCustomerInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutCustomerInput
   favorites?: Prisma.FavoriteCreateNestedManyWithoutCustomerInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateInput = {
@@ -351,6 +355,7 @@ export type CustomerUncheckedCreateInput = {
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutCustomerInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutCustomerInput
   favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutCustomerInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUpdateInput = {
@@ -367,6 +372,7 @@ export type CustomerUpdateInput = {
   reservations?: Prisma.ReservationUpdateManyWithoutCustomerNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutCustomerNestedInput
   favorites?: Prisma.FavoriteUpdateManyWithoutCustomerNestedInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateInput = {
@@ -383,6 +389,7 @@ export type CustomerUncheckedUpdateInput = {
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutCustomerNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutCustomerNestedInput
   favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutCustomerNestedInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateManyInput = {
@@ -475,6 +482,20 @@ export type CustomerNullableScalarRelationFilter = {
   isNot?: Prisma.CustomerWhereInput | null
 }
 
+export type CustomerCreateNestedOneWithoutWebPushSubscriptionsInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutWebPushSubscriptionsInput, Prisma.CustomerUncheckedCreateWithoutWebPushSubscriptionsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutWebPushSubscriptionsInput
+  connect?: Prisma.CustomerWhereUniqueInput
+}
+
+export type CustomerUpdateOneRequiredWithoutWebPushSubscriptionsNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutWebPushSubscriptionsInput, Prisma.CustomerUncheckedCreateWithoutWebPushSubscriptionsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutWebPushSubscriptionsInput
+  upsert?: Prisma.CustomerUpsertWithoutWebPushSubscriptionsInput
+  connect?: Prisma.CustomerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutWebPushSubscriptionsInput, Prisma.CustomerUpdateWithoutWebPushSubscriptionsInput>, Prisma.CustomerUncheckedUpdateWithoutWebPushSubscriptionsInput>
+}
+
 export type CustomerCreateNestedOneWithoutFavoritesInput = {
   create?: Prisma.XOR<Prisma.CustomerCreateWithoutFavoritesInput, Prisma.CustomerUncheckedCreateWithoutFavoritesInput>
   connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutFavoritesInput
@@ -535,6 +556,86 @@ export type CustomerUpdateOneWithoutComplaintsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutComplaintsInput, Prisma.CustomerUpdateWithoutComplaintsInput>, Prisma.CustomerUncheckedUpdateWithoutComplaintsInput>
 }
 
+export type CustomerCreateWithoutWebPushSubscriptionsInput = {
+  id?: string
+  phone: string
+  name?: string | null
+  fcmToken?: string | null
+  aiActionsUsed?: number
+  aiActionsDate?: Date | string | null
+  aiUnlimited?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tickets?: Prisma.TicketCreateNestedManyWithoutCustomerInput
+  reservations?: Prisma.ReservationCreateNestedManyWithoutCustomerInput
+  complaints?: Prisma.ComplaintCreateNestedManyWithoutCustomerInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerUncheckedCreateWithoutWebPushSubscriptionsInput = {
+  id?: string
+  phone: string
+  name?: string | null
+  fcmToken?: string | null
+  aiActionsUsed?: number
+  aiActionsDate?: Date | string | null
+  aiUnlimited?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCustomerInput
+  reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutCustomerInput
+  complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutCustomerInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerCreateOrConnectWithoutWebPushSubscriptionsInput = {
+  where: Prisma.CustomerWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutWebPushSubscriptionsInput, Prisma.CustomerUncheckedCreateWithoutWebPushSubscriptionsInput>
+}
+
+export type CustomerUpsertWithoutWebPushSubscriptionsInput = {
+  update: Prisma.XOR<Prisma.CustomerUpdateWithoutWebPushSubscriptionsInput, Prisma.CustomerUncheckedUpdateWithoutWebPushSubscriptionsInput>
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutWebPushSubscriptionsInput, Prisma.CustomerUncheckedCreateWithoutWebPushSubscriptionsInput>
+  where?: Prisma.CustomerWhereInput
+}
+
+export type CustomerUpdateToOneWithWhereWithoutWebPushSubscriptionsInput = {
+  where?: Prisma.CustomerWhereInput
+  data: Prisma.XOR<Prisma.CustomerUpdateWithoutWebPushSubscriptionsInput, Prisma.CustomerUncheckedUpdateWithoutWebPushSubscriptionsInput>
+}
+
+export type CustomerUpdateWithoutWebPushSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiActionsUsed?: Prisma.IntFieldUpdateOperationsInput | number
+  aiActionsDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiUnlimited?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tickets?: Prisma.TicketUpdateManyWithoutCustomerNestedInput
+  reservations?: Prisma.ReservationUpdateManyWithoutCustomerNestedInput
+  complaints?: Prisma.ComplaintUpdateManyWithoutCustomerNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerUncheckedUpdateWithoutWebPushSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fcmToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiActionsUsed?: Prisma.IntFieldUpdateOperationsInput | number
+  aiActionsDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  aiUnlimited?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tickets?: Prisma.TicketUncheckedUpdateManyWithoutCustomerNestedInput
+  reservations?: Prisma.ReservationUncheckedUpdateManyWithoutCustomerNestedInput
+  complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutCustomerNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutCustomerNestedInput
+}
+
 export type CustomerCreateWithoutFavoritesInput = {
   id?: string
   phone: string
@@ -548,6 +649,7 @@ export type CustomerCreateWithoutFavoritesInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutCustomerInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutCustomerInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutCustomerInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutFavoritesInput = {
@@ -563,6 +665,7 @@ export type CustomerUncheckedCreateWithoutFavoritesInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCustomerInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutCustomerInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutCustomerInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutFavoritesInput = {
@@ -594,6 +697,7 @@ export type CustomerUpdateWithoutFavoritesInput = {
   tickets?: Prisma.TicketUpdateManyWithoutCustomerNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutCustomerNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutCustomerNestedInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutFavoritesInput = {
@@ -609,6 +713,7 @@ export type CustomerUncheckedUpdateWithoutFavoritesInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutCustomerNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutCustomerNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutCustomerNestedInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutTicketsInput = {
@@ -624,6 +729,7 @@ export type CustomerCreateWithoutTicketsInput = {
   reservations?: Prisma.ReservationCreateNestedManyWithoutCustomerInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutCustomerInput
   favorites?: Prisma.FavoriteCreateNestedManyWithoutCustomerInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutTicketsInput = {
@@ -639,6 +745,7 @@ export type CustomerUncheckedCreateWithoutTicketsInput = {
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutCustomerInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutCustomerInput
   favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutCustomerInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutTicketsInput = {
@@ -670,6 +777,7 @@ export type CustomerUpdateWithoutTicketsInput = {
   reservations?: Prisma.ReservationUpdateManyWithoutCustomerNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutCustomerNestedInput
   favorites?: Prisma.FavoriteUpdateManyWithoutCustomerNestedInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutTicketsInput = {
@@ -685,6 +793,7 @@ export type CustomerUncheckedUpdateWithoutTicketsInput = {
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutCustomerNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutCustomerNestedInput
   favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutCustomerNestedInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutReservationsInput = {
@@ -700,6 +809,7 @@ export type CustomerCreateWithoutReservationsInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutCustomerInput
   complaints?: Prisma.ComplaintCreateNestedManyWithoutCustomerInput
   favorites?: Prisma.FavoriteCreateNestedManyWithoutCustomerInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutReservationsInput = {
@@ -715,6 +825,7 @@ export type CustomerUncheckedCreateWithoutReservationsInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCustomerInput
   complaints?: Prisma.ComplaintUncheckedCreateNestedManyWithoutCustomerInput
   favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutCustomerInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutReservationsInput = {
@@ -746,6 +857,7 @@ export type CustomerUpdateWithoutReservationsInput = {
   tickets?: Prisma.TicketUpdateManyWithoutCustomerNestedInput
   complaints?: Prisma.ComplaintUpdateManyWithoutCustomerNestedInput
   favorites?: Prisma.FavoriteUpdateManyWithoutCustomerNestedInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutReservationsInput = {
@@ -761,6 +873,7 @@ export type CustomerUncheckedUpdateWithoutReservationsInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutCustomerNestedInput
   complaints?: Prisma.ComplaintUncheckedUpdateManyWithoutCustomerNestedInput
   favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutCustomerNestedInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutComplaintsInput = {
@@ -776,6 +889,7 @@ export type CustomerCreateWithoutComplaintsInput = {
   tickets?: Prisma.TicketCreateNestedManyWithoutCustomerInput
   reservations?: Prisma.ReservationCreateNestedManyWithoutCustomerInput
   favorites?: Prisma.FavoriteCreateNestedManyWithoutCustomerInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutComplaintsInput = {
@@ -791,6 +905,7 @@ export type CustomerUncheckedCreateWithoutComplaintsInput = {
   tickets?: Prisma.TicketUncheckedCreateNestedManyWithoutCustomerInput
   reservations?: Prisma.ReservationUncheckedCreateNestedManyWithoutCustomerInput
   favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutCustomerInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutComplaintsInput = {
@@ -822,6 +937,7 @@ export type CustomerUpdateWithoutComplaintsInput = {
   tickets?: Prisma.TicketUpdateManyWithoutCustomerNestedInput
   reservations?: Prisma.ReservationUpdateManyWithoutCustomerNestedInput
   favorites?: Prisma.FavoriteUpdateManyWithoutCustomerNestedInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutComplaintsInput = {
@@ -837,6 +953,7 @@ export type CustomerUncheckedUpdateWithoutComplaintsInput = {
   tickets?: Prisma.TicketUncheckedUpdateManyWithoutCustomerNestedInput
   reservations?: Prisma.ReservationUncheckedUpdateManyWithoutCustomerNestedInput
   favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutCustomerNestedInput
+  webPushSubscriptions?: Prisma.WebPushSubscriptionUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 
@@ -849,6 +966,7 @@ export type CustomerCountOutputType = {
   reservations: number
   complaints: number
   favorites: number
+  webPushSubscriptions: number
 }
 
 export type CustomerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -856,6 +974,7 @@ export type CustomerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   reservations?: boolean | CustomerCountOutputTypeCountReservationsArgs
   complaints?: boolean | CustomerCountOutputTypeCountComplaintsArgs
   favorites?: boolean | CustomerCountOutputTypeCountFavoritesArgs
+  webPushSubscriptions?: boolean | CustomerCountOutputTypeCountWebPushSubscriptionsArgs
 }
 
 /**
@@ -896,6 +1015,13 @@ export type CustomerCountOutputTypeCountFavoritesArgs<ExtArgs extends runtime.Ty
   where?: Prisma.FavoriteWhereInput
 }
 
+/**
+ * CustomerCountOutputType without action
+ */
+export type CustomerCountOutputTypeCountWebPushSubscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WebPushSubscriptionWhereInput
+}
+
 
 export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -911,6 +1037,7 @@ export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   reservations?: boolean | Prisma.Customer$reservationsArgs<ExtArgs>
   complaints?: boolean | Prisma.Customer$complaintsArgs<ExtArgs>
   favorites?: boolean | Prisma.Customer$favoritesArgs<ExtArgs>
+  webPushSubscriptions?: boolean | Prisma.Customer$webPushSubscriptionsArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["customer"]>
 
@@ -956,6 +1083,7 @@ export type CustomerInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   reservations?: boolean | Prisma.Customer$reservationsArgs<ExtArgs>
   complaints?: boolean | Prisma.Customer$complaintsArgs<ExtArgs>
   favorites?: boolean | Prisma.Customer$favoritesArgs<ExtArgs>
+  webPushSubscriptions?: boolean | Prisma.Customer$webPushSubscriptionsArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CustomerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -968,6 +1096,7 @@ export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     reservations: Prisma.$ReservationPayload<ExtArgs>[]
     complaints: Prisma.$ComplaintPayload<ExtArgs>[]
     favorites: Prisma.$FavoritePayload<ExtArgs>[]
+    webPushSubscriptions: Prisma.$WebPushSubscriptionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1377,6 +1506,7 @@ export interface Prisma__CustomerClient<T, Null = never, ExtArgs extends runtime
   reservations<T extends Prisma.Customer$reservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$reservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   complaints<T extends Prisma.Customer$complaintsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$complaintsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ComplaintPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   favorites<T extends Prisma.Customer$favoritesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$favoritesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FavoritePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  webPushSubscriptions<T extends Prisma.Customer$webPushSubscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$webPushSubscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebPushSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1901,6 +2031,30 @@ export type Customer$favoritesArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.FavoriteScalarFieldEnum | Prisma.FavoriteScalarFieldEnum[]
+}
+
+/**
+ * Customer.webPushSubscriptions
+ */
+export type Customer$webPushSubscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WebPushSubscription
+   */
+  select?: Prisma.WebPushSubscriptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WebPushSubscription
+   */
+  omit?: Prisma.WebPushSubscriptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WebPushSubscriptionInclude<ExtArgs> | null
+  where?: Prisma.WebPushSubscriptionWhereInput
+  orderBy?: Prisma.WebPushSubscriptionOrderByWithRelationInput | Prisma.WebPushSubscriptionOrderByWithRelationInput[]
+  cursor?: Prisma.WebPushSubscriptionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WebPushSubscriptionScalarFieldEnum | Prisma.WebPushSubscriptionScalarFieldEnum[]
 }
 
 /**

@@ -20,6 +20,7 @@ import {
   notificationPermission,
   requestNotificationPermission,
 } from '@/lib/notify';
+import { enableWebPush } from '@/lib/web-push';
 
 type Step = 'loading' | 'landing' | 'phone' | 'otp' | 'joined' | 'invalid';
 
@@ -229,6 +230,12 @@ export default function JoinQueuePage() {
   async function enableNotifications() {
     const perm = await requestNotificationPermission();
     setNotifPerm(perm);
+    // Also set up real background Web Push so the alert fires even when this
+    // tab is closed. No-ops gracefully if the server has no VAPID keys.
+    if (perm === 'granted') {
+      const customerToken = getCustomerToken();
+      if (customerToken) void enableWebPush(customerToken);
+    }
   }
 
   async function cancel() {

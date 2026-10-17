@@ -1,0 +1,17 @@
+{
+  "name": "LineFree",
+  "short_name": "LineFree",
+  "description": "Join queues and book reservations at nearby businesses.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6d4aff",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
