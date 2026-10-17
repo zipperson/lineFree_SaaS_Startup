@@ -14,6 +14,7 @@ export class BrowseService {
   // can attach a computed open/closed `status` (and expose the schedule).
   private static readonly cardSelect = {
     id: true,
+    slug: true,
     name: true,
     description: true,
     address: true,
@@ -70,6 +71,20 @@ export class BrowseService {
   async getBusiness(id: string) {
     const business = await this.prisma.business.findUnique({
       where: { id },
+      select: BrowseService.cardSelect,
+    });
+    if (!business) throw new NotFoundException('Business not found');
+    return BrowseService.withStatus(business);
+  }
+
+  // Public: resolve a business by its frozen slug for the /b/[slug] landing
+  // page. Returns the same card shape (incl. queues/resources/status) as
+  // discovery, but is reachable by direct link regardless of `verified` — so
+  // owners can share and test their link before admin verification. No
+  // customer data is exposed.
+  async getBusinessBySlug(slug: string) {
+    const business = await this.prisma.business.findUnique({
+      where: { slug },
       select: BrowseService.cardSelect,
     });
     if (!business) throw new NotFoundException('Business not found');
