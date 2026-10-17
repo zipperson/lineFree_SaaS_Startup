@@ -159,17 +159,29 @@ tables (FK-safe order) and re-seed the demo data.
 > ⚠️ **Never leave `SEED_RESET=1` set.** The next redeploy would wipe the DB
 > again. It is a one-shot switch: set → run → delete.
 
-### Reset locally via the public proxy URL (one command, no redeploys)
+### The in-Railway method above is the canonical path
 
-1. Postgres service → **Connect / Variables** → copy the **public** URL
-   (`...proxy.rlwy.net:<port>`), making sure it's the right environment's DB.
-2. From `apps/api`:
-   ```powershell
-   $env:DATABASE_URL="<postgres proxy URL>"
-   $env:SEED_RESET="1"
-   npm run db:seed
-   Remove-Item Env:\DATABASE_URL, Env:\SEED_RESET
-   ```
+By default the Postgres service has **no public URL** — only the internal
+`*.railway.internal` host, which is the right posture (DB not exposed to the
+internet). So always seed/reset with the start-command swap above; it runs
+inside Railway where the internal URL resolves.
+
+Note: `prestart:prod` runs `prisma migrate deploy` on every normal deploy, so
+schema migrations apply automatically — you never need a manual migrate step.
+
+### (Optional, NOT recommended) Local reset via a public proxy URL
+
+Only possible if you explicitly enable a **TCP Proxy** on the Postgres service
+(Settings → Networking → TCP Proxy), which exposes the DB publicly. Prefer the
+in-Railway method and leave Postgres internal-only. If you ever do enable it:
+
+```powershell
+# from apps/api, with the proxy URL for the RIGHT environment's DB
+$env:DATABASE_URL="<postgres proxy URL ...proxy.rlwy.net:port>"
+$env:SEED_RESET="1"
+npm run db:seed
+Remove-Item Env:\DATABASE_URL, Env:\SEED_RESET
+```
 
 ### ⚠️ Production
 
