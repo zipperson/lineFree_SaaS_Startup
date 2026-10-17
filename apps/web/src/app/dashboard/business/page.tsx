@@ -16,6 +16,7 @@ import {
   PrimaryButton,
   Reveal,
 } from '@/components/ui';
+import { BusinessLinkCard } from '@/components/business-link-card';
 import { useToast } from '@/lib/toast';
 import type { BusinessProfile } from '@/lib/types';
 
@@ -222,8 +223,15 @@ export default function BusinessProfilePage() {
         </p>
       )}
 
+      {/* Shareable public link */}
+      {profile?.slug && (
+        <Reveal index={0}>
+          <BusinessLinkCard slug={profile.slug} />
+        </Reveal>
+      )}
+
       {/* General info */}
-      <Reveal index={0}>
+      <Reveal index={1}>
       <Card>
         <h2 className="text-lg font-semibold text-slate-900">General Info</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-[120px_1fr]">
@@ -314,7 +322,7 @@ export default function BusinessProfilePage() {
       </Reveal>
 
       {/* Availability (temporary close) */}
-      <Reveal index={1}>
+      <Reveal index={2}>
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -364,7 +372,7 @@ export default function BusinessProfilePage() {
       </Reveal>
 
       {/* Business operating hours */}
-      <Reveal index={2}>
+      <Reveal index={3}>
       <Card>
         <h2 className="text-lg font-semibold text-slate-900">
           Operating Hours

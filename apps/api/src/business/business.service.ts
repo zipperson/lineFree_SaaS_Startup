@@ -20,6 +20,7 @@ export class BusinessService {
       where: { id: businessId },
       select: {
         id: true,
+        slug: true,
         name: true,
         description: true,
         address: true,

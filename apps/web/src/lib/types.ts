@@ -154,6 +154,8 @@ export interface Complaint {
 
 export interface BusinessProfile {
   id: string;
+  // Frozen public handle used for the shareable /b/[slug] link.
+  slug: string;
   name: string;
   description: string | null;
   address: string | null;
