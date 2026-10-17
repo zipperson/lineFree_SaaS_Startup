@@ -28,6 +28,9 @@ export class BusinessService {
         logoUrl: true,
         imageUrl: true,
         manuallyClosed: true,
+        // Admin discovery flag — drives the "appear in customer search"
+        // messaging on the dashboard. Flipped only via the admin backoffice.
+        verified: true,
         hours: {
           select: { dayOfWeek: true, openMinute: true, closeMinute: true },
           orderBy: { dayOfWeek: 'asc' },

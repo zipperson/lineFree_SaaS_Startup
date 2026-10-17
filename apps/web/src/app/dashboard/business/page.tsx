@@ -226,7 +226,7 @@ export default function BusinessProfilePage() {
       {/* Shareable public link */}
       {profile?.slug && (
         <Reveal index={0}>
-          <BusinessLinkCard slug={profile.slug} />
+          <BusinessLinkCard slug={profile.slug} verified={profile.verified} />
         </Reveal>
       )}
 

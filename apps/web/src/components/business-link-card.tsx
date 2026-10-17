@@ -19,7 +19,13 @@ function webOrigin(): string {
  * it, open it, or show a printable QR to put at Google Maps / Facebook / the
  * counter. The slug is frozen, so this link never changes.
  */
-export function BusinessLinkCard({ slug }: { slug: string }) {
+export function BusinessLinkCard({
+  slug,
+  verified,
+}: {
+  slug: string;
+  verified?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
   const [showQr, setShowQr] = useState(false);
 
@@ -71,6 +77,26 @@ export function BusinessLinkCard({ slug }: { slug: string }) {
           >
             Show QR
           </button>
+        </div>
+
+        {/* Discovery status. The share link always works; appearing in the
+            in-app customer search additionally requires LineFree verification
+            (an admin step). */}
+        <div className="mt-3 border-t border-[var(--accent)]/15 pt-3">
+          {verified ? (
+            <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Verified — your business also appears in customer search.
+            </p>
+          ) : (
+            <p className="flex items-start gap-1.5 text-xs text-slate-500">
+              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+              <span>
+                Your share link is live now. You&apos;ll also appear in the
+                in-app customer search once LineFree verifies your business.
+              </span>
+            </p>
+          )}
         </div>
       </div>
 

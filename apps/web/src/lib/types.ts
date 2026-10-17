@@ -156,6 +156,10 @@ export interface BusinessProfile {
   id: string;
   // Frozen public handle used for the shareable /b/[slug] link.
   slug: string;
+  // Admin discovery flag: true once LineFree verifies the business, which is
+  // when it starts appearing in customer search. The share link works either
+  // way.
+  verified?: boolean;
   name: string;
   description: string | null;
   address: string | null;
