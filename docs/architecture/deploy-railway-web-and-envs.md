@@ -128,3 +128,72 @@ Then in a browser at the web URL:
 - Enable + test DB backups on the **prod** Postgres (prod.md Task B5).
 - CI (prod.md Task B3) gates merges into `demo`/`prod` — see `.github/workflows`
   once added.
+
+
+---
+
+## Seeding & resetting a database (on Railway)
+
+The seed (`apps/api/prisma/seed.ts`) is guarded: if the DB already has
+businesses it **skips** unless `SEED_RESET=1`, which makes it wipe all app
+tables (FK-safe order) and re-seed the demo data.
+
+> `railway run npm run db:seed` does NOT run on Railway — it runs locally with
+> Railway's env injected, and the injected `DATABASE_URL` is the **internal**
+> host (`*.railway.internal`), unreachable from your machine. So seeding/reset
+> must run **inside** Railway, or locally against the **public proxy** URL.
+
+### First seed (empty DB) or reset (wipe + reseed) — in-Railway method
+
+1. API service → **Variables**: for a **reset**, add `SEED_RESET=1`
+   (skip this for a first seed of an empty DB).
+2. **Settings → Deploy → Custom Start Command** → `npm run release`
+   (= `prisma migrate deploy && tsx prisma/seed.ts`).
+3. Save → it redeploys and runs. Watch **logs** for `Seeding database...` →
+   `Seeded join tokens for N queues.`
+4. **Revert BOTH:**
+   - Start Command → back to `npm run start:prod`
+   - **Delete the `SEED_RESET` variable** ⚠️
+5. Redeploy; confirm `GET /health` is green.
+
+> ⚠️ **Never leave `SEED_RESET=1` set.** The next redeploy would wipe the DB
+> again. It is a one-shot switch: set → run → delete.
+
+### Reset locally via the public proxy URL (one command, no redeploys)
+
+1. Postgres service → **Connect / Variables** → copy the **public** URL
+   (`...proxy.rlwy.net:<port>`), making sure it's the right environment's DB.
+2. From `apps/api`:
+   ```powershell
+   $env:DATABASE_URL="<postgres proxy URL>"
+   $env:SEED_RESET="1"
+   npm run db:seed
+   Remove-Item Env:\DATABASE_URL, Env:\SEED_RESET
+   ```
+
+### ⚠️ Production
+
+Never leave `SEED_RESET=1` on the prod service, and only reset prod while it has
+**no real customer data**. Once real businesses sign up, recover via a DB
+backup (prod.md Task B5), not a reseed — a reseed destroys their accounts.
+
+---
+
+## Lessons learned (gotchas hit during demo bring-up)
+
+- **Web build failed on Node 18.** Nixpacks defaulted the web service to Node
+  18; Next 16 needs ≥20.9. Fixed by pinning `apps/web/.nvmrc` = `24` + an
+  `engines.node` in `apps/web/package.json`. (The API already had `.nvmrc`.)
+- **Login 500: `"expiresIn" should be a number of seconds or string...`.**
+  Caused by `ACCESS_TOKEN_TTL` being set to an **empty string** on the service —
+  `process.env.ACCESS_TOKEN_TTL ?? '15m'` only catches null/undefined, not `""`,
+  so jsonwebtoken got `expiresIn: ""`. Fix: set `ACCESS_TOKEN_TTL=15m`,
+  `ACCESS_TOKEN_TTL_SECONDS=900`, `REFRESH_TOKEN_TTL_DAYS=30` (or leave them
+  unset entirely — don't set them blank).
+- **API domain 502 right after generating it.** Target port mismatch between the
+  generated domain and the port the app binds. Reconcile: either don't set
+  `PORT` (app uses Railway's injected port) or point the domain's target port at
+  what the app listens on. Web service target port = `3000` (`next start`).
+- **`railway run` is local, not remote.** Repeated here because it bit the seed:
+  it injects remote env into a local process; the internal DB URL won't resolve
+  locally.
