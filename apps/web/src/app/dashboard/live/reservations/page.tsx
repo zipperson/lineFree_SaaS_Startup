@@ -20,6 +20,8 @@ import {
   GhostButton,
   PageHeader,
   PrimaryButton,
+  Reveal,
+  Skeleton,
   StatusPill,
 } from '@/components/ui';
 import { Modal } from '@/components/modal';
@@ -58,6 +60,7 @@ export default function LiveReservationsPage() {
   const businessName = useBusinessName();
   const router = useRouter();
   const [reservations, setReservations] = useState<BusinessReservation[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
@@ -73,7 +76,8 @@ export default function LiveReservationsPage() {
         setError(
           e instanceof ApiError ? e.message : 'Failed to load reservations',
         ),
-      );
+      )
+      .finally(() => setLoaded(true));
   }, []);
 
   useEffect(() => {
@@ -190,18 +194,22 @@ export default function LiveReservationsPage() {
         </p>
       )}
 
-      {view === 'timetable' && (
-        <ReservationTimetable
-          reservations={reservations}
-          conflictsFor={conflictsFor}
-          onOpen={openDetail}
-        />
+      {!loaded && <ReservationsSkeleton />}
+
+      {loaded && view === 'timetable' && (
+        <Reveal>
+          <ReservationTimetable
+            reservations={reservations}
+            conflictsFor={conflictsFor}
+            onOpen={openDetail}
+          />
+        </Reveal>
       )}
 
-      {view === 'list' && (
+      {loaded && view === 'list' && (
         <div className="space-y-6">
       {/* Hero: incoming request + stat cards */}
-      <div className="grid gap-4 md:grid-cols-[1fr_220px_220px]">
+      <Reveal index={0} className="grid gap-4 md:grid-cols-[1fr_220px_220px]">
         <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
@@ -244,9 +252,10 @@ export default function LiveReservationsPage() {
 
         <StatCard label="Pending Requests" value={`${pending.length}`} />
         <StatCard label="Confirmed Upcoming" value={`${booked.length}`} />
-      </div>
+      </Reveal>
 
       {/* Incoming requests (pending) */}
+      <Reveal index={1}>
       <Card>
         <h2 className="mb-4 text-lg font-semibold text-slate-900">
           Incoming Requests ({pending.length})
@@ -327,10 +336,11 @@ export default function LiveReservationsPage() {
           </table>
         </div>
       </Card>
+      </Reveal>
 
       {/* Remaining by resource */}
       {remainingByResource.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Reveal index={2} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {remainingByResource.map(([name, count]) => (
             <Card key={name}>
               <p className="text-sm text-slate-500">{name}</p>
@@ -339,10 +349,11 @@ export default function LiveReservationsPage() {
               </p>
             </Card>
           ))}
-        </div>
+        </Reveal>
       )}
 
       {/* Confirmed reservations */}
+      <Reveal index={3}>
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-slate-900">
@@ -424,6 +435,7 @@ export default function LiveReservationsPage() {
           </table>
         </div>
       </Card>
+      </Reveal>
         </div>
       )}
 
@@ -447,6 +459,41 @@ function StatCard({ label, value }: { label: string; value: string }) {
       <p className="text-sm text-slate-500">{label}</p>
       <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-slate-900">{value}</p>
     </Card>
+  );
+}
+
+// Placeholder shown while the first reservations fetch is in flight. Holds the
+// page's shape so the real content cross-fades in over it instead of the
+// layout jumping when data lands.
+function ReservationsSkeleton() {
+  return (
+    <div className="space-y-6" aria-hidden>
+      <div className="grid gap-4 md:grid-cols-[1fr_220px_220px]">
+        <Card className="flex items-center justify-between">
+          <div className="w-full space-y-2">
+            <Skeleton className="h-3 w-28" />
+            <Skeleton className="h-6 w-40" />
+            <Skeleton className="h-3 w-52" />
+          </div>
+        </Card>
+        <Card>
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="mt-3 h-7 w-12" />
+        </Card>
+        <Card>
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="mt-3 h-7 w-12" />
+        </Card>
+      </div>
+      <Card>
+        <Skeleton className="mb-4 h-5 w-48" />
+        <div className="space-y-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-10 w-full" />
+          ))}
+        </div>
+      </Card>
+    </div>
   );
 }
 

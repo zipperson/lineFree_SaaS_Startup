@@ -1,7 +1,62 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { motion } from 'motion/react';
 import { useBusinessStatus } from '@/lib/use-business';
+
+/**
+ * Reveal — fades + lifts content into place when it mounts (i.e. when API
+ * data arrives), instead of popping in. Apple-style: a critically-damped
+ * spring (no distracting overshoot for content that simply appeared), moving
+ * only `transform`/`opacity` so it stays on the compositor. Reduced-motion is
+ * honored globally by <MotionConfig reducedMotion="user"> in the root layout,
+ * which collapses this to a plain cross-fade.
+ *
+ * Use `index` to stagger a list so rows cascade in rather than arriving as one
+ * block — a small input (one API resolve) becomes a lively output.
+ */
+export function Reveal({
+  children,
+  index = 0,
+  className = '',
+  y = 8,
+}: {
+  children: ReactNode;
+  /** Position in a list; multiplies the entrance delay for a stagger. */
+  index?: number;
+  className?: string;
+  /** How far (px) the content lifts from. Keep small for subtlety. */
+  y?: number;
+}) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        type: 'spring',
+        bounce: 0,
+        duration: 0.45,
+        // Cap the cascade so long lists don't feel sluggish at the tail.
+        delay: Math.min(index * 0.05, 0.4),
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * A soft shimmering placeholder block shown while data loads, so the layout
+ * holds its shape and the real content can cross-fade in over it.
+ */
+export function Skeleton({ className = '' }: { className?: string }) {
+  return (
+    <div
+      className={`animate-pulse rounded-lg bg-slate-100 dark:bg-slate-700/40 ${className}`}
+    />
+  );
+}
 
 /** Page header: bold title + subtitle on the left, actions (bell, business pill) on the right. */
 export function PageHeader({

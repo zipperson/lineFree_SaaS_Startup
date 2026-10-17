@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Modal } from '@/components/modal';
+import { Reveal } from '@/components/ui';
 import { useCustomer } from '@/lib/use-customer';
 import { enableWebPush } from '@/lib/web-push';
 import {
@@ -263,11 +264,11 @@ function Discover({
         className="mb-4 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
       />
       <div className="space-y-3">
-        {items.map((b) => {
+        {items.map((b, i) => {
           const chip = statusChip(b.status);
           return (
+            <Reveal key={b.id} index={i}>
             <button
-              key={b.id}
               onClick={() => onOpen(b)}
               className="block w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-left transition active:scale-[0.99]"
             >
@@ -296,6 +297,7 @@ function Discover({
                 )}
               </div>
             </button>
+            </Reveal>
           );
         })}
         {items.length === 0 && (

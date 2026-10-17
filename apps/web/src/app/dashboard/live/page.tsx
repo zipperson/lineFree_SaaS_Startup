@@ -20,6 +20,8 @@ import {
   GhostButton,
   PageHeader,
   PrimaryButton,
+  Reveal,
+  Skeleton,
   StatusPill,
 } from '@/components/ui';
 import { QueueQrModal } from '@/components/queue-qr-modal';
@@ -81,6 +83,7 @@ export default function LiveOverviewPage() {
   const canSeeHistory =
     account?.role === 'OWNER' || account?.role === 'MANAGER';
   const [counts, setCounts] = useState<LiveCounts | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [bundles, setBundles] = useState<QueueBundle[]>([]);
   const [reservations, setReservations] = useState<BusinessReservation[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -152,7 +155,8 @@ export default function LiveOverviewPage() {
         setError(
           e instanceof ApiError ? e.message : 'Failed to load live data',
         ),
-      );
+      )
+      .finally(() => setLoaded(true));
   }, []);
 
   useEffect(() => {
@@ -214,8 +218,12 @@ export default function LiveOverviewPage() {
         </p>
       )}
 
+      {!loaded && <LiveSkeleton />}
+
+      {loaded && (
+      <>
       {/* Summary */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Reveal index={0} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Waiting in line" value={`${totalWaiting}`} />
         <StatCard
           label="Being served"
@@ -223,10 +231,10 @@ export default function LiveOverviewPage() {
         />
         <StatCard label="Pending requests" value={`${pending.length}`} />
         <StatCard label="Confirmed bookings" value={`${booked.length}`} />
-      </div>
+      </Reveal>
 
       {/* Two columns: queues | reservations */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <Reveal index={1} className="grid gap-6 lg:grid-cols-2">
         {/* Incoming queues */}
         <Card>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -393,10 +401,11 @@ export default function LiveOverviewPage() {
             </div>
           )}
         </Card>
-      </div>
+      </Reveal>
 
       {/* Manager-only: full history across all queues and reservations */}
       {canSeeHistory && (
+        <Reveal index={2}>
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -465,6 +474,9 @@ export default function LiveOverviewPage() {
             </div>
           )}
         </Card>
+        </Reveal>
+      )}
+      </>
       )}
 
       <QueueQrModal
@@ -631,6 +643,35 @@ function StatCard({ label, value }: { label: string; value: string }) {
       <p className="text-sm text-slate-500">{label}</p>
       <p className="mt-2 text-3xl font-bold tabular-nums tracking-tight text-slate-900">{value}</p>
     </Card>
+  );
+}
+
+// Placeholder shown while the first live-data fetch is in flight, so the
+// layout holds steady and the real content cross-fades in over it.
+function LiveSkeleton() {
+  return (
+    <div className="space-y-6" aria-hidden>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Card key={i}>
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="mt-3 h-8 w-14" />
+          </Card>
+        ))}
+      </div>
+      <div className="grid gap-6 lg:grid-cols-2">
+        {[0, 1].map((i) => (
+          <Card key={i}>
+            <Skeleton className="mb-4 h-5 w-40" />
+            <div className="space-y-3">
+              {[0, 1, 2].map((j) => (
+                <Skeleton key={j} className="h-16 w-full" />
+              ))}
+            </div>
+          </Card>
+        ))}
+      </div>
+    </div>
   );
 }
 
