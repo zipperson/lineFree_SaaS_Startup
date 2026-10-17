@@ -16,6 +16,7 @@ import {
   PageHeader,
   PencilIcon,
   PrimaryButton,
+  Reveal,
   TrashIcon,
 } from '@/components/ui';
 import type { CatalogResource, OpeningHoursRow } from '@/lib/types';
@@ -218,6 +219,7 @@ export default function ReservationsManagerPage() {
 
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         {/* Add / edit form */}
+        <Reveal index={0}>
         <Card>
           <h2 className="text-lg font-semibold text-slate-900">
             {editingId ? 'Edit Reservation' : 'Add New Reservation'}
@@ -339,8 +341,10 @@ export default function ReservationsManagerPage() {
             )}
           </div>
         </Card>
+        </Reveal>
 
         {/* Existing resources */}
+        <Reveal index={1}>
         <Card>
           <h2 className="mb-4 text-lg font-semibold text-slate-900">
             Existing Reservations ({resources.length})
@@ -407,6 +411,7 @@ export default function ReservationsManagerPage() {
             </table>
           </div>
         </Card>
+        </Reveal>
       </div>
     </div>
   );

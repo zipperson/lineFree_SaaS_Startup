@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { listCatalogResources, listServices } from '@/lib/catalog-api';
 import { useBusinessName } from '@/lib/use-business';
-import { Card, PageHeader } from '@/components/ui';
+import { Card, PageHeader, Reveal } from '@/components/ui';
 import type { CatalogResource, Service } from '@/lib/types';
 
 function fmtPrice(price: number): string {
@@ -55,12 +55,12 @@ export default function ServicesOverviewPage() {
       )}
 
       {/* Summary */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <Reveal index={0} className="grid gap-4 sm:grid-cols-2">
         <StatCard label="Services" value={`${services.length}`} />
         <StatCard label="Bookable reservations" value={`${resources.length}`} />
-      </div>
+      </Reveal>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <Reveal index={1} className="grid gap-6 lg:grid-cols-2">
         {/* Existing services */}
         <Card>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -181,7 +181,7 @@ export default function ServicesOverviewPage() {
             </ul>
           )}
         </Card>
-      </div>
+      </Reveal>
     </div>
   );
 }

@@ -9,7 +9,13 @@ import {
   updateBusinessHours,
   updateBusinessProfile,
 } from '@/lib/business-api';
-import { Card, GhostButton, PageHeader, PrimaryButton } from '@/components/ui';
+import {
+  Card,
+  GhostButton,
+  PageHeader,
+  PrimaryButton,
+  Reveal,
+} from '@/components/ui';
 import { useToast } from '@/lib/toast';
 import type { BusinessProfile } from '@/lib/types';
 
@@ -217,6 +223,7 @@ export default function BusinessProfilePage() {
       )}
 
       {/* General info */}
+      <Reveal index={0}>
       <Card>
         <h2 className="text-lg font-semibold text-slate-900">General Info</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-[120px_1fr]">
@@ -304,8 +311,10 @@ export default function BusinessProfilePage() {
           </PrimaryButton>
         </div>
       </Card>
+      </Reveal>
 
       {/* Availability (temporary close) */}
+      <Reveal index={1}>
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -352,8 +361,10 @@ export default function BusinessProfilePage() {
           </div>
         </div>
       </Card>
+      </Reveal>
 
       {/* Business operating hours */}
+      <Reveal index={2}>
       <Card>
         <h2 className="text-lg font-semibold text-slate-900">
           Operating Hours
@@ -409,6 +420,7 @@ export default function BusinessProfilePage() {
           </PrimaryButton>
         </div>
       </Card>
+      </Reveal>
     </div>
   );
 }

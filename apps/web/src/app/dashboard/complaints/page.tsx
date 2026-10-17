@@ -15,6 +15,7 @@ import {
   GhostButton,
   PageHeader,
   PrimaryButton,
+  Reveal,
   StatusPill,
 } from '@/components/ui';
 import type { Complaint } from '@/lib/types';
@@ -94,12 +95,13 @@ export default function ComplaintsPage() {
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <Reveal index={0} className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Open" value={String(open.length)} />
         <StatCard label="Resolved" value={String(resolved.length)} />
         <StatCard label="Total" value={String(complaints.length)} />
-      </div>
+      </Reveal>
 
+      <Reveal index={1}>
       <Card>
         <h2 className="mb-4 text-lg font-semibold text-slate-900">
           All Complaints ({complaints.length})
@@ -110,19 +112,21 @@ export default function ComplaintsPage() {
           </p>
         ) : (
           <div className="space-y-3">
-            {complaints.map((c) => (
-              <ComplaintRow
-                key={c.id}
-                complaint={c}
-                busy={busyId === c.id}
-                onResolve={() => resolve(c)}
-                onReplied={load}
-                setError={setError}
-              />
+            {complaints.map((c, i) => (
+              <Reveal key={c.id} index={i}>
+                <ComplaintRow
+                  complaint={c}
+                  busy={busyId === c.id}
+                  onResolve={() => resolve(c)}
+                  onReplied={load}
+                  setError={setError}
+                />
+              </Reveal>
             ))}
           </div>
         )}
       </Card>
+      </Reveal>
     </div>
   );
 }

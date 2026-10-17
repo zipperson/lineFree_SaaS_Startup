@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import { ApiError } from '@/lib/api';
 import {
   getPeakHours,
@@ -9,7 +10,7 @@ import {
 import { ACTIVITY_CATEGORIES, getActivityLogs } from '@/lib/activity-api';
 import { useBusinessName } from '@/lib/use-business';
 import { useAuth } from '@/lib/auth-context';
-import { Card, PageHeader } from '@/components/ui';
+import { Card, PageHeader, Reveal } from '@/components/ui';
 import type { ActivityLogEntry, HourCount, StatsSummary } from '@/lib/types';
 
 const RANGES = [
@@ -89,7 +90,7 @@ export default function StatisticsPage() {
       )}
 
       {/* Stat cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Reveal index={0} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Customers Served"
           value={summary ? String(summary.servedCount) : '—'}
@@ -106,17 +107,19 @@ export default function StatisticsPage() {
           label="Completion Rate"
           value={summary ? `${completionPct}%` : '—'}
         />
-      </div>
+      </Reveal>
 
       {/* Busiest hours */}
+      <Reveal index={1}>
       <Card>
         <h2 className="mb-4 text-lg font-semibold text-slate-900">
           Busiest Hours
         </h2>
         <HoursChart hours={hours} />
       </Card>
+      </Reveal>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <Reveal index={2} className="grid gap-6 lg:grid-cols-2">
         {/* Service breakdown */}
         <Card>
           <h2 className="mb-4 text-lg font-semibold text-slate-900">
@@ -132,10 +135,11 @@ export default function StatisticsPage() {
           </h2>
           <OutcomeSummary summary={summary} />
         </Card>
-      </div>
+      </Reveal>
 
       {/* Activity log (owner only) */}
       {isOwner && (
+        <Reveal index={3}>
         <Card>
           <h2 className="mb-1 text-lg font-semibold text-slate-900">
             Activity Log
@@ -165,6 +169,7 @@ export default function StatisticsPage() {
           </div>
           <ActivityLog logs={logs} category={logCategory} />
         </Card>
+        </Reveal>
       )}
     </div>
   );
@@ -238,13 +243,18 @@ function HoursChart({ hours }: { hours: HourCount[] }) {
             className="flex h-full flex-1 flex-col items-stretch justify-end"
             title={`${formatHour(h.hour)}: ${h.count}`}
           >
-            <div
+            <motion.div
               className="w-full rounded-t bg-[var(--accent)]"
-              style={{
-                // Percentage height resolves against the full-height column
-                // (h-full); the tallest hour reaches the top of the chart.
-                height: `${(h.count / max) * 100}%`,
-                minHeight: h.count > 0 ? '4px' : '0',
+              style={{ minHeight: h.count > 0 ? '4px' : '0' }}
+              initial={{ height: 0 }}
+              // Percentage height resolves against the full-height column
+              // (h-full); the tallest hour reaches the top of the chart.
+              animate={{ height: `${(h.count / max) * 100}%` }}
+              transition={{
+                type: 'spring',
+                bounce: 0.15,
+                duration: 0.5,
+                delay: Math.min(h.hour * 0.012, 0.3),
               }}
             />
           </div>
@@ -289,9 +299,11 @@ function ServiceBreakdown({ summary }: { summary: StatsSummary | null }) {
               </span>
             </div>
             <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-              <div
+              <motion.div
                 className="h-full rounded-full bg-[var(--accent)]"
-                style={{ width: `${pct}%` }}
+                initial={{ width: 0 }}
+                animate={{ width: `${pct}%` }}
+                transition={{ type: 'spring', bounce: 0, duration: 0.5 }}
               />
             </div>
           </div>
