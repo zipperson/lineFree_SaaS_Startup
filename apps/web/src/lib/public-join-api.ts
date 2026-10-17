@@ -163,6 +163,7 @@ export interface DiscoveryResource {
 }
 export interface DiscoveryBusiness {
   id: string;
+  slug: string;
   name: string;
   description: string | null;
   address: string | null;
@@ -189,6 +190,15 @@ export function getBusiness(
   return request<DiscoveryBusiness>(`/businesses/${encodeURIComponent(id)}`, {
     token: customerToken,
   });
+}
+
+// Public (no auth): resolve a business by its frozen slug for the /b/[slug]
+// landing page. Reachable regardless of discovery `verified` status, so an
+// owner's shared link works immediately.
+export function getBusinessBySlug(slug: string): Promise<DiscoveryBusiness> {
+  return request<DiscoveryBusiness>(
+    `/public/businesses/${encodeURIComponent(slug)}`,
+  );
 }
 
 // Join a queue directly (not via QR token). Mirrors the mobile join flow.
