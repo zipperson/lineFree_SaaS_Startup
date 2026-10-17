@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { motion } from 'motion/react';
 import { ApiError } from '@/lib/api';
 import {
   acceptReservation,
@@ -545,6 +546,7 @@ function ReservationTimetable({
   const dayStartMin = Math.min(8 * 60, ...(starts.length ? starts : [8 * 60]));
   const dayEndMin = Math.max(20 * 60, ...(ends.length ? ends : [20 * 60]));
   const totalMin = dayEndMin - dayStartMin;
+  const bodyHeight = totalMin * pxPerMin;
   const hourLines: number[] = [];
   for (let m = Math.ceil(dayStartMin / 60) * 60; m <= dayEndMin; m += 60) {
     hourLines.push(m);
@@ -556,6 +558,30 @@ function ReservationTimetable({
     const hh = h % 12 === 0 ? 12 : h % 12;
     return `${hh} ${ampm}`;
   }
+
+  // "Now" line — only when viewing today, and only if within the window.
+  const isToday = date === todayUtc();
+  const nowMin = new Date().getUTCHours() * 60 + new Date().getUTCMinutes();
+  const showNow = isToday && nowMin >= dayStartMin && nowMin <= dayEndMin;
+  const nowTop = (nowMin - dayStartMin) * pxPerMin;
+
+  // On first mount (and when switching to a day), scroll the body so the
+  // current time — or the first booking — sits near the top, not 8 AM.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const focusMin = showNow
+      ? nowMin
+      : starts.length
+        ? Math.min(...starts)
+        : dayStartMin;
+    const target = Math.max(0, (focusMin - dayStartMin) * pxPerMin - 24);
+    el.scrollTo({ top: target, behavior: 'smooth' });
+    // Re-run when the day changes; intentionally not depending on `starts`
+    // (new array each render) to avoid fighting the user's own scrolling.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date]);
 
   return (
     <Card>
@@ -577,80 +603,118 @@ function ReservationTimetable({
         </p>
       ) : (
         <div className="-mx-5 overflow-x-auto px-5">
-          <div className="flex min-w-[520px]">
-            {/* Time gutter */}
-            <div
-              className="relative w-14 shrink-0"
-              style={{ height: totalMin * pxPerMin }}
-            >
-              {hourLines.map((m) => (
-                <div
-                  key={m}
-                  className="absolute right-1 -translate-y-1/2 text-[11px] text-slate-400"
-                  style={{ top: (m - dayStartMin) * pxPerMin }}
-                >
-                  {hourLabel(m)}
-                </div>
-              ))}
+          <div className="min-w-[520px]">
+            {/* Sticky column header: time-gutter spacer + resource names. This
+                row is OUTSIDE the scroll body so names stay visible, and the
+                gutter spacer keeps the time axis and columns aligned. */}
+            <div className="sticky top-0 z-10 flex border-b border-slate-100 bg-white/80 pb-2 backdrop-blur-md">
+              <div className="w-14 shrink-0" />
+              <div className="flex flex-1 gap-2">
+                {resources.map((res) => (
+                  <p
+                    key={res.id}
+                    className="min-w-[120px] flex-1 truncate text-center text-xs font-semibold text-slate-600"
+                    title={res.name}
+                  >
+                    {res.name}
+                  </p>
+                ))}
+              </div>
             </div>
 
-            {/* Resource columns */}
-            <div className="flex flex-1 gap-2">
-              {resources.map((res) => {
-                const items = dayItems.filter((r) => r.resource.id === res.id);
-                return (
-                  <div key={res.id} className="min-w-[120px] flex-1">
-                    <p className="mb-1 truncate text-center text-xs font-semibold text-slate-600">
-                      {res.name}
-                    </p>
+            {/* Scroll body: time gutter + columns share the same height and
+                the same top origin, so hour labels line up with blocks. */}
+            <div
+              ref={scrollRef}
+              className="relative max-h-[60vh] overflow-y-auto overscroll-contain"
+            >
+              <div className="flex" style={{ height: bodyHeight }}>
+                {/* Time gutter */}
+                <div className="relative w-14 shrink-0">
+                  {hourLines.map((m) => (
                     <div
-                      className="relative rounded-lg border border-slate-100 bg-slate-50/50"
-                      style={{ height: totalMin * pxPerMin }}
+                      key={m}
+                      className="absolute right-1 -translate-y-1/2 text-[11px] text-slate-400"
+                      style={{ top: (m - dayStartMin) * pxPerMin }}
                     >
-                      {/* hour gridlines */}
-                      {hourLines.map((m) => (
-                        <div
-                          key={m}
-                          className="absolute left-0 right-0 border-t border-slate-100"
-                          style={{ top: (m - dayStartMin) * pxPerMin }}
-                        />
-                      ))}
-                      {items.map((r) => {
-                        const top =
-                          (minuteOfDayUtc(r.startTime) - dayStartMin) *
-                          pxPerMin;
-                        const h =
-                          (minuteOfDayUtc(r.endTime) -
-                            minuteOfDayUtc(r.startTime)) *
-                          pxPerMin;
-                        const conflict = conflictsFor(r).length > 0;
-                        const booked = r.status === 'BOOKED';
-                        return (
-                          <button
-                            key={r.id}
-                            onClick={() => onOpen(r.id)}
-                            title={`${customerLabel(r)} · ${fmtTime(r.startTime)}`}
-                            className={`absolute inset-x-1 overflow-hidden rounded-md px-2 py-1 text-left text-[11px] leading-tight transition hover:opacity-90 ${
-                              booked
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-amber-100 text-amber-800'
-                            } ${conflict ? 'ring-2 ring-red-400' : ''}`}
-                            style={{ top, height: Math.max(h, 18) }}
-                          >
-                            <span className="block truncate font-semibold">
-                              {customerLabel(r)}
-                            </span>
-                            <span className="block truncate opacity-80">
-                              {fmtTime(r.startTime)}
-                              {conflict ? ' · ⚠' : ''}
-                            </span>
-                          </button>
-                        );
-                      })}
+                      {hourLabel(m)}
                     </div>
+                  ))}
+                </div>
+
+                {/* Resource columns */}
+                <div className="flex flex-1 gap-2">
+                  {resources.map((res) => {
+                    const items = dayItems.filter(
+                      (r) => r.resource.id === res.id,
+                    );
+                    return (
+                      <div
+                        key={res.id}
+                        className="relative min-w-[120px] flex-1 rounded-lg border border-slate-100 bg-slate-50/50"
+                      >
+                        {/* hour gridlines */}
+                        {hourLines.map((m) => (
+                          <div
+                            key={m}
+                            className="absolute left-0 right-0 border-t border-slate-100"
+                            style={{ top: (m - dayStartMin) * pxPerMin }}
+                          />
+                        ))}
+                        {items.map((r) => {
+                          const top =
+                            (minuteOfDayUtc(r.startTime) - dayStartMin) *
+                            pxPerMin;
+                          const h =
+                            (minuteOfDayUtc(r.endTime) -
+                              minuteOfDayUtc(r.startTime)) *
+                            pxPerMin;
+                          const conflict = conflictsFor(r).length > 0;
+                          const booked = r.status === 'BOOKED';
+                          return (
+                            <motion.button
+                              key={r.id}
+                              onClick={() => onOpen(r.id)}
+                              title={`${customerLabel(r)} · ${fmtTime(r.startTime)}`}
+                              whileTap={{ scale: 0.97 }}
+                              transition={{
+                                type: 'spring',
+                                bounce: 0,
+                                duration: 0.3,
+                              }}
+                              className={`absolute inset-x-1 overflow-hidden rounded-md px-2 py-1 text-left text-[11px] leading-tight shadow-sm ${
+                                booked
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : 'bg-amber-100 text-amber-800'
+                              } ${conflict ? 'ring-2 ring-red-400' : ''}`}
+                              style={{ top, height: Math.max(h, 18) }}
+                            >
+                              <span className="block truncate font-semibold">
+                                {customerLabel(r)}
+                              </span>
+                              <span className="block truncate opacity-80">
+                                {fmtTime(r.startTime)}
+                                {conflict ? ' · ⚠' : ''}
+                              </span>
+                            </motion.button>
+                          );
+                        })}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* "Now" line spanning the columns (not the gutter). */}
+                {showNow && (
+                  <div
+                    className="pointer-events-none absolute left-14 right-0 z-[5] flex items-center"
+                    style={{ top: nowTop }}
+                  >
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-red-500" />
+                    <span className="h-px flex-1 bg-red-400/70" />
                   </div>
-                );
-              })}
+                )}
+              </div>
             </div>
           </div>
 

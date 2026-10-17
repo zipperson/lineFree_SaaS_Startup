@@ -1,8 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Modal } from '@/components/modal';
 import { Reveal } from '@/components/ui';
+
+// Shared press feedback: respond instantly on touch-down with a small,
+// critically-damped scale (no overshoot). Apple-style directness.
+const TAP = { scale: 0.97 };
+const TAP_SPRING = { type: 'spring' as const, bounce: 0, duration: 0.25 };
 import { useCustomer } from '@/lib/use-customer';
 import { enableWebPush } from '@/lib/web-push';
 import {
@@ -118,13 +124,15 @@ function LoginGate({
               className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]"
             />
             {error && <p className="text-sm text-red-600">{error}</p>}
-            <button
+            <motion.button
               type="submit"
               disabled={busy}
-              className="w-full rounded-lg bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
+              whileTap={busy ? undefined : TAP}
+              transition={TAP_SPRING}
+              className="w-full rounded-lg bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
             >
               {busy ? 'Sending…' : 'Continue'}
-            </button>
+            </motion.button>
           </form>
         ) : (
           <form onSubmit={submitOtp} className="mt-6 space-y-3">
@@ -141,13 +149,15 @@ function LoginGate({
               <p className="text-center text-xs text-slate-400">Demo code: {devCode}</p>
             )}
             {error && <p className="text-sm text-red-600">{error}</p>}
-            <button
+            <motion.button
               type="submit"
               disabled={busy}
-              className="w-full rounded-lg bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
+              whileTap={busy ? undefined : TAP}
+              transition={TAP_SPRING}
+              className="w-full rounded-lg bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
             >
               {busy ? 'Verifying…' : 'Verify & continue'}
-            </button>
+            </motion.button>
             <button
               type="button"
               onClick={() => setStep('phone')}
@@ -184,27 +194,49 @@ function AppHome({ token, onLogout }: { token: string; onLogout: () => void }) {
       </div>
 
       <div className="mt-4 flex gap-2">
-        {(['discover', 'activity'] as const).map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition ${
-              tab === t
-                ? 'bg-[var(--accent)] text-white'
-                : 'border border-slate-200 bg-white text-slate-600'
-            }`}
-          >
-            {t === 'activity' ? 'My Activity' : 'Discover'}
-          </button>
-        ))}
+        {(['discover', 'activity'] as const).map((t) => {
+          const activeTab = tab === t;
+          return (
+            <motion.button
+              key={t}
+              onClick={() => setTab(t)}
+              whileTap={TAP}
+              transition={TAP_SPRING}
+              className={`relative rounded-full px-4 py-1.5 text-sm font-semibold capitalize ${
+                activeTab ? 'text-white' : 'border border-slate-200 bg-white text-slate-600'
+              }`}
+            >
+              {activeTab && (
+                <motion.span
+                  layoutId="go-tab-pill"
+                  className="absolute inset-0 rounded-full bg-[var(--accent)]"
+                  transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
+                />
+              )}
+              <span className="relative z-10">
+                {t === 'activity' ? 'My Activity' : 'Discover'}
+              </span>
+            </motion.button>
+          );
+        })}
       </div>
 
       <div className="mt-5">
-        {tab === 'discover' ? (
-          <Discover token={token} onOpen={setSelected} />
-        ) : (
-          <Activity token={token} />
-        )}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ type: 'spring', bounce: 0, duration: 0.3 }}
+          >
+            {tab === 'discover' ? (
+              <Discover token={token} onOpen={setSelected} />
+            ) : (
+              <Activity token={token} />
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
 
       <BusinessDetail
@@ -268,9 +300,11 @@ function Discover({
           const chip = statusChip(b.status);
           return (
             <Reveal key={b.id} index={i}>
-            <button
+            <motion.button
               onClick={() => onOpen(b)}
-              className="block w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-left transition active:scale-[0.99]"
+              whileTap={TAP}
+              transition={TAP_SPRING}
+              className="block w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-left"
             >
               <div className="relative aspect-[16/9] w-full bg-slate-100">
                 {b.imageUrl && (
@@ -296,7 +330,7 @@ function Discover({
                   <p className="mt-0.5 truncate text-xs text-slate-400">{b.address}</p>
                 )}
               </div>
-            </button>
+            </motion.button>
             </Reveal>
           );
         })}
@@ -383,15 +417,17 @@ function BusinessDetail({
                 </p>
                 <div className="space-y-2">
                   {business.queues.map((qu) => (
-                    <button
+                    <motion.button
                       key={qu.id}
                       disabled={!open || busy}
                       onClick={() => join(qu.id)}
-                      className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 active:scale-[0.99] disabled:opacity-50"
+                      whileTap={open && !busy ? TAP : undefined}
+                      transition={TAP_SPRING}
+                      className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 disabled:opacity-50"
                     >
                       <span>{qu.name}</span>
                       <span className="text-[var(--accent)]">Join →</span>
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               </div>
@@ -405,17 +441,19 @@ function BusinessDetail({
                 </p>
                 <div className="space-y-2">
                   {business.resources.map((res) => (
-                    <button
+                    <motion.button
                       key={res.id}
                       disabled={!open}
                       onClick={() =>
                         setBooking({ resourceId: res.id, name: res.name })
                       }
-                      className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 active:scale-[0.99] disabled:opacity-50"
+                      whileTap={open ? TAP : undefined}
+                      transition={TAP_SPRING}
+                      className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-50 disabled:opacity-50"
                     >
                       <span>{res.name}</span>
                       <span className="text-[var(--accent)]">Reserve →</span>
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               </div>
@@ -519,18 +557,20 @@ function BookingSheet({
         ) : (
           <div className="mt-4 grid grid-cols-3 gap-2">
             {slots.map((s) => (
-              <button
+              <motion.button
                 key={s.startTime}
                 disabled={!s.available || busy}
                 onClick={() => book(s.startTime)}
-                className={`rounded-lg border px-2 py-2 text-sm font-medium transition active:scale-[0.97] ${
+                whileTap={s.available && !busy ? { scale: 0.95 } : undefined}
+                transition={TAP_SPRING}
+                className={`rounded-lg border px-2 py-2 text-sm font-medium transition ${
                   s.available
                     ? 'border-slate-200 text-slate-800 hover:bg-slate-50'
                     : 'border-slate-100 text-slate-300 line-through'
                 }`}
               >
                 {fmtSlot(s.startTime)}
-              </button>
+              </motion.button>
             ))}
             {slots.length === 0 && (
               <p className="col-span-3 py-8 text-center text-sm text-slate-400">
