@@ -145,3 +145,116 @@ export function cancelTicket(
     token: customerToken,
   });
 }
+
+// ─── Discovery + booking (the customer web app, mirrors the mobile app) ────
+
+export interface DiscoveryService {
+  id: string;
+  name: string;
+}
+export interface DiscoveryQueue {
+  id: string;
+  name: string;
+}
+export interface DiscoveryResource {
+  id: string;
+  name: string;
+  slotMinutes: number;
+}
+export interface DiscoveryBusiness {
+  id: string;
+  name: string;
+  description: string | null;
+  address: string | null;
+  category: string;
+  rating: number;
+  imageUrl: string | null;
+  status: 'open' | 'after_hours' | 'closed';
+  services: DiscoveryService[];
+  queues: DiscoveryQueue[];
+  resources: DiscoveryResource[];
+}
+
+// List discoverable businesses (verified + owner email-verified, server-side).
+export function listBusinesses(
+  customerToken: string,
+): Promise<DiscoveryBusiness[]> {
+  return request<DiscoveryBusiness[]>('/businesses', { token: customerToken });
+}
+
+export function getBusiness(
+  id: string,
+  customerToken: string,
+): Promise<DiscoveryBusiness> {
+  return request<DiscoveryBusiness>(`/businesses/${encodeURIComponent(id)}`, {
+    token: customerToken,
+  });
+}
+
+// Join a queue directly (not via QR token). Mirrors the mobile join flow.
+export function joinQueue(
+  queueId: string,
+  customerToken: string,
+  serviceId?: string,
+): Promise<JoinedTicket> {
+  return request<JoinedTicket>('/queue/join', {
+    method: 'POST',
+    token: customerToken,
+    body: { queueId, serviceId },
+  });
+}
+
+export interface Slot {
+  startTime: string;
+  endTime: string;
+  available: boolean;
+}
+
+export function resourceSlots(
+  resourceId: string,
+  date: string,
+  customerToken: string,
+): Promise<Slot[]> {
+  return request<Slot[]>(
+    `/resources/${encodeURIComponent(resourceId)}/slots?date=${date}`,
+    { token: customerToken },
+  );
+}
+
+export function createReservation(
+  resourceId: string,
+  startTime: string,
+  customerToken: string,
+  notes?: string,
+): Promise<unknown> {
+  return request('/reservations', {
+    method: 'POST',
+    token: customerToken,
+    body: { resourceId, startTime, notes },
+  });
+}
+
+export interface MyReservation {
+  id: string;
+  startTime: string;
+  endTime: string;
+  status: string;
+  resource?: { id: string; name: string } | null;
+  business?: { id: string; name: string } | null;
+}
+
+export function myReservations(
+  customerToken: string,
+): Promise<MyReservation[]> {
+  return request<MyReservation[]>('/my/reservations', { token: customerToken });
+}
+
+export function cancelReservation(
+  id: string,
+  customerToken: string,
+): Promise<unknown> {
+  return request(`/reservations/${encodeURIComponent(id)}/cancel`, {
+    method: 'POST',
+    token: customerToken,
+  });
+}
