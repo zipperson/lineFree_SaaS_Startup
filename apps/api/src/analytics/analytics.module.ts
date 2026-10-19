@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
 import { AnalyticsController } from './analytics.controller.js';
 import { AnalyticsService } from './analytics.service.js';
+import { ForecastService } from './forecast.service.js';
+import { InsightsService } from './insights.service.js';
 
 @Module({
   controllers: [AnalyticsController],
-  providers: [AnalyticsService],
+  providers: [AnalyticsService, ForecastService, InsightsService],
 })
 export class AnalyticsModule {}

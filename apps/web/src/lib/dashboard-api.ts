@@ -1,7 +1,9 @@
 import { apiFetch } from './api';
 import type {
   BusinessReservation,
+  DailyInsights,
   DayCount,
+  DemandForecast,
   HourCount,
   LiveCounts,
   StatsSummary,
@@ -25,4 +27,15 @@ export function getBusinessReservations(): Promise<BusinessReservation[]> {
 
 export function getStatsSummary(days = 7): Promise<StatsSummary> {
   return apiFetch<StatsSummary>(`/analytics/summary?days=${days}`);
+}
+
+// ML demand forecast for a day-of-week (omit for today).
+export function getDemandForecast(dow?: number): Promise<DemandForecast> {
+  const q = dow === undefined ? '' : `?dow=${dow}`;
+  return apiFetch<DemandForecast>(`/analytics/forecast${q}`);
+}
+
+// Plain-language daily insights (built from the forecast + recent stats).
+export function getDailyInsights(): Promise<DailyInsights> {
+  return apiFetch<DailyInsights>('/analytics/insights');
 }

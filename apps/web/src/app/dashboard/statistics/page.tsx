@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { ApiError } from '@/lib/api';
 import {
+  getDailyInsights,
   getPeakHours,
   getStatsSummary,
 } from '@/lib/dashboard-api';
@@ -11,7 +12,12 @@ import { ACTIVITY_CATEGORIES, getActivityLogs } from '@/lib/activity-api';
 import { useBusinessName } from '@/lib/use-business';
 import { useAuth } from '@/lib/auth-context';
 import { Card, PageHeader, Reveal } from '@/components/ui';
-import type { ActivityLogEntry, HourCount, StatsSummary } from '@/lib/types';
+import type {
+  ActivityLogEntry,
+  DailyInsights,
+  HourCount,
+  StatsSummary,
+} from '@/lib/types';
 
 const RANGES = [
   { label: 'Today', days: 1 },
@@ -30,6 +36,7 @@ export default function StatisticsPage() {
   const [hours, setHours] = useState<HourCount[]>([]);
   const [logs, setLogs] = useState<ActivityLogEntry[]>([]);
   const [logCategory, setLogCategory] = useState<string>('All');
+  const [insights, setInsights] = useState<DailyInsights | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -43,6 +50,16 @@ export default function StatisticsPage() {
         setError(e instanceof ApiError ? e.message : 'Failed to load stats'),
       );
   }, [days]);
+
+  // ML forecast + daily insights (independent of the range selector — always
+  // "today" + recent history).
+  useEffect(() => {
+    getDailyInsights()
+      .then(setInsights)
+      .catch(() => {
+        /* non-fatal: the page still renders the rest of the stats */
+      });
+  }, []);
 
   // Owner-only activity log.
   useEffect(() => {
@@ -108,6 +125,13 @@ export default function StatisticsPage() {
           value={summary ? `${completionPct}%` : '—'}
         />
       </Reveal>
+
+      {/* AI insights + ML demand forecast */}
+      {insights && (
+        <Reveal index={1}>
+          <InsightsCard data={insights} />
+        </Reveal>
+      )}
 
       {/* Busiest hours */}
       <Reveal index={1}>
@@ -219,6 +243,125 @@ function formatLogTime(iso: string): string {
     hour: 'numeric',
     minute: '2-digit',
   });
+}
+
+const DOW_NAMES = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+
+function hourLabel(hour: number): string {
+  const ampm = hour >= 12 ? 'PM' : 'AM';
+  const h = hour % 12 === 0 ? 12 : hour % 12;
+  return `${h}${ampm}`;
+}
+
+// AI insights + ML demand forecast. The narrative insights come from the
+// model + recent stats; the mini bar chart shows the predicted per-hour demand
+// for today (the model's actual output).
+function InsightsCard({ data }: { data: DailyInsights }) {
+  const { forecast, insights } = data;
+  const maxExpected = Math.max(1, ...forecast.hours.map((h) => h.expected));
+  // Only show hours with any predicted demand, to keep the chart readable.
+  const active = forecast.hours.filter((h) => h.expected > 0);
+
+  const toneCls: Record<string, string> = {
+    good: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+    warn: 'bg-amber-50 text-amber-700 ring-amber-200',
+    info: 'bg-[var(--accent)]/5 text-[var(--accent)] ring-[var(--accent)]/20',
+  };
+
+  return (
+    <Card>
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold text-slate-900">
+          AI Insights &amp; Forecast
+        </h2>
+        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium capitalize text-slate-500">
+          {forecast.confidence} confidence ·{' '}
+          {DOW_NAMES[forecast.dayOfWeek]}
+        </span>
+      </div>
+      <p className="mb-4 text-xs text-slate-400">
+        Predicted from {forecast.sampleTickets} recent tickets over the last{' '}
+        {forecast.basedOnDays} days, learned per weekday and hour.
+      </p>
+
+      {/* Narrative insights */}
+      {insights.length > 0 ? (
+        <div className="space-y-2">
+          {insights.map((ins, i) => (
+            <div
+              key={`${ins.kind}-${i}`}
+              className={`rounded-xl px-3 py-2.5 ring-1 ${
+                toneCls[ins.tone] ?? toneCls.info
+              }`}
+            >
+              <p className="text-sm font-semibold">{ins.title}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                {ins.detail}
+              </p>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="text-sm text-slate-400">
+          Not enough history yet to generate insights.
+        </p>
+      )}
+
+      {/* Forecast mini chart: predicted demand per hour today */}
+      {active.length > 0 && (
+        <div className="mt-5">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            Predicted demand today
+            {forecast.predictedWaitMinutes !== null && (
+              <span className="ml-2 font-normal normal-case text-slate-400">
+                · typical wait ~{forecast.predictedWaitMinutes} min
+              </span>
+            )}
+          </p>
+          <div className="flex h-28 items-end gap-[3px]">
+            {forecast.hours.map((h) => {
+              const isPeak = h.hour === forecast.peakHour;
+              return (
+                <div
+                  key={h.hour}
+                  className="flex h-full flex-1 flex-col items-stretch justify-end"
+                  title={`${hourLabel(h.hour)}: ~${h.expected} expected`}
+                >
+                  <div
+                    className={`w-full rounded-t ${
+                      isPeak ? 'bg-[var(--accent)]' : 'bg-[var(--accent)]/40'
+                    }`}
+                    style={{
+                      height: `${(h.expected / maxExpected) * 100}%`,
+                      minHeight: h.expected > 0 ? '3px' : '0',
+                    }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-1 flex gap-[3px]">
+            {forecast.hours.map((h) => (
+              <div
+                key={h.hour}
+                className="flex-1 text-center text-[9px] text-slate-400"
+              >
+                {h.hour % 3 === 0 ? hourLabel(h.hour) : ''}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </Card>
+  );
 }
 
 function StatCard({ label, value }: { label: string; value: string }) {

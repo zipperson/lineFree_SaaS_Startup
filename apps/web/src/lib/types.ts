@@ -255,6 +255,40 @@ export interface StatsSummary {
   serviceBreakdown: ServiceBreakdownRow[];
 }
 
+// --- ML demand forecast + daily insights ---------------------------------
+
+export interface HourForecast {
+  hour: number; // 0..23 (PH local)
+  expected: number; // predicted tickets that hour
+  level: 'quiet' | 'normal' | 'busy';
+}
+
+export interface DemandForecast {
+  dayOfWeek: number; // 0=Sun..6=Sat
+  basedOnDays: number;
+  sampleTickets: number;
+  confidence: 'low' | 'medium' | 'high';
+  hours: HourForecast[];
+  peakHour: number | null;
+  expectedTotal: number;
+  predictedWaitMinutes: number | null;
+}
+
+export type InsightTone = 'good' | 'warn' | 'info';
+
+export interface Insight {
+  kind: string;
+  tone: InsightTone;
+  title: string;
+  detail: string;
+}
+
+export interface DailyInsights {
+  generatedAt: string;
+  forecast: DemandForecast;
+  insights: Insight[];
+}
+
 // Live queue state pushed over the WebSocket.
 export interface QueueState {
   queueId: string;
