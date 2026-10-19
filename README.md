@@ -92,6 +92,8 @@ More depth: [`docs/forecast.md`](docs/forecast.md),
 - **Flutter** (only if you want to run the mobile app)
 - Everything AI/push/monitoring is **optional** — the app runs fully without
   OpenAI, Firebase, Web Push, or Sentry keys (those features degrade to no-ops).
+  To turn any of them on, see
+  [Enabling the optional integrations](#enabling-the-optional-integrations).
 
 ### 1. API + database
 
@@ -214,6 +216,37 @@ and capacity (queues, tickets-per-queue, reservations). Analytics cover live
 counts, served-per-day, peak hours, service breakdown, and CSV export. Errors are
 reported to Sentry when configured (<a href="docs/sentry.md">docs/sentry.md</a>).
 </details>
+
+---
+
+## Enabling the optional integrations
+
+AI, push, and error monitoring are off by default and enabled purely with
+**environment variables** — no code changes. Each service checks its key at
+startup and no-ops (logging a "disabled" line) when it's unset. Set these in
+`apps/api/.env` locally, or in the Railway service's **Variables** tab when
+deployed.
+
+| Integration | Env var(s) | Read by | How to get the key |
+| --- | --- | --- | --- |
+| **AI assistant** (OpenAI) | `OPENAI_API_KEY` · optional `OPENAI_MODEL`, `AI_ACTION_LIMIT` | `apps/api/src/ai/ai.service.ts` | Create a key at platform.openai.com |
+| **Mobile push** (Firebase/FCM) | `FCM_SERVICE_ACCOUNT_JSON` (Railway) **or** `FCM_SERVICE_ACCOUNT_PATH` (local file) | `apps/api/src/notification/notification.service.ts` | Firebase project → service-account JSON |
+| **Browser push** (Web Push) | `WEB_PUSH_PUBLIC_KEY`, `WEB_PUSH_PRIVATE_KEY`, `WEB_PUSH_SUBJECT` | `apps/api/src/notification/web-push.service.ts` | `npx web-push generate-vapid-keys` |
+| **Error monitoring — API** (Sentry) | `SENTRY_DSN` | `apps/api/src/common/sentry.ts` | Sentry project DSN |
+| **Error monitoring — web** (Sentry) | `NEXT_PUBLIC_SENTRY_DSN` | `apps/web/src/lib/report-error.ts` | Sentry project DSN |
+
+Notes:
+- **Firebase on Railway:** paste the *entire* service-account JSON as one line
+  into `FCM_SERVICE_ACCOUNT_JSON` (Railway's filesystem is ephemeral, so a file
+  path won't persist). Locally, point `FCM_SERVICE_ACCOUNT_PATH` at the file.
+- **`NEXT_PUBLIC_SENTRY_DSN` is build-time** — set it before building the web app
+  and redeploy to apply a change (a restart isn't enough).
+- Never commit keys — `.env` and `secrets/` are gitignored.
+
+Step-by-step guides: [`docs/SETUP_AI_FCM.md`](docs/SETUP_AI_FCM.md) (OpenAI +
+Firebase) and [`docs/sentry.md`](docs/sentry.md) (Sentry). Every variable is also
+documented inline in [`apps/api/.env.example`](apps/api/.env.example) and
+[`apps/web/.env.example`](apps/web/.env.example).
 
 ---
 
