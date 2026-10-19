@@ -21,6 +21,7 @@ import {
   requestNotificationPermission,
 } from '@/lib/notify';
 import { enableWebPush } from '@/lib/web-push';
+import { useResendCountdown } from '@/lib/use-resend-countdown';
 
 type Step = 'loading' | 'landing' | 'phone' | 'otp' | 'joined' | 'invalid';
 
@@ -44,6 +45,8 @@ export default function JoinQueuePage() {
   const [notifPerm, setNotifPerm] = useState<
     NotificationPermission | 'unsupported'
   >('default');
+  // Resend cooldown so the customer sees the wait instead of hitting the 429.
+  const resend = useResendCountdown();
   // Last status we reacted to, so we only alert once on the WAITING->CALLED edge.
   const lastStatusRef = useRef<string | null>(null);
 
@@ -199,9 +202,28 @@ export default function JoinQueuePage() {
       const res = await requestOtp(phone.trim());
       setDevCode(res.devCode ?? null);
       setStep('otp');
+      resend.start();
     } catch (e) {
       setError(
         e instanceof PublicApiError ? e.message : 'Could not send the code.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Re-send the code (only possible once the cooldown elapses).
+  async function resendCode() {
+    if (!resend.canResend || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await requestOtp(phone.trim());
+      setDevCode(res.devCode ?? null);
+      resend.start();
+    } catch (e) {
+      setError(
+        e instanceof PublicApiError ? e.message : 'Could not resend the code.',
       );
     } finally {
       setBusy(false);
@@ -360,6 +382,16 @@ export default function JoinQueuePage() {
                   className="w-full rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
                 >
                   {busy ? 'Joining…' : 'Verify & join'}
+                </button>
+                <button
+                  type="button"
+                  onClick={resendCode}
+                  disabled={!resend.canResend || busy}
+                  className="w-full text-center text-sm font-medium text-emerald-700 disabled:text-slate-400"
+                >
+                  {resend.canResend
+                    ? 'Resend code'
+                    : `Resend code in ${resend.seconds}s`}
                 </button>
               </form>
             )}

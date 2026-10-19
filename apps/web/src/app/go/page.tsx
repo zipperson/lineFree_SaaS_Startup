@@ -10,6 +10,7 @@ import { Reveal } from '@/components/ui';
 const TAP = { scale: 0.97 };
 const TAP_SPRING = { type: 'spring' as const, bounce: 0, duration: 0.25 };
 import { useCustomer } from '@/lib/use-customer';
+import { useResendCountdown } from '@/lib/use-resend-countdown';
 import { enableWebPush } from '@/lib/web-push';
 import {
   cancelReservation,
@@ -78,6 +79,7 @@ function LoginGate({
   const [devCode, setDevCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const resend = useResendCountdown();
 
   async function submitPhone(e: React.FormEvent) {
     e.preventDefault();
@@ -87,8 +89,26 @@ function LoginGate({
       const res = await sendOtp(phone.trim());
       setDevCode(res.devCode ?? null);
       setStep('otp');
+      resend.start();
     } catch (err) {
       setError(err instanceof PublicApiError ? err.message : 'Could not send code.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resendCode() {
+    if (!resend.canResend || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await sendOtp(phone.trim());
+      setDevCode(res.devCode ?? null);
+      resend.start();
+    } catch (err) {
+      setError(
+        err instanceof PublicApiError ? err.message : 'Could not resend code.',
+      );
     } finally {
       setBusy(false);
     }
@@ -168,6 +188,16 @@ function LoginGate({
             >
               {busy ? 'Verifying…' : 'Verify & continue'}
             </motion.button>
+            <button
+              type="button"
+              onClick={resendCode}
+              disabled={!resend.canResend || busy}
+              className="w-full text-center text-sm font-medium text-[var(--accent)] disabled:text-slate-400"
+            >
+              {resend.canResend
+                ? 'Resend code'
+                : `Resend code in ${resend.seconds}s`}
+            </button>
             <button
               type="button"
               onClick={() => setStep('phone')}

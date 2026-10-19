@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../api_client.dart';
@@ -5,6 +6,9 @@ import '../auth_service.dart';
 import '../theme.dart';
 import 'register_screen.dart';
 import 'legal_screen.dart';
+
+// Matches the server OTP cooldown (OTP_REQUEST_COOLDOWN_SECONDS, default 100s).
+const int kOtpResendSeconds = 100;
 
 /// Log in with phone number + mock OTP code.
 class LoginScreen extends StatefulWidget {
@@ -23,11 +27,35 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _error;
   String? _devCode;
 
+  // Resend cooldown so the user sees the wait instead of hitting the 429.
+  int _resendSeconds = 0;
+  Timer? _resendTimer;
+
   @override
   void dispose() {
+    _resendTimer?.cancel();
     _phone.dispose();
     _code.dispose();
     super.dispose();
+  }
+
+  void _startResendCooldown() {
+    _resendTimer?.cancel();
+    setState(() => _resendSeconds = kOtpResendSeconds);
+    _resendTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      setState(() {
+        if (_resendSeconds <= 1) {
+          _resendSeconds = 0;
+          t.cancel();
+        } else {
+          _resendSeconds--;
+        }
+      });
+    });
   }
 
   Future<void> _sendCode() async {
@@ -46,6 +74,7 @@ class _LoginScreenState extends State<LoginScreen> {
         _otpSent = true;
         _devCode = code;
       });
+      _startResendCooldown();
     } on ApiException catch (e) {
       setState(() => _error = e.message);
     } catch (e) {
@@ -53,6 +82,11 @@ class _LoginScreenState extends State<LoginScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _resendCode() async {
+    if (_resendSeconds > 0 || _busy) return;
+    await _sendCode();
   }
 
   Future<void> _verify() async {
@@ -132,11 +166,23 @@ class _LoginScreenState extends State<LoginScreen> {
                                 : 'Send code',
                       ),
                     ),
+                    if (_otpSent)
+                      TextButton(
+                        onPressed:
+                            (_resendSeconds > 0 || _busy) ? null : _resendCode,
+                        child: Text(
+                          _resendSeconds > 0
+                              ? 'Resend code in ${_resendSeconds}s'
+                              : 'Resend code',
+                        ),
+                      ),
                     if (_otpSent && !_busy)
                       TextButton(
                         onPressed: () => setState(() {
                           _otpSent = false;
                           _error = null;
+                          _resendTimer?.cancel();
+                          _resendSeconds = 0;
                         }),
                         child: const Text('Use a different number'),
                       ),

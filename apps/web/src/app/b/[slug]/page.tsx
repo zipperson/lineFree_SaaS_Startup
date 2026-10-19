@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Modal } from '@/components/modal';
 import { Reveal } from '@/components/ui';
 import { useCustomer } from '@/lib/use-customer';
+import { useResendCountdown } from '@/lib/use-resend-countdown';
 import { enableWebPush } from '@/lib/web-push';
 import {
   createReservation,
@@ -377,6 +378,7 @@ function LoginSheet({
   const [devCode, setDevCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const resend = useResendCountdown();
 
   async function submitPhone(e: React.FormEvent) {
     e.preventDefault();
@@ -386,9 +388,27 @@ function LoginSheet({
       const res = await sendOtp(phone.trim());
       setDevCode(res.devCode ?? null);
       setStep('otp');
+      resend.start();
     } catch (err) {
       setError(
         err instanceof PublicApiError ? err.message : 'Could not send code.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resendCode() {
+    if (!resend.canResend || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await sendOtp(phone.trim());
+      setDevCode(res.devCode ?? null);
+      resend.start();
+    } catch (err) {
+      setError(
+        err instanceof PublicApiError ? err.message : 'Could not resend code.',
       );
     } finally {
       setBusy(false);
@@ -474,6 +494,16 @@ function LoginSheet({
           >
             {busy ? 'Verifying…' : 'Verify & continue'}
           </motion.button>
+          <button
+            type="button"
+            onClick={resendCode}
+            disabled={!resend.canResend || busy}
+            className="w-full text-center text-sm font-medium text-[var(--accent)] disabled:text-slate-400"
+          >
+            {resend.canResend
+              ? 'Resend code'
+              : `Resend code in ${resend.seconds}s`}
+          </button>
           <button
             type="button"
             onClick={() => setStep('phone')}
