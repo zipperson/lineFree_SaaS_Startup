@@ -1,176 +1,235 @@
+# LineFree
 
+**Skip the line, not the service.** LineFree is a multi-tenant SaaS that lets
+local businesses run **virtual queues** and **time-slot reservations** — customers
+join from their phone and get called when it's their turn, while owners manage
+everything from a live dashboard with ML-powered insights.
 
-# LineFree — In-Depth Rundown
+Built for Philippine SMEs (clinics, salons, restaurants, sports venues,
+transport terminals), it spans three surfaces on one API: a **business web
+dashboard**, a **customer mobile app**, and a **no-install customer web app**.
 
-## What it is
-
-LineFree is a multi-tenant SaaS for small businesses in the Philippines to manage **walk-in queues** and **time-slot reservations**. It has three surfaces backed by one API:
-
-- **API** — NestJS (TypeScript), Prisma 7 + PostgreSQL, Socket.IO for real-time. Deployed on Railway.
-- **Web dashboard** — Next.js 16 (App Router), for business staff/owners. Deployed on Vercel.
-- **Mobile app** — Flutter, for customers.
-
-The core mental model is a tenancy tree: a `Business` owns everything under it (staff, services, queues, tickets, bookable resources, reservations, complaints, hours, activity logs). Every staff request is scoped to `businessId`, so businesses never see each other's data.
-
----
-
-## The two account types
-
-Authentication produces a JWT whose payload distinguishes account types, and guards enforce access from there.
-
-**Staff** (dashboard) — email + password.
-- `POST /auth/staff/login` → bcrypt-compares against `Staff.passwordHash`, returns a JWT with `{ sub, type: 'staff', businessId, role, email }`.
-- `role` is `OWNER` or `STAFF`. Owners can do everything staff can, plus owner-only areas (Business Profile edits, Complaints, Activity Log).
-
-**Customer** (mobile) — phone + OTP.
-- `POST /auth/customer/ -otp` then `POST /auth/customer/verify-otp`. OTP is mocked in the MVP (any phone, code `123456`). First successful verify **upserts** the customer (signup = first login). JWT payload is `{ sub, type: 'customer', phone }`.
-
-Both share `GET /auth/me` (returns the decoded token) behind `JwtAuthGuard`.
-
-### How authorization is enforced
-
-Two layers run on protected routes (`@UseGuards(JwtAuthGuard, RolesGuard)`):
-1. **`JwtAuthGuard`** validates the token and attaches the payload to `req.user`.
-2. **`RolesGuard`** reads decorator metadata:
-   - `@StaffOnly()` / `@CustomerOnly()` → restrict by account *type*.
-   - `@Roles('OWNER')` → restrict to owners (implies staff).
-   - No metadata → open to any authenticated account.
-
-Controllers then narrow the union type with `isStaff(user)` / `isCustomer(user)` so `user.businessId` / `user.sub` are type-safe, and pass `businessId` into every service call for tenant scoping.
+> This is a full, working product — not a mockup. Every feature below is
+> implemented and runnable locally with the steps further down.
 
 ---
 
-## Data model (Prisma)
+## Highlights
 
-Key models and how they relate:
-
-- **Business** → has many Staff, Service, Queue, Resource, Ticket, Reservation, Complaint, BusinessHours, ActivityLog.
-- **Staff** — `email` (unique), `passwordHash`, `name`, `role`.
-- **Customer** — `phone` (unique), `name?`, `fcmToken?`.
-- **Service** — a queueable/bookable offering: `name`, `description?`, `durationMinutes`, `price`, `active` (soft-delete flag).
-- **Queue** — a live line, optionally tied to a `Service`. Has many **Ticket**s.
-- **Ticket** — `number` (human-facing, unique per queue), `position` (0 when not waiting; ≥1 while waiting, 1 = next), `status` (`WAITING | CALLED | SERVING | DONE | CANCELLED | NO_SHOW`), timestamps (`calledAt`, `servedAt`, `doneAt`), optional `serviceId`.
-- **Resource** — a bookable thing (e.g. "Court 1"): `slotMinutes` (the reservation duration), `capacity`, `price`, `active`, plus weekly **OpeningHours** rows.
-- **OpeningHours** — per-resource weekly schedule: `dayOfWeek` (0=Sun), `openMinute`, `closeMinute` (minutes-from-midnight). `@@unique([resourceId, dayOfWeek])`.
-- **Reservation** — `startTime`/`endTime`, `status` (`PENDING | BOOKED | CANCELLED | COMPLETED | DENIED`), optional `customerId` (null for staff walk-in bookings) with `guestName`, optional `notes`. `@@unique([resourceId, startTime])` — the database-level double-booking guard.
-- **BusinessHours** — business-wide weekly hours (separate from per-resource hours).
-- **Complaint** — `subject`, `message`, `status` (`OPEN | RESOLVED`), `resolvedAt?`, optional `customerId`.
-- **ActivityLog** — append-only audit trail: `action`, `message`, `actor?`, `createdAt`.
-
-A recurring design choice: **soft deletes** (`active: false`) for services/resources so historical tickets/reservations keep referencing them; and **time is treated as UTC wall-clock** for slots to keep math timezone-stable for the MVP.
-
----
-
-## Feature 1: Live Queues
-
-**Customer side (mobile):**
-- Browses businesses (`GET /businesses`), opens one, and joins a queue: `POST /queue/join { queueId, serviceId? }`. They can pick which service they're queueing for.
-- Gets a ticket and watches their position update live over WebSocket.
-- Can cancel: `POST /tickets/:id/cancel`.
-
-**Staff side (dashboard — Live Queue Manager):**
-- `GET /queues` (list with waiting counts), `GET /queues/:id` (full detail with customers + services).
-- Actions: `POST /queues/:id/call-next` (calls the front of the line → `CALLED`), `POST /tickets/:id/serve` (`CALLED → SERVING`), `POST /tickets/:id/complete` (`→ DONE`), `POST /tickets/:id/no-show` (`CALLED/SERVING → NO_SHOW`).
-- Staff can add a walk-in: `POST /queues/:id/add-walk-in { name?, phone?, serviceId? }`. With a phone it upserts a customer; without, it creates an anonymous walk-in customer, then reuses the join logic.
-
-**The queue workflow internals** (`QueueService`):
-- `joinQueue` runs in a **transaction**: validates the queue is active, prevents a customer holding two active tickets in the same queue, computes the next `number` (monotonic) and `position` (waiting count + 1), creates the ticket, then emits `QUEUE_UPDATED` *after commit*.
-- Any operation that removes someone from the line (`callNext`, `cancel`, etc.) calls `recomputePositions` to renumber all `WAITING` tickets 1..N by creation order.
-- Push notifications fire on domain events: "you're next" to whoever is now position 1, "it's your turn" to a called customer.
+- **Virtual queuing + reservations** with real-time updates (WebSocket) and a
+  pending-approval booking flow with database-level double-booking protection.
+- **Self-serve onboarding** — a business signs up and instantly gets a
+  shareable public link (`/b/<slug>`) to drop on Google Maps or Facebook.
+- **Machine-learning demand forecasting** — a seasonal (day-of-week × hour)
+  model trained on each business's own history, plus plain-language daily
+  insights and expected-wait prediction. ([deep dive](docs/forecast.md))
+- **AI assistant** — an OpenAI-backed agent that lets customers find businesses
+  and join/book conversationally, with a human-in-the-loop confirm step.
+- **Subscription plan tiers** (Free / Low / Medium / High) gating features and
+  capacity, settable by an admin.
+- **Push notifications** across FCM (mobile) and Web Push (browser), with a
+  socket/polling fallback so "it's your turn" always lands.
+- **Anti-abuse** — no-show cooldowns, OTP rate limiting + cooldown, and a
+  customer reliability score shown to staff.
+- **Analytics** — live counts, served-per-day, peak hours, service breakdown,
+  CSV export, and an owner "today at a glance" briefing.
+- **Production-shaped**: JWT auth with rotating refresh tokens, env-gated error
+  monitoring (Sentry), CI, and a demo/prod environment split on Railway.
 
 ---
 
-## Feature 2: Reservations (the PENDING approval flow)
+## Tech stack
 
-This is the most involved workflow. Resources have opening hours and a slot length; the API computes available slots and enforces booking rules.
+| Layer | Stack |
+| --- | --- |
+| **API** | NestJS (TypeScript, ESM), Prisma 7 + PostgreSQL, Socket.IO, Firebase Admin (FCM), `web-push`, OpenAI |
+| **Web** | Next.js 16 (App Router, React 19), Tailwind CSS v4, Motion (framer-motion) |
+| **Mobile** | Flutter (Dart), FCM push |
+| **Infra** | Railway (API + Postgres + web), GitHub Actions CI, env-gated Sentry |
+| **Testing** | Vitest (API), `tsc`/`next build` typecheck, `flutter analyze` |
 
-**Slot computation** (`getAvailableSlots`): for a resource + date, it looks up that day's opening hours, walks from `openMinute` to `closeMinute` in `slotMinutes` steps, and marks each slot unavailable if a `PENDING` or `BOOKED` reservation already holds that start time.
+Monorepo layout:
 
-**Customer books** (`POST /reservations { resourceId, startTime, notes? }`):
-- Validates the time is a real, slot-aligned, in-hours slot.
-- Creates the reservation as **`PENDING`** (not auto-confirmed). A pending request *holds* the slot so nobody else can grab it.
-- The `@@unique([resourceId, startTime])` constraint is the race guard — concurrent bookings of the same slot resolve to exactly one winner; the loser gets a clean "already booked" error.
-
-**Staff approves/denies** (Live Reservation Manager):
-- `POST /business/reservations/:id/accept` → `PENDING → BOOKED`, pushes "reservation confirmed" to the customer.
-- `POST /business/reservations/:id/deny` → `PENDING → DENIED`, pushes "not accepted", frees the slot.
-- `POST /business/reservations/:id/cancel` → `PENDING/BOOKED → CANCELLED` (staff cancelling a confirmed booking notifies the customer).
-- `POST /business/reservations/:id/complete` → `BOOKED → COMPLETED`.
-- `POST /business/reservations { resourceId, startTime, customerName }` → staff walk-in/phone booking, created directly as `BOOKED` with `customerId: null` + `guestName`.
-
-Customers see their own via `GET /my/reservations` (excludes cancelled/denied) and can cancel while `PENDING` or `BOOKED`. The confirmation push deliberately fires on **accept**, not on create, matching the approval semantics.
-
----
-
-## Feature 3: Catalog (Services + Resources CRUD)
-
-Staff-only, business-scoped, under `/catalog`:
-- Services: `GET/POST /catalog/services`, `PATCH/DELETE /catalog/services/:id`.
-- Resources: `GET/POST /catalog/resources`, `PATCH/DELETE /catalog/resources/:id`.
-
-Notable behavior: deletes are **soft** (`active: false`); resource updates that include `openingHours` **replace the entire weekly schedule** atomically (deleteMany + createMany in a transaction, keeping one row per day and dropping invalid ranges). Ownership is asserted on every mutation (404 if missing, 403 if it belongs to another business). Nested `openingHours` uses `@ValidateNested` + `@Type` so the global `ValidationPipe` (`whitelist: true`) doesn't strip it.
+```
+apps/
+  api/      NestJS API + Prisma schema/migrations/seed
+  web/      Next.js dashboard + customer web (/go, /b/[slug], /q/[token])
+  mobile/   Flutter customer app
+docs/       architecture, deploy runbooks, forecast + Sentry guides
+.github/    CI workflow
+```
 
 ---
 
-## Feature 4: Business Profile & hours (owner)
+## Architecture at a glance
 
-- `GET /business/profile` (any staff) → `{ id, name, description, address, phone, logoUrl, hours }`.
-- `PATCH /business/profile` (**owner only**) → partial update; omitted fields stay unchanged.
-- `PATCH /business/hours` (**owner only**) → replaces the business-wide weekly hours.
+- **Tenancy tree.** A `Business` owns everything beneath it (staff, services,
+  queues, tickets, resources, reservations, complaints, hours, activity logs).
+  Every staff request is scoped to `businessId`; tenants never see each other's
+  data.
+- **Two account types.** *Staff* (email + password, roles `OWNER`/`MANAGER`/
+  `STAFF`) and *Customer* (phone + OTP; first verify = signup). A JWT payload
+  distinguishes them; `JwtAuthGuard` + `RolesGuard` + `@StaffOnly()`/
+  `@CustomerOnly()`/`@Roles()` decorators enforce access.
+- **Real-time + fallback.** Queues push live over a JWT-authenticated WebSocket;
+  reservations/complaints poll every few seconds (pausing when the tab is
+  hidden) so mobile-driven changes still surface.
+- **Customer surfaces.** `/q/[token]` (scan-to-join a specific queue),
+  `/b/[slug]` (a business's public page), and `/go` (the full app: discover →
+  join/book → my activity), all phone+OTP gated and sharing one session.
 
-There are two distinct notions of hours: **business hours** (shown to customers, edited in Business Profile) vs **per-resource opening hours** (which gate bookability, edited in the Reservations Manager).
-
----
-
-## Feature 5: Complaints
-
-- Customer: `POST /complaints { businessId, subject, message }` (→ `OPEN`), `GET /my/complaints`.
-- Owner: `GET /business/complaints` (open first, then newest), `POST /business/complaints/:id/resolve` (→ `RESOLVED` + `resolvedAt`).
-
-If a customer account is later removed, the complaint is kept with `customerId` nulled (shown as "Anonymous").
-
----
-
-## Feature 6: Analytics & Activity Log
-
-**Analytics** (staff-only, `/analytics`, business-scoped):
-- `GET /analytics/live` — waiting now, serving now, served today, reservations today.
-- `GET /analytics/served-per-day?days=N` — continuous DONE-per-day series.
-- `GET /analytics/peak-hours?days=N` — 24-hour histogram of ticket volume.
-- `GET /analytics/summary?days=N` — served/no-show/cancelled counts, completion rate, avg wait (`calledAt − createdAt` over served tickets), and per-service breakdown. All computed from real rows, no fabricated numbers.
-
-**Activity Log** (**owner only**, `GET /activity/logs?limit=N`): an append-only audit trail. A global `ActivityService.record(businessId, action, message, actor)` is injected into the reservation, catalog, queue, and complaint services and fired on notable events (reservation accept/deny/cancel/complete/create, walk-in added, service/resource create/update/delete, complaint submit/resolve). It's fire-and-forget — a logging failure is caught and never breaks the triggering action.
+More depth: [`docs/forecast.md`](docs/forecast.md),
+[`docs/sentry.md`](docs/sentry.md),
+[`docs/architecture/`](docs/architecture), [`docs/prod.md`](docs/prod.md).
 
 ---
 
-## Real-time & the "reflects without refresh" model
+## Running it locally
 
-Two mechanisms keep the dashboard current:
+### Prerequisites
+- **Node.js ≥ 20** (24 recommended) and npm
+- **PostgreSQL** running locally (or a connection string to one)
+- **Flutter** (only if you want to run the mobile app)
+- Everything AI/push/monitoring is **optional** — the app runs fully without
+  OpenAI, Firebase, Web Push, or Sentry keys (those features degrade to no-ops).
 
-1. **WebSocket (queues)** — `QueueGateway` authenticates the socket via JWT on connect, lets clients `subscribeQueue`/`unsubscribeQueue` to a room per queue, sends an immediate snapshot on subscribe, and broadcasts a fresh `queueState` whenever `QUEUE_UPDATED` fires (via NestJS's event emitter, decoupled from the service). The dashboard re-fetches the rich detail on each socket tick.
+### 1. API + database
 
-2. **Polling fallback (`usePoll`)** — reservations, complaints, and the queue list poll every 5–8s. The hook pauses while the tab is hidden and refreshes immediately on return, so mobile-driven changes (a booking, a complaint) surface without a manual refresh even where there's no socket. This was added because reservations/complaints had no live path.
+```bash
+cd apps/api
+cp .env.example .env          # then edit DATABASE_URL to point at your Postgres
+npm install
+npm run db:deploy             # apply migrations
+npm run db:seed               # seed demo businesses, queues, courts, test accounts
+npm run start:dev             # http://localhost:3001
+```
+
+Health check: `curl http://localhost:3001/health` → `{"status":"ok","database":"up"}`.
+
+Minimum `.env` to boot: `DATABASE_URL`, `JWT_SECRET`, `ADMIN_TOKEN`. OTP is
+mocked in dev — the 6-digit code is returned in the API response and logged, so
+no SMS provider is needed. (Everything else in `.env.example` is optional.)
+
+### 2. Web dashboard + customer web
+
+```bash
+cd apps/web
+cp .env.example .env          # NEXT_PUBLIC_API_URL defaults to http://localhost:3001
+npm install
+npm run dev                   # http://localhost:3000
+```
+
+- Dashboard: `http://localhost:3000` (redirects to `/dashboard`)
+- Customer web app: `http://localhost:3000/go`
+- A business's public page: `http://localhost:3000/b/<slug>`
+
+### 3. Mobile app (optional)
+
+```bash
+cd apps/mobile
+flutter pub get
+# Android emulator → the host API is 10.0.2.2:
+flutter run --dart-define=API_URL=http://10.0.2.2:3001
+```
+
+### Demo logins (from the seed)
+- **Owner:** `owner@clinic.test` / `password123`
+- **Customer:** any phone number, OTP code shown in the API response (dev).
 
 ---
 
-## End-to-end request lifecycle (putting it together)
+## Useful commands (`apps/api`)
 
-A representative flow — a customer books, staff confirms:
+| Command | Does |
+| --- | --- |
+| `npm run start:dev` | API with hot reload |
+| `npm run build` | `prisma generate && nest build` |
+| `npm run db:deploy` | apply migrations |
+| `npm run db:seed` | seed demo data (set `SEED_RESET=1` to wipe + reseed) |
+| `npm run db:migrate` | create a new migration (dev) |
+| `npm test` | run the Vitest suite |
+| `npm run lint` | oxlint |
 
-1. Mobile → `POST /auth/customer/verify-otp` → JWT stored locally.
-2. Mobile → `GET /businesses` → picks a resource → `GET /resources/:id/slots?date=…`.
-3. Mobile → `POST /reservations { resourceId, startTime, notes }` → `JwtAuthGuard` + `RolesGuard(@CustomerOnly)` pass → `ReservationService.createReservation` validates the slot, creates it `PENDING` (unique constraint guards the race).
-4. Dashboard's Live Reservation Manager (polling) picks it up within ~5s and shows it under Incoming Requests.
-5. Staff → `POST /business/reservations/:id/accept` → status `BOOKED`, `ActivityService.record('RESERVATION_ACCEPTED', …)`, push "confirmed" to the customer.
-6. Owner can later see the event in Daily Statistics → Activity Log, and it counts toward `/analytics/summary`.
+Web: `npm run dev` / `npm run build` / `npm run start`. Mobile: `flutter run` /
+`flutter analyze` / `flutter build apk --release --dart-define=API_URL=...`.
 
 ---
 
-## Cross-cutting conventions
+## Feature tour
 
-- **Global validation**: `ValidationPipe({ whitelist: true, transform: true })` strips unknown fields and coerces types; DTOs use `class-validator`.
-- **CORS**: any localhost origin is always allowed (so Flutter web on a random port works in dev), plus configured origins.
-- **Tenant isolation** is enforced in services, not just guards — every query filters by `businessId`, and mutations assert ownership before acting.
-- **Prisma 7** generates a Rust-free client into the source tree (`src/generated/prisma`); migrations are kept additive so Railway deploys apply them safely without data loss.
+<details>
+<summary><b>Live queues</b></summary>
 
-If you'd like, I can go a level deeper on any one area — e.g. the exact position-recompute algorithm, the slot-availability edge cases, or how the WebSocket auth handshake works — or produce a written architecture doc/diagram you can keep in the repo.
+Customers join a queue (`POST /queue/join`), get a live-updating position, and a
+"~N min wait" estimate computed from the queue's recent throughput. Staff run the
+line from the Live Queue Manager: call next, serve, complete, no-show, add
+walk-ins, create/rename/pause/delete queues, and show a scannable QR. Joining is
+blocked when the business is closed, when a queue is full (plan cap), or during a
+customer's no-show cooldown.
+</details>
+
+<details>
+<summary><b>Reservations (pending-approval flow)</b></summary>
+
+Resources have weekly opening hours and a slot length; the API computes
+available slots and creates bookings as `PENDING` (holding the slot via a
+`@@unique([resourceId, startTime])` race guard). Staff accept → `BOOKED` (push
+sent), deny, cancel, or complete. Staff can also make direct walk-in bookings. A
+timetable view gives owners a day-at-a-glance overview with conflict detection.
+</details>
+
+<details>
+<summary><b>Self-serve registration & public links</b></summary>
+
+A business signs up and is immediately usable; it gets a frozen, URL-safe
+**slug** and a public page at `/b/<slug>` to share anywhere. Appearing in in-app
+customer *search* additionally requires an admin to verify the business (a manual
+trust gate) and the owner to verify their email.
+</details>
+
+<details>
+<summary><b>ML forecasting & daily insights</b></summary>
+
+A recency-weighted day-of-week × hour seasonal model predicts per-hour demand,
+peak hour, and expected daily volume; an EWMA predicts wait time. The insights
+layer turns this into plain-language guidance on the Statistics page. Full
+explanation: <a href="docs/forecast.md">docs/forecast.md</a>.
+</details>
+
+<details>
+<summary><b>AI assistant</b></summary>
+
+An OpenAI-backed agent (gpt-4o-mini) that reads live data for the customer
+(find businesses, check waits) and drafts actions (join/reserve) that only run
+after the customer taps Confirm. Guarded by rate limits, a daily action cap, and
+prompt-injection filtering. Requires `OPENAI_API_KEY`; degrades to a friendly
+"unavailable" message without it.
+</details>
+
+<details>
+<summary><b>Plans, analytics & monitoring</b></summary>
+
+Four admin-settable plan tiers gate features (statistics, forecast, insights)
+and capacity (queues, tickets-per-queue, reservations). Analytics cover live
+counts, served-per-day, peak hours, service breakdown, and CSV export. Errors are
+reported to Sentry when configured (<a href="docs/sentry.md">docs/sentry.md</a>).
+</details>
+
+---
+
+## Deployment
+
+API + Postgres + web all run on **Railway**, split into **demo** and **prod**
+environments that share one codebase and differ only by env vars (the `demo` and
+`prod` git branches track each environment). Runbooks:
+[`docs/architecture/deploy-railway.md`](docs/architecture/deploy-railway.md) and
+[`docs/architecture/deploy-railway-web-and-envs.md`](docs/architecture/deploy-railway-web-and-envs.md).
+
+---
+
+## Status & roadmap
+
+Shipped and working: everything in the feature tour above. On the roadmap
+(documented in [`docs/prod.md`](docs/prod.md)): real SMS (Semaphore) and email
+(Resend) delivery, Google sign-in, and subscription billing (a 30-day free trial
+→ pay-to-continue, with the plan flag already in place).
