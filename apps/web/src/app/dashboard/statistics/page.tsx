@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { ApiError } from '@/lib/api';
 import {
+  downloadTicketsCsv,
   getDailyInsights,
   getPeakHours,
   getStatsSummary,
@@ -89,8 +90,8 @@ export default function StatisticsPage() {
         businessName={businessName ?? undefined}
       />
 
-      {/* Range selector */}
-      <div className="flex gap-2">
+      {/* Range selector + export */}
+      <div className="flex flex-wrap items-center gap-2">
         {RANGES.map((r) => (
           <button
             key={r.days}
@@ -104,6 +105,20 @@ export default function StatisticsPage() {
             {r.label}
           </button>
         ))}
+        {canStats && (
+          <button
+            onClick={async () => {
+              try {
+                await downloadTicketsCsv(days);
+              } catch (e) {
+                setError(e instanceof Error ? e.message : 'Export failed');
+              }
+            }}
+            className="ml-auto rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+          >
+            ⬇ Export CSV
+          </button>
+        )}
       </div>
 
       {error && (

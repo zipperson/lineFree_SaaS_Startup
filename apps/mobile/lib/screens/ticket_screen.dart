@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../api_client.dart';
 import '../auth_service.dart';
@@ -29,6 +30,9 @@ class TicketScreen extends StatefulWidget {
 class _TicketScreenState extends State<TicketScreen> {
   late final QueueSocket _socket;
   bool _cancelling = false;
+  // Tracks whether we've already alerted for the WAITING->CALLED edge, so the
+  // "it's your turn" buzz fires exactly once even as the socket re-emits.
+  bool _alerted = false;
 
   @override
   void initState() {
@@ -77,6 +81,13 @@ class _TicketScreenState extends State<TicketScreen> {
           final isCalled = status == 'CALLED';
           final isServing = status == 'SERVING';
           final leftQueue = live == null;
+
+          // Buzz once on the moment the customer is called, so they notice even
+          // if a push didn't arrive (the socket is the reliable backbone here).
+          if ((isCalled || isServing) && !_alerted) {
+            _alerted = true;
+            HapticFeedback.heavyImpact();
+          }
 
           return Center(
             child: Padding(

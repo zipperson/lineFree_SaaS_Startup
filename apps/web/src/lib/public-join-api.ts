@@ -75,6 +75,7 @@ export interface PublicQueue {
   serviceName: string | null;
   status: 'open' | 'after_hours' | 'closed';
   waiting: number;
+  estimatedWaitMinutes: number | null;
 }
 
 export interface JoinedTicket {

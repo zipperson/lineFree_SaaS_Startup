@@ -1,6 +1,7 @@
-import { apiFetch } from './api';
+import { apiFetch, API_URL, getToken } from './api';
 import type {
   BusinessReservation,
+  DailyDigest,
   DailyInsights,
   DayCount,
   DemandForecast,
@@ -38,4 +39,34 @@ export function getDemandForecast(dow?: number): Promise<DemandForecast> {
 // Plain-language daily insights (built from the forecast + recent stats).
 export function getDailyInsights(): Promise<DailyInsights> {
   return apiFetch<DailyInsights>('/analytics/insights');
+}
+
+// "Today at a glance" owner briefing (works on any plan).
+export function getDailyDigest(): Promise<DailyDigest> {
+  return apiFetch<DailyDigest>('/analytics/digest');
+}
+
+// Download the ticket-history CSV. Fetches with the bearer token and triggers
+// a browser save (apiFetch can't be used — it expects JSON). Throws on non-OK
+// so the caller can surface plan/permission errors.
+export async function downloadTicketsCsv(days = 30): Promise<void> {
+  const res = await fetch(`${API_URL}/analytics/export.csv?days=${days}`, {
+    headers: { Authorization: `Bearer ${getToken() ?? ''}` },
+  });
+  if (!res.ok) {
+    throw new Error(
+      res.status === 403
+        ? 'Exporting is a paid feature. Upgrade your plan to enable it.'
+        : `Export failed (${res.status})`,
+    );
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `linefree-tickets-${days}d.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }

@@ -591,7 +591,7 @@ function QueueHeader({ queue }: { queue: PublicQueue }) {
         {queue.businessName}
       </h1>
       <p className="mt-1 text-sm text-slate-500">{queue.queueName}</p>
-      <div className="mt-3 flex items-center justify-center gap-2">
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
         <span
           className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusColor}`}
         >
@@ -600,6 +600,12 @@ function QueueHeader({ queue }: { queue: PublicQueue }) {
         <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
           {queue.waiting} waiting
         </span>
+        {queue.estimatedWaitMinutes !== null &&
+          queue.estimatedWaitMinutes > 0 && (
+            <span className="rounded-full bg-[var(--accent)]/10 px-2.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
+              ~{queue.estimatedWaitMinutes} min wait
+            </span>
+          )}
       </div>
     </div>
   );

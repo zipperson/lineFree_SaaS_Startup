@@ -117,10 +117,30 @@ export class NotificationService implements OnModuleInit {
       });
       return true;
     } catch (e) {
-      // A bad/expired token shouldn't break the calling request.
-      this.logger.warn(
-        `FCM send failed for ${customerId}: ${(e as Error).message}`,
-      );
+      // A bad/expired token shouldn't break the calling request. If FCM says
+      // the token is no longer valid, PRUNE it so we stop retrying a dead
+      // device on every future notification (reliability + less log noise).
+      const code = (e as { code?: string; errorInfo?: { code?: string } })
+        ?.errorInfo?.code ?? (e as { code?: string })?.code;
+      const stale =
+        code === 'messaging/registration-token-not-registered' ||
+        code === 'messaging/invalid-registration-token' ||
+        code === 'messaging/invalid-argument';
+      if (stale) {
+        await this.prisma.customer
+          .updateMany({
+            where: { id: customerId, fcmToken: token },
+            data: { fcmToken: null },
+          })
+          .catch(() => {});
+        this.logger.log(
+          `Pruned stale FCM token for customer ${customerId}.`,
+        );
+      } else {
+        this.logger.warn(
+          `FCM send failed for ${customerId}: ${(e as Error).message}`,
+        );
+      }
       return false;
     }
   }

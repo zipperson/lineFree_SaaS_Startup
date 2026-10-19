@@ -109,6 +109,137 @@ export class QueueService {
     return { queue, tickets };
   }
 
+  // --- Staff: create a queue (plan-capped) ----------------------------------
+  async createQueue(
+    businessId: string,
+    input: { name: string; serviceId?: string },
+  ) {
+    // Plan cap: limit active queues to the business's tier.
+    const limits = await this.business.getLimits(businessId);
+    const activeCount = await this.prisma.queue.count({
+      where: { businessId, active: true },
+    });
+    if (activeCount >= limits.maxQueues) {
+      throw new ForbiddenException(
+        `Your plan allows up to ${limits.maxQueues} queue${
+          limits.maxQueues === 1 ? '' : 's'
+        }. Upgrade to add more.`,
+      );
+    }
+
+    const name = input.name.trim();
+    if (!name) throw new BadRequestException('Queue name is required');
+
+    const branchId = await this.prisma.resolveBranchId(businessId);
+
+    // Validate an optional service belongs to this business.
+    if (input.serviceId) {
+      const svc = await this.prisma.service.findUnique({
+        where: { id: input.serviceId },
+        select: { businessId: true },
+      });
+      if (!svc || svc.businessId !== businessId) {
+        throw new BadRequestException('Invalid service for this business');
+      }
+    }
+
+    const queue = await this.prisma.queue.create({
+      data: {
+        name,
+        businessId,
+        branchId,
+        serviceId: input.serviceId ?? null,
+        active: true,
+      },
+      include: { service: { select: { id: true, name: true } } },
+    });
+    void this.activity.record(
+      businessId,
+      'QUEUE_CREATED',
+      `Queue "${queue.name}" created`,
+      'Staff',
+    );
+    return queue;
+  }
+
+  // --- Staff: rename / set service / pause-resume a queue -------------------
+  async updateQueue(
+    businessId: string,
+    queueId: string,
+    input: { name?: string; serviceId?: string; active?: boolean },
+  ) {
+    const existing = await this.prisma.queue.findUnique({
+      where: { id: queueId },
+      select: { businessId: true },
+    });
+    if (!existing || existing.businessId !== businessId) {
+      throw new NotFoundException('Queue not found');
+    }
+    if (input.serviceId) {
+      const svc = await this.prisma.service.findUnique({
+        where: { id: input.serviceId },
+        select: { businessId: true },
+      });
+      if (!svc || svc.businessId !== businessId) {
+        throw new BadRequestException('Invalid service for this business');
+      }
+    }
+    const updated = await this.prisma.queue.update({
+      where: { id: queueId },
+      data: {
+        ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+        ...(input.serviceId !== undefined
+          ? { serviceId: input.serviceId || null }
+          : {}),
+        ...(input.active !== undefined ? { active: input.active } : {}),
+      },
+      include: { service: { select: { id: true, name: true } } },
+    });
+    void this.activity.record(
+      businessId,
+      'QUEUE_UPDATED',
+      `Queue "${updated.name}" updated`,
+      'Staff',
+    );
+    return updated;
+  }
+
+  // --- Staff: delete a queue (refuses if it still has active tickets) -------
+  async deleteQueue(businessId: string, queueId: string) {
+    const existing = await this.prisma.queue.findUnique({
+      where: { id: queueId },
+      select: { businessId: true, name: true },
+    });
+    if (!existing || existing.businessId !== businessId) {
+      throw new NotFoundException('Queue not found');
+    }
+    const active = await this.prisma.ticket.count({
+      where: {
+        queueId,
+        status: {
+          in: [
+            TicketStatus.WAITING,
+            TicketStatus.CALLED,
+            TicketStatus.SERVING,
+          ],
+        },
+      },
+    });
+    if (active > 0) {
+      throw new BadRequestException(
+        'This queue still has active customers. Clear the line before deleting it.',
+      );
+    }
+    await this.prisma.queue.delete({ where: { id: queueId } });
+    void this.activity.record(
+      businessId,
+      'QUEUE_DELETED',
+      `Queue "${existing.name}" deleted`,
+      'Staff',
+    );
+    return { deleted: true };
+  }
+
   // --- Staff: full ticket history for the business (any status) -------------
   // Powers the manager "all queues incl. completed" view. Optionally filtered
   // to one queue.
@@ -157,7 +288,43 @@ export class QueueService {
             },
           })
         : 0;
-    return { ...ticket, aheadCount };
+    const reliability = await this.customerReliability(ticket.customerId);
+    return { ...ticket, aheadCount, reliability };
+  }
+
+  /**
+   * A customer's reliability from their resolved-ticket history: the share of
+   * completed vs no-show visits, as a 0–100 score plus a label. Helps staff
+   * gauge whether someone is likely to show. "new" when there's no history.
+   */
+  async customerReliability(customerId: string): Promise<{
+    score: number | null;
+    label: 'new' | 'excellent' | 'good' | 'fair' | 'poor';
+    completed: number;
+    noShows: number;
+  }> {
+    const [completed, noShows] = await Promise.all([
+      this.prisma.ticket.count({
+        where: { customerId, status: TicketStatus.DONE },
+      }),
+      this.prisma.ticket.count({
+        where: { customerId, status: TicketStatus.NO_SHOW },
+      }),
+    ]);
+    const total = completed + noShows;
+    if (total === 0) {
+      return { score: null, label: 'new', completed, noShows };
+    }
+    const score = Math.round((completed / total) * 100);
+    const label =
+      score >= 95
+        ? 'excellent'
+        : score >= 80
+          ? 'good'
+          : score >= 60
+            ? 'fair'
+            : 'poor';
+    return { score, label, completed, noShows };
   }
 
   // --- Staff: set/replace a ticket's internal notes -------------------------

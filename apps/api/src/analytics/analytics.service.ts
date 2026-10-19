@@ -231,4 +231,77 @@ export class AnalyticsService {
       serviceBreakdown,
     };
   }
+
+  // --- CSV export of ticket history over a window --------------------------
+  // Returns a CSV string of the business's tickets in the range, for owners to
+  // download into a spreadsheet. Times rendered in PH-local wall clock.
+  async exportTicketsCsv(businessId: string, days: number): Promise<string> {
+    const since = this.daysAgoPh(days - 1);
+    const tickets = await this.prisma.ticket.findMany({
+      where: { businessId, createdAt: { gte: since } },
+      orderBy: { createdAt: 'asc' },
+      include: {
+        customer: { select: { name: true, phone: true } },
+        queue: { select: { name: true } },
+        service: { select: { name: true } },
+      },
+    });
+
+    const header = [
+      'Ticket No.',
+      'Customer',
+      'Phone',
+      'Queue',
+      'Service',
+      'Status',
+      'Created',
+      'Called',
+      'Completed',
+      'Wait (min)',
+    ];
+
+    const fmt = (d: Date | null): string => {
+      if (!d) return '';
+      // PH-local wall clock, ISO-like for spreadsheet friendliness.
+      const shifted = new Date(d.getTime() + PH_OFFSET_MINUTES * 60_000);
+      return shifted.toISOString().slice(0, 16).replace('T', ' ');
+    };
+
+    const rows = tickets.map((t) => {
+      const waitMin =
+        t.calledAt != null
+          ? Math.max(
+              0,
+              Math.round(
+                (t.calledAt.getTime() - t.createdAt.getTime()) / 60000,
+              ),
+            )
+          : '';
+      return [
+        `Q-${t.number}`,
+        t.customer?.name ?? '',
+        t.customer?.phone ?? '',
+        t.queue?.name ?? '',
+        t.service?.name ?? '',
+        t.status,
+        fmt(t.createdAt),
+        fmt(t.calledAt),
+        fmt(t.doneAt),
+        String(waitMin),
+      ];
+    });
+
+    return [header, ...rows]
+      .map((cols) => cols.map((c) => csvCell(c)).join(','))
+      .join('\r\n');
+  }
+}
+
+// Quote a CSV cell when it contains a comma, quote, or newline; double internal
+// quotes per RFC 4180.
+function csvCell(value: string): string {
+  if (/[",\r\n]/.test(value)) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
 }

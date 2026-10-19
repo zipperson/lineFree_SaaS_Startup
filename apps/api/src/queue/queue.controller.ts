@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -11,7 +12,9 @@ import {
 import { QueueService } from './queue.service.js';
 import {
   AddWalkInDto,
+  CreateQueueDto,
   JoinQueueDto,
+  UpdateQueueDto,
   UpdateTicketNotesDto,
 } from './dto/queue.dto.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
@@ -56,6 +59,37 @@ export class QueueController {
   queueDetail(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     if (!isStaff(user)) return null;
     return this.queue.getQueueDetail(id, user.businessId);
+  }
+
+  // Staff: create a queue (subject to the plan's maxQueues cap).
+  @StaffOnly()
+  @Post('queues')
+  createQueue(@CurrentUser() user: AuthUser, @Body() dto: CreateQueueDto) {
+    if (!isStaff(user)) return null;
+    return this.queue.createQueue(user.businessId, {
+      name: dto.name,
+      serviceId: dto.serviceId,
+    });
+  }
+
+  // Staff: rename / set service / pause-resume a queue.
+  @StaffOnly()
+  @Patch('queues/:id')
+  updateQueue(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateQueueDto,
+  ) {
+    if (!isStaff(user)) return null;
+    return this.queue.updateQueue(user.businessId, id, dto);
+  }
+
+  // Staff: delete a queue (refuses while it has active customers).
+  @StaffOnly()
+  @Delete('queues/:id')
+  deleteQueue(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    if (!isStaff(user)) return null;
+    return this.queue.deleteQueue(user.businessId, id);
   }
 
   // Staff: a single ticket's detail (for the ticket detail view).

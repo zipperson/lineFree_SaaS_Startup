@@ -15,6 +15,31 @@ export function getQueueDetail(queueId: string): Promise<QueueDetail> {
   return apiFetch<QueueDetail>(`/queues/${queueId}`);
 }
 
+// --- Queue CRUD (owner/staff) ---------------------------------------------
+
+export function createQueue(body: {
+  name: string;
+  serviceId?: string;
+}): Promise<QueueSummary> {
+  return apiFetch<QueueSummary>('/queues', { method: 'POST', body });
+}
+
+export function updateQueue(
+  queueId: string,
+  body: { name?: string; serviceId?: string; active?: boolean },
+): Promise<QueueSummary> {
+  return apiFetch<QueueSummary>(`/queues/${queueId}`, {
+    method: 'PATCH',
+    body,
+  });
+}
+
+export function deleteQueue(queueId: string): Promise<{ deleted: true }> {
+  return apiFetch<{ deleted: true }>(`/queues/${queueId}`, {
+    method: 'DELETE',
+  });
+}
+
 export function getTicketDetail(ticketId: string): Promise<TicketDetail> {
   return apiFetch<TicketDetail>(`/tickets/${ticketId}`);
 }

@@ -1,4 +1,9 @@
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
 export class JoinQueueDto {
   @IsString()
@@ -30,4 +35,30 @@ export class UpdateTicketNotesDto {
   @IsOptional()
   @IsString()
   notes?: string;
+}
+
+export class CreateQueueDto {
+  @IsString()
+  @IsNotEmpty()
+  name!: string;
+
+  // Optional default service this queue serves.
+  @IsOptional()
+  @IsString()
+  serviceId?: string;
+}
+
+export class UpdateQueueDto {
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  serviceId?: string;
+
+  // Pause/resume a queue (inactive queues can't be joined).
+  @IsOptional()
+  @IsBoolean()
+  active?: boolean;
 }

@@ -21,6 +21,20 @@ export interface DailyInsights {
   insights: Insight[];
 }
 
+// A concise "today at a glance" briefing for the owner dashboard. Operational
+// (live counts) + a one-line forecast headline. Works on any plan.
+export interface DailyDigest {
+  generatedAt: string;
+  headline: string;
+  waitingNow: number;
+  servingNow: number;
+  servedToday: number;
+  reservationsToday: number;
+  // Predicted busiest hour + expected daily volume (null when no history).
+  peakHour: number | null;
+  expectedTotal: number | null;
+}
+
 const DOW_NAMES = [
   'Sunday',
   'Monday',
@@ -170,6 +184,51 @@ export class InsightsService {
       generatedAt: new Date().toISOString(),
       forecast,
       insights,
+    };
+  }
+
+  /**
+   * A short "today at a glance" briefing for the owner dashboard: live
+   * operational counts plus a one-line forecast headline. Unlike full
+   * insights, this works on any plan (it's operational, not analytics).
+   */
+  async getDailyDigest(businessId: string): Promise<DailyDigest> {
+    const [counts, forecast] = await Promise.all([
+      this.analytics.getLiveCounts(businessId),
+      this.forecast.getDemandForecast(businessId),
+    ]);
+
+    const peakHour = forecast.peakHour;
+    const expectedTotal =
+      forecast.sampleTickets > 0 ? forecast.expectedTotal : null;
+
+    // Compose a single human headline from whatever signal we have.
+    let headline: string;
+    if (counts.waitingNow > 0) {
+      headline = `${counts.waitingNow} customer${
+        counts.waitingNow === 1 ? '' : 's'
+      } waiting right now`;
+      if (counts.servingNow > 0) {
+        headline += `, ${counts.servingNow} being served`;
+      }
+      headline += '.';
+    } else if (peakHour !== null && expectedTotal !== null) {
+      headline = `Quiet so far. Expect your busiest stretch near ${hourLabel(
+        peakHour,
+      )} today (~${expectedTotal} customers).`;
+    } else {
+      headline = 'No one waiting yet today.';
+    }
+
+    return {
+      generatedAt: new Date().toISOString(),
+      headline,
+      waitingNow: counts.waitingNow,
+      servingNow: counts.servingNow,
+      servedToday: counts.servedToday,
+      reservationsToday: counts.reservationsToday,
+      peakHour,
+      expectedTotal,
     };
   }
 }

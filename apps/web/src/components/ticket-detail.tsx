@@ -23,6 +23,32 @@ function fmtClock(iso: string | null): string {
   return `${hh}:${m.toString().padStart(2, '0')} ${ampm}`;
 }
 
+// Shows a customer's reliability (completed-vs-no-show history) so staff can
+// gauge how likely they are to show. "New" for first-timers.
+function ReliabilityBadge({
+  reliability,
+}: {
+  reliability: TicketDetail['reliability'];
+}) {
+  const { score, label, completed, noShows } = reliability;
+  const cls =
+    label === 'excellent' || label === 'good'
+      ? 'bg-emerald-100 text-emerald-700'
+      : label === 'fair'
+        ? 'bg-amber-100 text-amber-700'
+        : label === 'poor'
+          ? 'bg-red-100 text-red-700'
+          : 'bg-slate-100 text-slate-600';
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${cls}`}
+      title={`${completed} completed · ${noShows} no-show${noShows === 1 ? '' : 's'}`}
+    >
+      {score !== null ? `${label} · ${score}%` : 'New customer'}
+    </span>
+  );
+}
+
 interface TimelineStep {
   label: string;
   detail: string;
@@ -246,6 +272,12 @@ export function TicketDetailView({
               <dt className="text-slate-500">Customer Name</dt>
               <dd className="font-medium text-slate-900">
                 {ticket.customer.name || ticket.customer.phone}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between border-b border-slate-50 pb-3">
+              <dt className="text-slate-500">Reliability</dt>
+              <dd>
+                <ReliabilityBadge reliability={ticket.reliability} />
               </dd>
             </div>
             <div className="flex items-center justify-between border-b border-slate-50 pb-3">

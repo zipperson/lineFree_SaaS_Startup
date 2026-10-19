@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError } from '@/lib/api';
-import { getLiveCounts } from '@/lib/dashboard-api';
+import { getDailyDigest, getLiveCounts } from '@/lib/dashboard-api';
 import { getQueueDetail, getQueueHistory, listQueues } from '@/lib/queue-api';
 import {
   acceptReservation,
@@ -27,6 +27,7 @@ import {
 import { QueueQrModal } from '@/components/queue-qr-modal';
 import type {
   BusinessReservation,
+  DailyDigest,
   LiveCounts,
   QueueSummary,
   TicketHistoryRow,
@@ -58,6 +59,13 @@ function fmtTime(iso: string): string {
   return `${hh}:${m.toString().padStart(2, '0')} ${ampm}`;
 }
 
+// Hour-of-day (0..23) to a short label, e.g. 14 -> "2 PM".
+function formatHour(hour: number): string {
+  const ampm = hour >= 12 ? 'PM' : 'AM';
+  const h = hour % 12 === 0 ? 12 : hour % 12;
+  return `${h} ${ampm}`;
+}
+
 function fmtDate(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, {
     timeZone: 'UTC',
@@ -83,6 +91,7 @@ export default function LiveOverviewPage() {
   const canSeeHistory =
     account?.role === 'OWNER' || account?.role === 'MANAGER';
   const [counts, setCounts] = useState<LiveCounts | null>(null);
+  const [digest, setDigest] = useState<DailyDigest | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [bundles, setBundles] = useState<QueueBundle[]>([]);
   const [reservations, setReservations] = useState<BusinessReservation[]>([]);
@@ -118,6 +127,12 @@ export default function LiveOverviewPage() {
   }, []);
 
   const load = useCallback(() => {
+    // Digest is best-effort and independent — don't let it block the rest.
+    getDailyDigest()
+      .then(setDigest)
+      .catch(() => {
+        /* non-fatal */
+      });
     Promise.all([getLiveCounts(), listQueues(), listBusinessReservations()])
       .then(async ([c, queues, res]) => {
         setCounts(c);
@@ -216,6 +231,24 @@ export default function LiveOverviewPage() {
         <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
         </p>
+      )}
+
+      {digest && (
+        <div className="rounded-2xl border border-[var(--accent)]/20 bg-[var(--accent)]/5 p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent)]">
+            Today&apos;s briefing
+          </p>
+          <p className="mt-1 text-lg font-bold text-slate-900">
+            {digest.headline}
+          </p>
+          <p className="mt-1 text-sm text-slate-500">
+            {digest.servedToday} served today · {digest.reservationsToday}{' '}
+            reservation{digest.reservationsToday === 1 ? '' : 's'} booked
+            {digest.peakHour !== null && (
+              <> · busiest ~{formatHour(digest.peakHour)}</>
+            )}
+          </p>
+        </div>
       )}
 
       {!loaded && <LiveSkeleton />}

@@ -2,8 +2,13 @@ import 'dotenv/config';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import { AllExceptionsFilter } from './common/all-exceptions.filter.js';
+import { initSentry } from './common/sentry.js';
 
 async function bootstrap() {
+  // Error monitoring (no-op unless SENTRY_DSN is set).
+  initSentry();
+
   const app = await NestFactory.create(AppModule);
 
   app.useGlobalPipes(
@@ -13,6 +18,9 @@ async function bootstrap() {
       forbidNonWhitelisted: false,
     }),
   );
+
+  // Structured error logging + Sentry reporting for 5xx.
+  app.useGlobalFilters(new AllExceptionsFilter());
 
   const corsOrigins = (process.env.CORS_ORIGINS ?? 'http://localhost:3000')
     .split(',')

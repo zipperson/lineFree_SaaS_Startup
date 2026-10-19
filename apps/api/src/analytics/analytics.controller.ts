@@ -4,8 +4,10 @@ import {
   Get,
   ParseIntPipe,
   Query,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { AnalyticsService } from './analytics.service.js';
 import { ForecastService } from './forecast.service.js';
 import { InsightsService } from './insights.service.js';
@@ -87,5 +89,40 @@ export class AnalyticsController {
     if (!isStaff(user)) return null;
     await this.business.assertFeature(user.businessId, 'insights');
     return this.insights.getDailyInsights(user.businessId);
+  }
+
+  // "Today at a glance" owner briefing — live counts + a forecast headline.
+  // Ungated: it's operational (every plan can see how their day is going).
+  @Get('digest')
+  dailyDigest(@CurrentUser() user: AuthUser) {
+    if (!isStaff(user)) return null;
+    return this.insights.getDailyDigest(user.businessId);
+  }
+
+  // Download ticket history as CSV. Gated on the `statistics` feature.
+  @Get('export.csv')
+  async exportCsv(
+    @CurrentUser() user: AuthUser,
+    @Query('days', new DefaultValuePipe(30), ParseIntPipe) days: number,
+    @Res() res: Response,
+  ) {
+    if (!isStaff(user)) {
+      res.status(403).end();
+      return;
+    }
+    await this.business.assertFeature(user.businessId, 'statistics');
+    const clamped = Math.min(Math.max(days, 1), 365);
+    const csv = await this.analytics.exportTicketsCsv(
+      user.businessId,
+      clamped,
+    );
+    const fname = `linefree-tickets-${clamped}d.csv`;
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${fname}"`,
+    );
+    // Prepend a BOM so Excel reads UTF-8 correctly.
+    res.send('\uFEFF' + csv);
   }
 }

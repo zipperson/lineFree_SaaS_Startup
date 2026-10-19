@@ -90,6 +90,13 @@ export interface TicketDetail {
   notes: string | null;
   // How many still-waiting tickets are ahead of this one (0 = at the front).
   aheadCount: number;
+  // Customer reliability from their completed-vs-no-show history.
+  reliability: {
+    score: number | null; // 0..100, null when no history
+    label: 'new' | 'excellent' | 'good' | 'fair' | 'poor';
+    completed: number;
+    noShows: number;
+  };
   customer: { id: string; name: string | null; phone: string };
   service: { id: string; name: string } | null;
   queue: { id: string; name: string };
@@ -301,6 +308,17 @@ export interface DailyInsights {
   generatedAt: string;
   forecast: DemandForecast;
   insights: Insight[];
+}
+
+export interface DailyDigest {
+  generatedAt: string;
+  headline: string;
+  waitingNow: number;
+  servingNow: number;
+  servedToday: number;
+  reservationsToday: number;
+  peakHour: number | null;
+  expectedTotal: number | null;
 }
 
 // Live queue state pushed over the WebSocket.

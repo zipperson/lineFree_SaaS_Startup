@@ -8,10 +8,13 @@ import {
   callNext,
   callTicket,
   completeTicket,
+  createQueue,
+  deleteQueue,
   getQueueDetail,
   listQueues,
   noShowTicket,
   serveTicket,
+  updateQueue,
 } from '@/lib/queue-api';
 import { useQueueSocket } from '@/lib/use-queue-socket';
 import { useBusinessName } from '@/lib/use-business';
@@ -52,6 +55,7 @@ export default function LiveQueuesPage() {
   const [busy, setBusy] = useState(false);
   const [showWalkIn, setShowWalkIn] = useState(false);
   const [showQr, setShowQr] = useState(false);
+  const [showManage, setShowManage] = useState(false);
   const [services, setServices] = useState<Service[]>([]);
   const [sort, setSort] = useState<{
     key: 'number' | 'customer' | 'service' | 'wait' | 'status';
@@ -192,10 +196,10 @@ export default function LiveQueuesPage() {
         businessName={businessName ?? undefined}
       />
 
-      {/* Queue selector (if more than one) */}
-      {queues.length > 1 && (
-        <div className="flex flex-wrap gap-2">
-          {queues.map((q) => (
+      {/* Queue selector + manage */}
+      <div className="flex flex-wrap items-center gap-2">
+        {queues.length > 1 &&
+          queues.map((q) => (
             <button
               key={q.id}
               onClick={() => setSelectedId(q.id)}
@@ -206,10 +210,16 @@ export default function LiveQueuesPage() {
               }`}
             >
               {q.name}
+              {q.active === false ? ' (paused)' : ''}
             </button>
           ))}
-        </div>
-      )}
+        <button
+          onClick={() => setShowManage(true)}
+          className="rounded-full border border-dashed border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-500 hover:bg-slate-50"
+        >
+          ⚙ Manage queues
+        </button>
+      </div>
 
       {error && (
         <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -385,7 +395,179 @@ export default function LiveQueuesPage() {
         onClose={() => setShowQr(false)}
       />
 
+      <ManageQueuesModal
+        open={showManage}
+        queues={queues}
+        services={services}
+        onClose={() => setShowManage(false)}
+        onChanged={loadQueues}
+        onError={(m) => {
+          setError(m);
+          toast.error(m);
+        }}
+        onSuccess={(m) => toast.success(m)}
+      />
     </div>
+  );
+}
+
+// Create / rename / pause / delete queues. Create is subject to the plan's
+// maxQueues cap (enforced server-side; the error surfaces here).
+function ManageQueuesModal({
+  open,
+  queues,
+  services,
+  onClose,
+  onChanged,
+  onError,
+  onSuccess,
+}: {
+  open: boolean;
+  queues: QueueSummary[];
+  services: Service[];
+  onClose: () => void;
+  onChanged: () => void;
+  onError: (msg: string) => void;
+  onSuccess: (msg: string) => void;
+}) {
+  const [newName, setNewName] = useState('');
+  const [newService, setNewService] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function run(fn: () => Promise<unknown>, ok: string) {
+    setBusy(true);
+    try {
+      await fn();
+      onChanged();
+      onSuccess(ok);
+    } catch (e) {
+      onError(e instanceof ApiError ? e.message : 'Action failed');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal open={open} onClose={onClose} className="max-w-md p-6">
+      <h3 className="text-lg font-semibold text-slate-900">Manage Queues</h3>
+      <p className="mt-1 text-sm text-slate-500">
+        Create queues, pause them, or remove ones you no longer use.
+      </p>
+
+      {/* Create */}
+      <div className="mt-4 rounded-xl border border-slate-200 p-3">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+          New queue
+        </p>
+        <input
+          value={newName}
+          onChange={(e) => setNewName(e.target.value)}
+          placeholder="e.g. Haircut Queue"
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
+        />
+        <select
+          value={newService}
+          onChange={(e) => setNewService(e.target.value)}
+          className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[var(--accent)]"
+        >
+          <option value="">No specific service</option>
+          {services.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+        <div className="mt-2 flex justify-end">
+          <PrimaryButton
+            disabled={busy || !newName.trim()}
+            onClick={() =>
+              run(async () => {
+                await createQueue({
+                  name: newName.trim(),
+                  serviceId: newService || undefined,
+                });
+                setNewName('');
+                setNewService('');
+              }, 'Queue created')
+            }
+          >
+            + Create queue
+          </PrimaryButton>
+        </div>
+      </div>
+
+      {/* Existing */}
+      <div className="mt-4 space-y-2">
+        {queues.map((q) => (
+          <div
+            key={q.id}
+            className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 px-3 py-2"
+          >
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-slate-800">
+                {q.name}
+              </p>
+              <p className="text-xs text-slate-400">
+                {q.active === false ? 'Paused' : 'Active'}
+              </p>
+            </div>
+            <div className="flex shrink-0 gap-1">
+              <button
+                disabled={busy}
+                onClick={() =>
+                  run(
+                    () => updateQueue(q.id, { active: q.active === false }),
+                    q.active === false ? 'Queue resumed' : 'Queue paused',
+                  )
+                }
+                className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+              >
+                {q.active === false ? 'Resume' : 'Pause'}
+              </button>
+              <button
+                disabled={busy}
+                onClick={() => {
+                  const name = window.prompt('Rename queue', q.name);
+                  if (name && name.trim() && name.trim() !== q.name) {
+                    void run(
+                      () => updateQueue(q.id, { name: name.trim() }),
+                      'Queue renamed',
+                    );
+                  }
+                }}
+                className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+              >
+                Rename
+              </button>
+              <button
+                disabled={busy}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      `Delete "${q.name}"? This can't be undone.`,
+                    )
+                  ) {
+                    void run(() => deleteQueue(q.id), 'Queue deleted');
+                  }
+                }}
+                className="rounded-md border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        ))}
+        {queues.length === 0 && (
+          <p className="py-4 text-center text-sm text-slate-400">
+            No queues yet. Create your first above.
+          </p>
+        )}
+      </div>
+
+      <div className="mt-5 flex justify-end">
+        <GhostButton onClick={onClose}>Done</GhostButton>
+      </div>
+    </Modal>
   );
 }
 
