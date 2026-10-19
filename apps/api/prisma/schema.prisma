@@ -227,6 +227,20 @@ model OtpCode {
   @@index([phone])
 }
 
+// Append-only audit of OTP REQUESTS (not codes), used for rate limiting the
+// request-otp endpoint per phone and per IP. Kept separate from OtpCode
+// because that table is wiped per request (only the latest live code is kept),
+// so it can't measure request frequency. Rows are pruned opportunistically.
+model OtpRequestLog {
+  id        String   @id @default(cuid())
+  phone     String
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([phone, createdAt])
+  @@index([ip, createdAt])
+}
+
 // Customer accounts (mobile app). Phone-based identity + mocked OTP for MVP.
 model Customer {
   id        String   @id @default(cuid())

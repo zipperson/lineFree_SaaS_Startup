@@ -1,6 +1,8 @@
 import {
   BadRequestException,
   ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -46,6 +48,21 @@ function assertStrongPassword(password: string): void {
 const APP_URL = process.env.APP_URL ?? 'http://localhost:3000';
 const VERIFY_TTL_MS = 24 * 60 * 60 * 1000; // 24h
 const RESET_TTL_MS = 60 * 60 * 1000; // 1h
+
+// --- OTP request rate limiting (anti-abuse + SMS-cost protection) ----------
+// Three dimensions, all tunable via env (0 disables that dimension):
+//   - a minimum COOLDOWN between consecutive requests for the same phone
+//     (default 100s), so codes can't be rapid-fired;
+//   - a MAX number of requests per phone within a rolling window (default 3);
+//   - a coarser per-IP cap to blunt bulk abuse from one source.
+function otpEnvInt(name: string, fallback: number): number {
+  const n = Number(process.env[name]);
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
+}
+const OTP_COOLDOWN_SECONDS = otpEnvInt('OTP_REQUEST_COOLDOWN_SECONDS', 100);
+const OTP_MAX_PER_PHONE_PER_HOUR = otpEnvInt('OTP_REQUEST_MAX_PER_HOUR', 3);
+const OTP_MAX_PER_IP_PER_HOUR = otpEnvInt('OTP_REQUEST_MAX_PER_IP_PER_HOUR', 20);
+const OTP_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
 @Injectable()
 export class AuthService {
@@ -259,8 +276,73 @@ export class AuthService {
   }
 
   // ===== Customer phone + OTP ===============================================
-  async requestOtp(phone: string): Promise<{ sent: true; devCode?: string }> {
+  async requestOtp(
+    phone: string,
+    ip?: string,
+  ): Promise<{ sent: true; devCode?: string }> {
+    await this.enforceOtpRateLimit(phone.trim(), ip);
     return this.otp.requestOtp(phone);
+  }
+
+  // Throttle request-otp per phone and per IP within a rolling window, backed
+  // by the OtpRequestLog table (OtpCode is wiped per request and can't measure
+  // frequency). Logs this request, prunes old rows, then counts. Throws 429 on
+  // breach so a caller can't fire unlimited (SMS-costing) requests.
+  private async enforceOtpRateLimit(phone: string, ip?: string): Promise<void> {
+    const since = new Date(Date.now() - OTP_WINDOW_MS);
+
+    // Cooldown: enforce a minimum gap since this phone's last request so codes
+    // can't be rapid-fired (also curbs SMS cost once real delivery is on).
+    if (OTP_COOLDOWN_SECONDS > 0) {
+      const last = await this.prisma.otpRequestLog.findFirst({
+        where: { phone },
+        orderBy: { createdAt: 'desc' },
+        select: { createdAt: true },
+      });
+      if (last) {
+        const elapsedMs = Date.now() - last.createdAt.getTime();
+        const remainingS = Math.ceil(
+          (OTP_COOLDOWN_SECONDS * 1000 - elapsedMs) / 1000,
+        );
+        if (remainingS > 0) {
+          throw new HttpException(
+            `Please wait ${remainingS} second(s) before requesting another code.`,
+            HttpStatus.TOO_MANY_REQUESTS,
+          );
+        }
+      }
+    }
+
+    if (OTP_MAX_PER_PHONE_PER_HOUR > 0) {
+      const perPhone = await this.prisma.otpRequestLog.count({
+        where: { phone, createdAt: { gte: since } },
+      });
+      if (perPhone >= OTP_MAX_PER_PHONE_PER_HOUR) {
+        throw new HttpException(
+          'Too many code requests for this number. Please try again later.',
+          HttpStatus.TOO_MANY_REQUESTS,
+        );
+      }
+    }
+
+    if (ip && OTP_MAX_PER_IP_PER_HOUR > 0) {
+      const perIp = await this.prisma.otpRequestLog.count({
+        where: { ip, createdAt: { gte: since } },
+      });
+      if (perIp >= OTP_MAX_PER_IP_PER_HOUR) {
+        throw new HttpException(
+          'Too many code requests from this device. Please try again later.',
+          HttpStatus.TOO_MANY_REQUESTS,
+        );
+      }
+    }
+
+    // Record this request, then opportunistically prune rows older than the
+    // window so the table stays small (best-effort; ignore failures).
+    await this.prisma.otpRequestLog.create({ data: { phone, ip: ip ?? null } });
+    void this.prisma.otpRequestLog
+      .deleteMany({ where: { createdAt: { lt: since } } })
+      .catch(() => undefined);
   }
 
   async verifyOtp(

@@ -58,6 +58,11 @@ export type PasswordResetToken = Prisma.PasswordResetTokenModel
  */
 export type OtpCode = Prisma.OtpCodeModel
 /**
+ * Model OtpRequestLog
+ * 
+ */
+export type OtpRequestLog = Prisma.OtpRequestLogModel
+/**
  * Model Customer
  * 
  */

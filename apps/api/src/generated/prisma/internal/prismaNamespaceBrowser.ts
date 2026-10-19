@@ -59,6 +59,7 @@ export const ModelName = {
   EmailVerificationToken: 'EmailVerificationToken',
   PasswordResetToken: 'PasswordResetToken',
   OtpCode: 'OtpCode',
+  OtpRequestLog: 'OtpRequestLog',
   Customer: 'Customer',
   WebPushSubscription: 'WebPushSubscription',
   Favorite: 'Favorite',
@@ -200,6 +201,16 @@ export const OtpCodeScalarFieldEnum = {
 } as const
 
 export type OtpCodeScalarFieldEnum = (typeof OtpCodeScalarFieldEnum)[keyof typeof OtpCodeScalarFieldEnum]
+
+
+export const OtpRequestLogScalarFieldEnum = {
+  id: 'id',
+  phone: 'phone',
+  ip: 'ip',
+  createdAt: 'createdAt'
+} as const
+
+export type OtpRequestLogScalarFieldEnum = (typeof OtpRequestLogScalarFieldEnum)[keyof typeof OtpRequestLogScalarFieldEnum]
 
 
 export const CustomerScalarFieldEnum = {

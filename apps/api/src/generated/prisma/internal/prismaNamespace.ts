@@ -405,6 +405,7 @@ export const ModelName = {
   EmailVerificationToken: 'EmailVerificationToken',
   PasswordResetToken: 'PasswordResetToken',
   OtpCode: 'OtpCode',
+  OtpRequestLog: 'OtpRequestLog',
   Customer: 'Customer',
   WebPushSubscription: 'WebPushSubscription',
   Favorite: 'Favorite',
@@ -432,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "business" | "branch" | "businessHours" | "staff" | "refreshToken" | "emailVerificationToken" | "passwordResetToken" | "otpCode" | "customer" | "webPushSubscription" | "favorite" | "service" | "queue" | "queueJoinToken" | "ticket" | "resource" | "openingHours" | "reservation" | "complaint" | "activityLog"
+    modelProps: "business" | "branch" | "businessHours" | "staff" | "refreshToken" | "emailVerificationToken" | "passwordResetToken" | "otpCode" | "otpRequestLog" | "customer" | "webPushSubscription" | "favorite" | "service" | "queue" | "queueJoinToken" | "ticket" | "resource" | "openingHours" | "reservation" | "complaint" | "activityLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1025,6 +1026,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.OtpCodeCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.OtpCodeCountAggregateOutputType> | number
+        }
+      }
+    }
+    OtpRequestLog: {
+      payload: Prisma.$OtpRequestLogPayload<ExtArgs>
+      fields: Prisma.OtpRequestLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OtpRequestLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpRequestLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OtpRequestLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpRequestLogPayload>
+        }
+        findFirst: {
+          args: Prisma.OtpRequestLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpRequestLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OtpRequestLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpRequestLogPayload>
+        }
+        findMany: {
+          args: Prisma.OtpRequestLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpRequestLogPayload>[]
+        }
+        create: {
+          args: Prisma.OtpRequestLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpRequestLogPayload>
+        }
+        createMany: {
+          args: Prisma.OtpRequestLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OtpRequestLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpRequestLogPayload>[]
+        }
+        delete: {
+          args: Prisma.OtpRequestLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpRequestLogPayload>
+        }
+        update: {
+          args: Prisma.OtpRequestLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpRequestLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.OtpRequestLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OtpRequestLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OtpRequestLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpRequestLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.OtpRequestLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OtpRequestLogPayload>
+        }
+        aggregate: {
+          args: Prisma.OtpRequestLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOtpRequestLog>
+        }
+        groupBy: {
+          args: Prisma.OtpRequestLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OtpRequestLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OtpRequestLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OtpRequestLogCountAggregateOutputType> | number
         }
       }
     }
@@ -2068,6 +2143,16 @@ export const OtpCodeScalarFieldEnum = {
 export type OtpCodeScalarFieldEnum = (typeof OtpCodeScalarFieldEnum)[keyof typeof OtpCodeScalarFieldEnum]
 
 
+export const OtpRequestLogScalarFieldEnum = {
+  id: 'id',
+  phone: 'phone',
+  ip: 'ip',
+  createdAt: 'createdAt'
+} as const
+
+export type OtpRequestLogScalarFieldEnum = (typeof OtpRequestLogScalarFieldEnum)[keyof typeof OtpRequestLogScalarFieldEnum]
+
+
 export const CustomerScalarFieldEnum = {
   id: 'id',
   phone: 'phone',
@@ -2551,6 +2636,7 @@ export type GlobalOmitConfig = {
   emailVerificationToken?: Prisma.EmailVerificationTokenOmit
   passwordResetToken?: Prisma.PasswordResetTokenOmit
   otpCode?: Prisma.OtpCodeOmit
+  otpRequestLog?: Prisma.OtpRequestLogOmit
   customer?: Prisma.CustomerOmit
   webPushSubscription?: Prisma.WebPushSubscriptionOmit
   favorite?: Prisma.FavoriteOmit

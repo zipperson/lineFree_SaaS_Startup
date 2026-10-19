@@ -16,6 +16,20 @@ import { BusinessService } from '../business/business.service.js';
 // on the generated namespace shape across Prisma versions.
 type Tx = Parameters<Parameters<PrismaService['$transaction']>[0]>[0];
 
+// --- No-show cooldown (anti-abuse) -----------------------------------------
+// A customer who racks up repeated no-shows at a business is temporarily
+// blocked from rejoining ANY of that business's queues. This protects slots
+// without touching who can sign up. Tunable via env; set the count to 0 to
+// disable entirely.
+//   NO_SHOW_COOLDOWN_COUNT   no-shows within the window that trigger a block
+//   NO_SHOW_COOLDOWN_HOURS   look-back window AND the block duration, in hours
+function envInt(name: string, fallback: number): number {
+  const n = Number(process.env[name]);
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
+}
+const NO_SHOW_COOLDOWN_COUNT = envInt('NO_SHOW_COOLDOWN_COUNT', 3);
+const NO_SHOW_COOLDOWN_HOURS = envInt('NO_SHOW_COOLDOWN_HOURS', 24);
+
 @Injectable()
 export class QueueService {
   constructor(
@@ -228,6 +242,41 @@ export class QueueService {
       // Customers can only join while the business is open (not manually
       // closed and within today's operating hours).
       await this.business.assertOpen(queue.businessId);
+
+      // No-show cooldown: if this customer has hit the no-show threshold at
+      // THIS business within the look-back window, block rejoining any of its
+      // queues until the oldest offending no-show ages out. (doneAt is the
+      // no-show timestamp; there's no dedicated noShowAt column.)
+      if (NO_SHOW_COOLDOWN_COUNT > 0) {
+        const windowMs = NO_SHOW_COOLDOWN_HOURS * 60 * 60 * 1000;
+        const since = new Date(Date.now() - windowMs);
+        const recentNoShows = await tx.ticket.findMany({
+          where: {
+            customerId,
+            businessId: queue.businessId,
+            status: TicketStatus.NO_SHOW,
+            doneAt: { gte: since },
+          },
+          orderBy: { doneAt: 'asc' },
+          select: { doneAt: true },
+        });
+        if (recentNoShows.length >= NO_SHOW_COOLDOWN_COUNT) {
+          // Block lifts when the OLDEST offending no-show leaves the window.
+          const oldest = recentNoShows[0].doneAt ?? since;
+          const unblockAt = new Date(oldest.getTime() + windowMs);
+          const minsLeft = Math.max(
+            1,
+            Math.ceil((unblockAt.getTime() - Date.now()) / 60000),
+          );
+          const wait =
+            minsLeft >= 60
+              ? `${Math.ceil(minsLeft / 60)} hour(s)`
+              : `${minsLeft} minute(s)`;
+          throw new BadRequestException(
+            `Too many missed turns at this business. You can join again in about ${wait}.`,
+          );
+        }
+      }
 
       // If a service was chosen, ensure it belongs to the same business.
       if (serviceId) {
