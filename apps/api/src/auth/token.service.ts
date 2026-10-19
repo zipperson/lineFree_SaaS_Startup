@@ -7,12 +7,25 @@ import type {
   StaffJwtPayload,
 } from './auth.types.js';
 
+// Read an env var but fall back when it's missing OR blank. `??` alone doesn't
+// catch an empty string, and an empty `ACCESS_TOKEN_TTL` crashes jsonwebtoken
+// ("expiresIn" should be a number or timespan) — so we treat ""/whitespace as
+// unset. A non-finite/non-positive numeric env likewise falls back.
+function envStr(name: string, fallback: string): string {
+  const v = process.env[name];
+  return v !== undefined && v.trim() !== '' ? v.trim() : fallback;
+}
+function envNum(name: string, fallback: number): number {
+  const n = Number(process.env[name]);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
 /** Access token lifetime (short-lived; refreshed via the refresh token). */
-const ACCESS_TTL: string = process.env.ACCESS_TOKEN_TTL ?? '15m';
+const ACCESS_TTL: string = envStr('ACCESS_TOKEN_TTL', '15m');
 /** Access TTL expressed in seconds, for the client `expiresIn` hint. */
-const ACCESS_TTL_SECONDS = Number(process.env.ACCESS_TOKEN_TTL_SECONDS ?? 900);
+const ACCESS_TTL_SECONDS = envNum('ACCESS_TOKEN_TTL_SECONDS', 900);
 /** Refresh token lifetime in days. */
-const REFRESH_TTL_DAYS = Number(process.env.REFRESH_TOKEN_TTL_DAYS ?? 30);
+const REFRESH_TTL_DAYS = envNum('REFRESH_TOKEN_TTL_DAYS', 30);
 
 export interface TokenPair {
   accessToken: string;
