@@ -194,12 +194,12 @@ R1 → R2 → R3 → R4 → R5 → R6. R1–R4 deliver the shareable link; R5 wi
 
 ---
 
-# Roadmap — Subscription Plans (7-day free trial, then pay-to-continue)
+# Roadmap — Subscription Plans (30-day free trial, then pay-to-continue)
 
 NOT built in this plan; recorded so the schema added above doesn't need rework later.
 
 ## Intended model
-- Every business starts on a **7-day free trial** automatically at signup.
+- Every business starts on a **30-day free trial** automatically at signup.
 - After the trial, the business must be on a **paid, active subscription** to keep using LineFree (staff dashboard + customer-facing queue/reserve). Otherwise the account enters a **read-only / locked** state until they pay.
 - Billing is for the **LineFree SaaS subscription itself** (your revenue), distinct from the per-business payment gateways in prod.md's Payments roadmap (which are for the businesses' own customer charges).
 
@@ -210,11 +210,11 @@ enum SubscriptionStatus { TRIALING ACTIVE PAST_DUE CANCELED }
 model Business {
   // ...existing (incl. slug)...
   subscriptionStatus SubscriptionStatus @default(TRIALING)
-  trialEndsAt        DateTime?   // set to now()+7d at signup
+  trialEndsAt        DateTime?   // set to now()+30d at signup
   // later: currentPeriodEnd, planId, external billing customer/subscription ids
 }
 ```
-At signup set `trialEndsAt = now() + 7 days`, `subscriptionStatus = TRIALING`. A scheduled job (or lazy check on login) flips `TRIALING`/`ACTIVE` → `PAST_DUE` when the period lapses.
+At signup set `trialEndsAt = now() + 30 days`, `subscriptionStatus = TRIALING`. A scheduled job (or lazy check on login) flips `TRIALING`/`ACTIVE` → `PAST_DUE` when the period lapses.
 
 ## Enforcement (future)
 - A `SubscriptionGuard` on the staff dashboard/API: `TRIALING` (within window) and `ACTIVE` → full access; expired/`PAST_DUE` → read-only + a "renew" screen.
@@ -261,5 +261,5 @@ A scripted run against the live API confirmed all 15 checks: signup → slug + O
 
 ## Not done here (still open)
 - Owner-customizable slug (today the 2nd same-named business gets `-2`).
-- Everything in the Subscription Plans roadmap (7-day trial → pay-to-continue) above.
+- Everything in the Subscription Plans roadmap (30-day trial → pay-to-continue) above.
 - Real SMS/email/Google/Railway from the main prod.md phases.
