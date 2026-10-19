@@ -104,6 +104,9 @@ function BusinessLanding({ business }: { business: DiscoveryBusiness }) {
 
   const [booking, setBooking] = useState<ResourceSel | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  // Whether `msg` is a success (join/reserve done) vs an error — gates the
+  // "View in My Activity" CTA so it never shows under a failure message.
+  const [msgOk, setMsgOk] = useState(false);
   const [busy, setBusy] = useState(false);
   // A pending action captured before login, replayed once authenticated.
   const [pending, setPending] = useState<
@@ -128,8 +131,10 @@ function BusinessLanding({ business }: { business: DiscoveryBusiness }) {
       try {
         const t = await joinQueue(queueId, customerToken);
         setMsg(`You're in line — ticket #${t.number}.`);
+        setMsgOk(true);
       } catch (e) {
         setMsg(e instanceof PublicApiError ? e.message : 'Could not join.');
+        setMsgOk(false);
       } finally {
         setBusy(false);
       }
@@ -162,9 +167,38 @@ function BusinessLanding({ business }: { business: DiscoveryBusiness }) {
 
   return (
     <Shell>
-      {ready && isLoggedIn && (
-        <p className="mb-2 text-right text-xs text-slate-400">Signed in</p>
-      )}
+      {/* Top bar: brand + session entry point. Signed-in customers get a link
+          to the full app's "My Activity" (all their queues/reservations across
+          businesses, persistent); signed-out visitors get a Sign in button. */}
+      <div className="mb-3 flex items-center justify-between">
+        <a
+          href="/go"
+          className="text-sm font-extrabold tracking-tight text-slate-900"
+        >
+          LineFree
+        </a>
+        {ready &&
+          (isLoggedIn ? (
+            <a
+              href="/go?tab=activity"
+              className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--accent)]"
+            >
+              My Activity →
+            </a>
+          ) : (
+            <motion.button
+              onClick={() => {
+                setPending(null);
+                setShowLogin(true);
+              }}
+              whileTap={TAP}
+              transition={TAP_SPRING}
+              className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600"
+            >
+              Sign in
+            </motion.button>
+          ))}
+      </div>
 
       <Reveal index={0}>
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
@@ -204,9 +238,21 @@ function BusinessLanding({ business }: { business: DiscoveryBusiness }) {
 
       {msg && (
         <Reveal index={1}>
-          <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">
-            {msg}
-          </p>
+          <div
+            className={`mt-4 rounded-lg px-3 py-2.5 text-sm font-medium ${
+              msgOk ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
+            }`}
+          >
+            <p>{msg}</p>
+            {msgOk && (
+              <a
+                href="/go?tab=activity"
+                className="mt-1 inline-block font-semibold text-[var(--accent)] underline-offset-2 hover:underline"
+              >
+                View in My Activity →
+              </a>
+            )}
+          </div>
         </Reveal>
       )}
 
@@ -302,6 +348,7 @@ function BusinessLanding({ business }: { business: DiscoveryBusiness }) {
           onBooked={() => {
             setBooking(null);
             setMsg('Reservation requested — awaiting confirmation.');
+            setMsgOk(true);
           }}
         />
       )}

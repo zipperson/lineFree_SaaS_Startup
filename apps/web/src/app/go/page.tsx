@@ -42,7 +42,17 @@ export default function CustomerWebApp() {
   if (!isLoggedIn) {
     return <LoginGate sendOtp={sendOtp} verify={verify} />;
   }
-  return <AppHome token={token!} onLogout={logout} />;
+  return <AppHome token={token!} onLogout={logout} initialTab={readTabParam()} />;
+}
+
+// Allow deep-linking straight to "My Activity" (e.g. from a /b/[slug] link)
+// via ?tab=activity. Read from the URL on the client to avoid needing a
+// Suspense boundary for useSearchParams.
+function readTabParam(): Tab {
+  if (typeof window === 'undefined') return 'discover';
+  return new URLSearchParams(window.location.search).get('tab') === 'activity'
+    ? 'activity'
+    : 'discover';
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -173,8 +183,16 @@ function LoginGate({
 }
 
 // ─── Signed-in app: Discover + My Activity ──────────────────────────────────
-function AppHome({ token, onLogout }: { token: string; onLogout: () => void }) {
-  const [tab, setTab] = useState<Tab>('discover');
+function AppHome({
+  token,
+  onLogout,
+  initialTab = 'discover',
+}: {
+  token: string;
+  onLogout: () => void;
+  initialTab?: Tab;
+}) {
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [selected, setSelected] = useState<DiscoveryBusiness | null>(null);
 
   // Opportunistically set up web push once signed in.
