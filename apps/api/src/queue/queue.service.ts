@@ -322,6 +322,15 @@ export class QueueService {
         where: { queueId, status: TicketStatus.WAITING },
       });
 
+      // Plan cap: a queue can only hold so many WAITING customers at once on
+      // the business's tier. When full, ask the customer to come back later.
+      const limits = await this.business.getLimits(queue.businessId);
+      if (waitingCount >= limits.maxPerQueue) {
+        throw new BadRequestException(
+          'This queue is full right now. Please try again shortly.',
+        );
+      }
+
       const ticket = await tx.ticket.create({
         data: {
           queueId,

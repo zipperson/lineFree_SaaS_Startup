@@ -152,6 +152,17 @@ export interface Complaint {
   customer: { id: string; name: string | null; phone: string } | null;
 }
 
+export type BusinessPlan = 'FREE' | 'LOW' | 'MEDIUM' | 'HIGH';
+
+export interface PlanLimits {
+  statistics: boolean;
+  forecast: boolean;
+  insights: boolean;
+  maxQueues: number;
+  maxPerQueue: number;
+  maxReservations: number;
+}
+
 export interface BusinessProfile {
   id: string;
   // Frozen public handle used for the shareable /b/[slug] link.
@@ -160,6 +171,9 @@ export interface BusinessProfile {
   // when it starts appearing in customer search. The share link works either
   // way.
   verified?: boolean;
+  // Subscription tier + resolved feature/capacity limits.
+  plan?: BusinessPlan;
+  limits?: PlanLimits;
   name: string;
   description: string | null;
   address: string | null;

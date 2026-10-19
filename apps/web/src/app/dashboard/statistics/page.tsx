@@ -9,7 +9,7 @@ import {
   getStatsSummary,
 } from '@/lib/dashboard-api';
 import { ACTIVITY_CATEGORIES, getActivityLogs } from '@/lib/activity-api';
-import { useBusinessName } from '@/lib/use-business';
+import { useBusinessName, usePlanLimits } from '@/lib/use-business';
 import { useAuth } from '@/lib/auth-context';
 import { Card, PageHeader, Reveal } from '@/components/ui';
 import type {
@@ -31,6 +31,10 @@ export default function StatisticsPage() {
   const businessName = useBusinessName();
   const { account } = useAuth();
   const isOwner = account?.role === 'OWNER';
+  const { limits, ready: planReady } = usePlanLimits();
+  const canStats = limits?.statistics ?? false;
+  const canForecast = limits?.forecast ?? false;
+  const canInsights = limits?.insights ?? false;
   const [days, setDays] = useState(7);
   const [summary, setSummary] = useState<StatsSummary | null>(null);
   const [hours, setHours] = useState<HourCount[]>([]);
@@ -40,6 +44,7 @@ export default function StatisticsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!planReady || !canStats) return; // gated by plan — don't fetch
     setError(null);
     Promise.all([getStatsSummary(days), getPeakHours(days)])
       .then(([s, h]) => {
@@ -49,17 +54,18 @@ export default function StatisticsPage() {
       .catch((e) =>
         setError(e instanceof ApiError ? e.message : 'Failed to load stats'),
       );
-  }, [days]);
+  }, [days, planReady, canStats]);
 
   // ML forecast + daily insights (independent of the range selector — always
-  // "today" + recent history).
+  // "today" + recent history). Only fetched when the plan includes insights.
   useEffect(() => {
+    if (!planReady || !canInsights) return;
     getDailyInsights()
       .then(setInsights)
       .catch(() => {
         /* non-fatal: the page still renders the rest of the stats */
       });
-  }, []);
+  }, [planReady, canInsights]);
 
   // Owner-only activity log.
   useEffect(() => {
@@ -106,60 +112,78 @@ export default function StatisticsPage() {
         </p>
       )}
 
-      {/* Stat cards */}
-      <Reveal index={0} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Customers Served"
-          value={summary ? String(summary.servedCount) : '—'}
+      {/* Historical statistics are gated on the plan. */}
+      {planReady && !canStats && (
+        <LockCard
+          title="Business statistics are a paid feature"
+          detail="Upgrade your plan to see customers served, busiest hours, service breakdown, and outcome summaries. Live queue counts stay available on every plan."
         />
-        <StatCard
-          label="Avg. Wait Time"
-          value={summary ? `${summary.avgWaitMinutes} min` : '—'}
-        />
-        <StatCard
-          label="No-Show Count"
-          value={summary ? String(summary.noShowCount) : '—'}
-        />
-        <StatCard
-          label="Completion Rate"
-          value={summary ? `${completionPct}%` : '—'}
-        />
-      </Reveal>
-
-      {/* AI insights + ML demand forecast */}
-      {insights && (
-        <Reveal index={1}>
-          <InsightsCard data={insights} />
-        </Reveal>
       )}
 
-      {/* Busiest hours */}
-      <Reveal index={1}>
-      <Card>
-        <h2 className="mb-4 text-lg font-semibold text-slate-900">
-          Busiest Hours
-        </h2>
-        <HoursChart hours={hours} />
-      </Card>
-      </Reveal>
+      {canStats && (
+        <>
+          {/* Stat cards */}
+          <Reveal index={0} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              label="Customers Served"
+              value={summary ? String(summary.servedCount) : '—'}
+            />
+            <StatCard
+              label="Avg. Wait Time"
+              value={summary ? `${summary.avgWaitMinutes} min` : '—'}
+            />
+            <StatCard
+              label="No-Show Count"
+              value={summary ? String(summary.noShowCount) : '—'}
+            />
+            <StatCard
+              label="Completion Rate"
+              value={summary ? `${completionPct}%` : '—'}
+            />
+          </Reveal>
 
-      <Reveal index={2} className="grid gap-6 lg:grid-cols-2">
-        {/* Service breakdown */}
-        <Card>
-          <h2 className="mb-4 text-lg font-semibold text-slate-900">
-            Service Breakdown
-          </h2>
-          <ServiceBreakdown summary={summary} />
-        </Card>
+          {/* AI insights + ML demand forecast (Medium+). */}
+          {canInsights && insights && (
+            <Reveal index={1}>
+              <InsightsCard data={insights} />
+            </Reveal>
+          )}
+          {canStats && !canForecast && (
+            <LockCard
+              title="Unlock AI forecasts & daily insights"
+              detail="Upgrade to the Medium plan to add machine-learning demand forecasts, expected-wait prediction, and plain-language daily insights."
+            />
+          )}
 
-        {/* Outcome summary */}
-        <Card>
-          <h2 className="mb-4 text-lg font-semibold text-slate-900">
-            Outcome Summary
-          </h2>
-          <OutcomeSummary summary={summary} />
-        </Card>
-      </Reveal>
+          {/* Busiest hours */}
+          <Reveal index={1}>
+          <Card>
+            <h2 className="mb-4 text-lg font-semibold text-slate-900">
+              Busiest Hours
+            </h2>
+            <HoursChart hours={hours} />
+          </Card>
+          </Reveal>
+
+          <Reveal index={2} className="grid gap-6 lg:grid-cols-2">
+            {/* Service breakdown */}
+            <Card>
+              <h2 className="mb-4 text-lg font-semibold text-slate-900">
+                Service Breakdown
+              </h2>
+              <ServiceBreakdown summary={summary} />
+            </Card>
+
+            {/* Outcome summary */}
+            <Card>
+              <h2 className="mb-4 text-lg font-semibold text-slate-900">
+                Outcome Summary
+              </h2>
+              <OutcomeSummary summary={summary} />
+            </Card>
+          </Reveal>
+        </>
+      )}
 
       {/* Activity log (owner only) */}
       {isOwner && (
@@ -360,6 +384,26 @@ function InsightsCard({ data }: { data: DailyInsights }) {
           </div>
         </div>
       )}
+    </Card>
+  );
+}
+
+// An "upgrade to unlock" placeholder shown where a plan-gated feature would be.
+function LockCard({ title, detail }: { title: string; detail: string }) {
+  return (
+    <Card className="border-dashed">
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 text-lg" aria-hidden>
+          🔒
+        </span>
+        <div className="min-w-0">
+          <p className="font-semibold text-slate-800">{title}</p>
+          <p className="mt-1 text-sm text-slate-500">{detail}</p>
+          <p className="mt-2 text-xs text-slate-400">
+            Plan changes are handled by LineFree — contact us to upgrade.
+          </p>
+        </div>
+      </div>
     </Card>
   );
 }

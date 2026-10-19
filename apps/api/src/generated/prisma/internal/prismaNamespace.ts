@@ -2042,6 +2042,7 @@ export const BusinessScalarFieldEnum = {
   rating: 'rating',
   imageUrl: 'imageUrl',
   verified: 'verified',
+  plan: 'plan',
   manuallyClosed: 'manuallyClosed',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2391,6 +2392,20 @@ export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMode
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'BusinessPlan'
+ */
+export type EnumBusinessPlanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BusinessPlan'>
+    
+
+
+/**
+ * Reference to a field of type 'BusinessPlan[]'
+ */
+export type ListEnumBusinessPlanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BusinessPlan[]'>
     
 
 

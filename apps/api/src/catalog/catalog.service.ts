@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ActivityService } from '../activity/activity.service.js';
+import { BusinessService } from '../business/business.service.js';
 import type {
   CreateResourceDto,
   CreateServiceDto,
@@ -19,6 +20,7 @@ export class CatalogService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly activity: ActivityService,
+    private readonly business: BusinessService,
   ) {}
 
   // ===== Services ==========================================================
@@ -129,6 +131,19 @@ export class CatalogService {
   }
 
   async createResource(businessId: string, dto: CreateResourceDto) {
+    // Plan cap: limit active bookable resources to the business's tier.
+    const limits = await this.business.getLimits(businessId);
+    const activeCount = await this.prisma.resource.count({
+      where: { businessId, active: true },
+    });
+    if (activeCount >= limits.maxReservations) {
+      throw new ForbiddenException(
+        `Your plan allows up to ${limits.maxReservations} bookable reservation${
+          limits.maxReservations === 1 ? '' : 's'
+        }. Upgrade to add more.`,
+      );
+    }
+
     const branchId = await this.prisma.resolveBranchId(businessId);
     const name = dto.name.trim();
     const dupe = await this.prisma.resource.findFirst({

@@ -60,6 +60,13 @@ export type BoolFilter<$PrismaModel = never> = {
   not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
 }
 
+export type EnumBusinessPlanFilter<$PrismaModel = never> = {
+  equals?: $Enums.BusinessPlan | Prisma.EnumBusinessPlanFieldRefInput<$PrismaModel>
+  in?: $Enums.BusinessPlan[] | Prisma.ListEnumBusinessPlanFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BusinessPlan[] | Prisma.ListEnumBusinessPlanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBusinessPlanFilter<$PrismaModel> | $Enums.BusinessPlan
+}
+
 export type DateTimeFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel>
@@ -134,6 +141,16 @@ export type BoolWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedBoolFilter<$PrismaModel>
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
+}
+
+export type EnumBusinessPlanWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BusinessPlan | Prisma.EnumBusinessPlanFieldRefInput<$PrismaModel>
+  in?: $Enums.BusinessPlan[] | Prisma.ListEnumBusinessPlanFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BusinessPlan[] | Prisma.ListEnumBusinessPlanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBusinessPlanWithAggregatesFilter<$PrismaModel> | $Enums.BusinessPlan
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBusinessPlanFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBusinessPlanFilter<$PrismaModel>
 }
 
 export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
@@ -314,6 +331,13 @@ export type NestedBoolFilter<$PrismaModel = never> = {
   not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
 }
 
+export type NestedEnumBusinessPlanFilter<$PrismaModel = never> = {
+  equals?: $Enums.BusinessPlan | Prisma.EnumBusinessPlanFieldRefInput<$PrismaModel>
+  in?: $Enums.BusinessPlan[] | Prisma.ListEnumBusinessPlanFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BusinessPlan[] | Prisma.ListEnumBusinessPlanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBusinessPlanFilter<$PrismaModel> | $Enums.BusinessPlan
+}
+
 export type NestedDateTimeFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel>
@@ -403,6 +427,16 @@ export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedBoolFilter<$PrismaModel>
   _max?: Prisma.NestedBoolFilter<$PrismaModel>
+}
+
+export type NestedEnumBusinessPlanWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BusinessPlan | Prisma.EnumBusinessPlanFieldRefInput<$PrismaModel>
+  in?: $Enums.BusinessPlan[] | Prisma.ListEnumBusinessPlanFieldRefInput<$PrismaModel>
+  notIn?: $Enums.BusinessPlan[] | Prisma.ListEnumBusinessPlanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumBusinessPlanWithAggregatesFilter<$PrismaModel> | $Enums.BusinessPlan
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBusinessPlanFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBusinessPlanFilter<$PrismaModel>
 }
 
 export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {

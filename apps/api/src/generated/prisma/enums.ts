@@ -47,3 +47,13 @@ export const ComplaintStatus = {
 } as const
 
 export type ComplaintStatus = (typeof ComplaintStatus)[keyof typeof ComplaintStatus]
+
+
+export const BusinessPlan = {
+  FREE: 'FREE',
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH'
+} as const
+
+export type BusinessPlan = (typeof BusinessPlan)[keyof typeof BusinessPlan]

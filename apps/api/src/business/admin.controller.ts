@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   CanActivate,
   Controller,
@@ -10,8 +11,10 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
+import { IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
 import type { Request } from 'express';
 import { BusinessService } from './business.service.js';
+import { BusinessPlan } from '../generated/prisma/enums.js';
 
 /**
  * Guards admin-only endpoints with a shared secret passed as the
@@ -36,7 +39,23 @@ export class AdminTokenGuard implements CanActivate {
 }
 
 class SetVerifiedDto {
-  verified!: boolean;
+  @IsOptional()
+  @IsBoolean()
+  verified?: boolean;
+}
+
+const VALID_PLANS: BusinessPlan[] = [
+  BusinessPlan.FREE,
+  BusinessPlan.LOW,
+  BusinessPlan.MEDIUM,
+  BusinessPlan.HIGH,
+];
+
+class SetPlanDto {
+  // Accept any string, normalize/validate to a BusinessPlan in the handler.
+  @IsString()
+  @IsIn([...VALID_PLANS, 'free', 'low', 'medium', 'high'])
+  plan!: string;
 }
 
 @Controller('admin/businesses')
@@ -54,5 +73,17 @@ export class AdminController {
   @Post(':id/verify')
   verify(@Param('id') id: string, @Body() dto: SetVerifiedDto) {
     return this.business.setVerified(id, dto.verified !== false);
+  }
+
+  // Set a business's subscription tier (FREE | LOW | MEDIUM | HIGH).
+  @Post(':id/plan')
+  setPlan(@Param('id') id: string, @Body() dto: SetPlanDto) {
+    const plan = (dto.plan ?? '').toUpperCase() as BusinessPlan;
+    if (!VALID_PLANS.includes(plan)) {
+      throw new BadRequestException(
+        `Invalid plan. Use one of: ${VALID_PLANS.join(', ')}.`,
+      );
+    }
+    return this.business.setPlan(id, plan);
   }
 }

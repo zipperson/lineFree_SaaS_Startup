@@ -43,6 +43,16 @@ enum ComplaintStatus {
   RESOLVED
 }
 
+// Subscription tier controlling feature access + capacity limits. Set manually
+// by an admin for now; later driven by billing. See PLAN_LIMITS in the API for
+// the concrete flags/caps each tier maps to.
+enum BusinessPlan {
+  FREE
+  LOW
+  MEDIUM
+  HIGH
+}
+
 // ---------------------------------------------------------------------------
 // Tenancy: a Business owns everything below it.
 // Businesses are seeded manually for the MVP.
@@ -67,6 +77,9 @@ model Business {
   // Manual (admin) verification. A business is only discoverable to customers
   // once it is verified AND its owner has verified their email.
   verified    Boolean  @default(false)
+  // Subscription tier (admin-set for now). Gates features (insights/forecast/
+  // statistics) and capacity (queues / tickets-per-queue / reservations).
+  plan        BusinessPlan @default(FREE)
   // Owner can temporarily mark the business closed regardless of hours.
   manuallyClosed Boolean @default(false)
   createdAt   DateTime @default(now())

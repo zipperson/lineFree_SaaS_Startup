@@ -475,7 +475,9 @@ async function main() {
 
   // Seeded demo data is pre-verified so it shows up in the customer app:
   // mark every business manually verified and every owner's email verified.
-  await prisma.business.updateMany({ data: { verified: true } });
+  // Also put them on the HIGH plan so the demo shows every feature
+  // (statistics, demand forecast, daily insights) without plan gating.
+  await prisma.business.updateMany({ data: { verified: true, plan: 'HIGH' } });
   await prisma.staff.updateMany({ data: { emailVerified: true } });
 
   // -------------------------------------------------------------------------

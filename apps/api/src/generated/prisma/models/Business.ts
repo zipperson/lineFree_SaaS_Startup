@@ -46,6 +46,7 @@ export type BusinessMinAggregateOutputType = {
   rating: number | null
   imageUrl: string | null
   verified: boolean | null
+  plan: $Enums.BusinessPlan | null
   manuallyClosed: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -63,6 +64,7 @@ export type BusinessMaxAggregateOutputType = {
   rating: number | null
   imageUrl: string | null
   verified: boolean | null
+  plan: $Enums.BusinessPlan | null
   manuallyClosed: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -80,6 +82,7 @@ export type BusinessCountAggregateOutputType = {
   rating: number
   imageUrl: number
   verified: number
+  plan: number
   manuallyClosed: number
   createdAt: number
   updatedAt: number
@@ -107,6 +110,7 @@ export type BusinessMinAggregateInputType = {
   rating?: true
   imageUrl?: true
   verified?: true
+  plan?: true
   manuallyClosed?: true
   createdAt?: true
   updatedAt?: true
@@ -124,6 +128,7 @@ export type BusinessMaxAggregateInputType = {
   rating?: true
   imageUrl?: true
   verified?: true
+  plan?: true
   manuallyClosed?: true
   createdAt?: true
   updatedAt?: true
@@ -141,6 +146,7 @@ export type BusinessCountAggregateInputType = {
   rating?: true
   imageUrl?: true
   verified?: true
+  plan?: true
   manuallyClosed?: true
   createdAt?: true
   updatedAt?: true
@@ -245,6 +251,7 @@ export type BusinessGroupByOutputType = {
   rating: number
   imageUrl: string | null
   verified: boolean
+  plan: $Enums.BusinessPlan
   manuallyClosed: boolean
   createdAt: Date
   updatedAt: Date
@@ -285,6 +292,7 @@ export type BusinessWhereInput = {
   rating?: Prisma.FloatFilter<"Business"> | number
   imageUrl?: Prisma.StringNullableFilter<"Business"> | string | null
   verified?: Prisma.BoolFilter<"Business"> | boolean
+  plan?: Prisma.EnumBusinessPlanFilter<"Business"> | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFilter<"Business"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Business"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Business"> | Date | string
@@ -313,6 +321,7 @@ export type BusinessOrderByWithRelationInput = {
   rating?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   verified?: Prisma.SortOrder
+  plan?: Prisma.SortOrder
   manuallyClosed?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -344,6 +353,7 @@ export type BusinessWhereUniqueInput = Prisma.AtLeast<{
   rating?: Prisma.FloatFilter<"Business"> | number
   imageUrl?: Prisma.StringNullableFilter<"Business"> | string | null
   verified?: Prisma.BoolFilter<"Business"> | boolean
+  plan?: Prisma.EnumBusinessPlanFilter<"Business"> | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFilter<"Business"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Business"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Business"> | Date | string
@@ -372,6 +382,7 @@ export type BusinessOrderByWithAggregationInput = {
   rating?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   verified?: Prisma.SortOrder
+  plan?: Prisma.SortOrder
   manuallyClosed?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -397,6 +408,7 @@ export type BusinessScalarWhereWithAggregatesInput = {
   rating?: Prisma.FloatWithAggregatesFilter<"Business"> | number
   imageUrl?: Prisma.StringNullableWithAggregatesFilter<"Business"> | string | null
   verified?: Prisma.BoolWithAggregatesFilter<"Business"> | boolean
+  plan?: Prisma.EnumBusinessPlanWithAggregatesFilter<"Business"> | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolWithAggregatesFilter<"Business"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Business"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Business"> | Date | string
@@ -414,6 +426,7 @@ export type BusinessCreateInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -442,6 +455,7 @@ export type BusinessUncheckedCreateInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -470,6 +484,7 @@ export type BusinessUpdateInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -498,6 +513,7 @@ export type BusinessUncheckedUpdateInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -526,6 +542,7 @@ export type BusinessCreateManyInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -543,6 +560,7 @@ export type BusinessUpdateManyMutationInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -560,6 +578,7 @@ export type BusinessUncheckedUpdateManyInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -577,6 +596,7 @@ export type BusinessCountOrderByAggregateInput = {
   rating?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   verified?: Prisma.SortOrder
+  plan?: Prisma.SortOrder
   manuallyClosed?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -598,6 +618,7 @@ export type BusinessMaxOrderByAggregateInput = {
   rating?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   verified?: Prisma.SortOrder
+  plan?: Prisma.SortOrder
   manuallyClosed?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -615,6 +636,7 @@ export type BusinessMinOrderByAggregateInput = {
   rating?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   verified?: Prisma.SortOrder
+  plan?: Prisma.SortOrder
   manuallyClosed?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -647,6 +669,10 @@ export type FloatFieldUpdateOperationsInput = {
 
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
+}
+
+export type EnumBusinessPlanFieldUpdateOperationsInput = {
+  set?: $Enums.BusinessPlan
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -819,6 +845,7 @@ export type BusinessCreateWithoutBranchesInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -846,6 +873,7 @@ export type BusinessUncheckedCreateWithoutBranchesInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -889,6 +917,7 @@ export type BusinessUpdateWithoutBranchesInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -916,6 +945,7 @@ export type BusinessUncheckedUpdateWithoutBranchesInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -943,6 +973,7 @@ export type BusinessCreateWithoutHoursInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -970,6 +1001,7 @@ export type BusinessUncheckedCreateWithoutHoursInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1013,6 +1045,7 @@ export type BusinessUpdateWithoutHoursInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1040,6 +1073,7 @@ export type BusinessUncheckedUpdateWithoutHoursInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1067,6 +1101,7 @@ export type BusinessCreateWithoutStaffInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1094,6 +1129,7 @@ export type BusinessUncheckedCreateWithoutStaffInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1137,6 +1173,7 @@ export type BusinessUpdateWithoutStaffInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1164,6 +1201,7 @@ export type BusinessUncheckedUpdateWithoutStaffInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1191,6 +1229,7 @@ export type BusinessCreateWithoutFavoritesInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1218,6 +1257,7 @@ export type BusinessUncheckedCreateWithoutFavoritesInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1261,6 +1301,7 @@ export type BusinessUpdateWithoutFavoritesInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1288,6 +1329,7 @@ export type BusinessUncheckedUpdateWithoutFavoritesInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1315,6 +1357,7 @@ export type BusinessCreateWithoutServicesInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1342,6 +1385,7 @@ export type BusinessUncheckedCreateWithoutServicesInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1385,6 +1429,7 @@ export type BusinessUpdateWithoutServicesInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1412,6 +1457,7 @@ export type BusinessUncheckedUpdateWithoutServicesInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1439,6 +1485,7 @@ export type BusinessCreateWithoutQueuesInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1466,6 +1513,7 @@ export type BusinessUncheckedCreateWithoutQueuesInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1509,6 +1557,7 @@ export type BusinessUpdateWithoutQueuesInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1536,6 +1585,7 @@ export type BusinessUncheckedUpdateWithoutQueuesInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1563,6 +1613,7 @@ export type BusinessCreateWithoutTicketsInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1590,6 +1641,7 @@ export type BusinessUncheckedCreateWithoutTicketsInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1633,6 +1685,7 @@ export type BusinessUpdateWithoutTicketsInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1660,6 +1713,7 @@ export type BusinessUncheckedUpdateWithoutTicketsInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1687,6 +1741,7 @@ export type BusinessCreateWithoutResourcesInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1714,6 +1769,7 @@ export type BusinessUncheckedCreateWithoutResourcesInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1757,6 +1813,7 @@ export type BusinessUpdateWithoutResourcesInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1784,6 +1841,7 @@ export type BusinessUncheckedUpdateWithoutResourcesInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1811,6 +1869,7 @@ export type BusinessCreateWithoutReservationsInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1838,6 +1897,7 @@ export type BusinessUncheckedCreateWithoutReservationsInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1881,6 +1941,7 @@ export type BusinessUpdateWithoutReservationsInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1908,6 +1969,7 @@ export type BusinessUncheckedUpdateWithoutReservationsInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1935,6 +1997,7 @@ export type BusinessCreateWithoutComplaintsInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1962,6 +2025,7 @@ export type BusinessUncheckedCreateWithoutComplaintsInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2005,6 +2069,7 @@ export type BusinessUpdateWithoutComplaintsInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2032,6 +2097,7 @@ export type BusinessUncheckedUpdateWithoutComplaintsInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2059,6 +2125,7 @@ export type BusinessCreateWithoutActivityLogsInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2086,6 +2153,7 @@ export type BusinessUncheckedCreateWithoutActivityLogsInput = {
   rating?: number
   imageUrl?: string | null
   verified?: boolean
+  plan?: $Enums.BusinessPlan
   manuallyClosed?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2129,6 +2197,7 @@ export type BusinessUpdateWithoutActivityLogsInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2156,6 +2225,7 @@ export type BusinessUncheckedUpdateWithoutActivityLogsInput = {
   rating?: Prisma.FloatFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  plan?: Prisma.EnumBusinessPlanFieldUpdateOperationsInput | $Enums.BusinessPlan
   manuallyClosed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2304,6 +2374,7 @@ export type BusinessSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   rating?: boolean
   imageUrl?: boolean
   verified?: boolean
+  plan?: boolean
   manuallyClosed?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2333,6 +2404,7 @@ export type BusinessSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   rating?: boolean
   imageUrl?: boolean
   verified?: boolean
+  plan?: boolean
   manuallyClosed?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2350,6 +2422,7 @@ export type BusinessSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   rating?: boolean
   imageUrl?: boolean
   verified?: boolean
+  plan?: boolean
   manuallyClosed?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2367,12 +2440,13 @@ export type BusinessSelectScalar = {
   rating?: boolean
   imageUrl?: boolean
   verified?: boolean
+  plan?: boolean
   manuallyClosed?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BusinessOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "address" | "phone" | "logoUrl" | "category" | "rating" | "imageUrl" | "verified" | "manuallyClosed" | "createdAt" | "updatedAt", ExtArgs["result"]["business"]>
+export type BusinessOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "address" | "phone" | "logoUrl" | "category" | "rating" | "imageUrl" | "verified" | "plan" | "manuallyClosed" | "createdAt" | "updatedAt", ExtArgs["result"]["business"]>
 export type BusinessInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   branches?: boolean | Prisma.Business$branchesArgs<ExtArgs>
   staff?: boolean | Prisma.Business$staffArgs<ExtArgs>
@@ -2417,6 +2491,7 @@ export type $BusinessPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     rating: number
     imageUrl: string | null
     verified: boolean
+    plan: $Enums.BusinessPlan
     manuallyClosed: boolean
     createdAt: Date
     updatedAt: Date
@@ -2865,6 +2940,7 @@ export interface BusinessFieldRefs {
   readonly rating: Prisma.FieldRef<"Business", 'Float'>
   readonly imageUrl: Prisma.FieldRef<"Business", 'String'>
   readonly verified: Prisma.FieldRef<"Business", 'Boolean'>
+  readonly plan: Prisma.FieldRef<"Business", 'BusinessPlan'>
   readonly manuallyClosed: Prisma.FieldRef<"Business", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Business", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Business", 'DateTime'>

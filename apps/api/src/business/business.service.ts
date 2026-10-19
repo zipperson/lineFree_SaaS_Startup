@@ -1,11 +1,14 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ActivityService } from '../activity/activity.service.js';
 import { computeOpenStatus } from '../common/time.js';
+import { BusinessPlan } from '../generated/prisma/enums.js';
+import { limitsFor, type PlanLimits } from './plan.js';
 import type { UpdateBusinessDto } from './dto/business.dto.js';
 
 @Injectable()
@@ -14,6 +17,39 @@ export class BusinessService {
     private readonly prisma: PrismaService,
     private readonly activity: ActivityService,
   ) {}
+
+  // ---- Subscription plan + limits -----------------------------------------
+
+  /** The business's current plan tier (defaults FREE if somehow unset). */
+  async getPlan(businessId: string): Promise<BusinessPlan> {
+    const b = await this.prisma.business.findUnique({
+      where: { id: businessId },
+      select: { plan: true },
+    });
+    if (!b) throw new NotFoundException('Business not found');
+    return b.plan ?? BusinessPlan.FREE;
+  }
+
+  /** Resolved capability flags + numeric caps for the business's plan. */
+  async getLimits(businessId: string): Promise<PlanLimits> {
+    return limitsFor(await this.getPlan(businessId));
+  }
+
+  /**
+   * Throw a 403 unless the business's plan enables `feature`. Used to gate the
+   * analytics endpoints (statistics / forecast / insights).
+   */
+  async assertFeature(
+    businessId: string,
+    feature: 'statistics' | 'forecast' | 'insights',
+  ): Promise<void> {
+    const limits = await this.getLimits(businessId);
+    if (!limits[feature]) {
+      throw new ForbiddenException(
+        'Your plan does not include this feature. Upgrade to unlock it.',
+      );
+    }
+  }
 
   async getProfile(businessId: string) {
     const business = await this.prisma.business.findUnique({
@@ -31,6 +67,8 @@ export class BusinessService {
         // Admin discovery flag — drives the "appear in customer search"
         // messaging on the dashboard. Flipped only via the admin backoffice.
         verified: true,
+        // Subscription tier — drives feature-gating + capacity messaging.
+        plan: true,
         hours: {
           select: { dayOfWeek: true, openMinute: true, closeMinute: true },
           orderBy: { dayOfWeek: 'asc' },
@@ -38,7 +76,9 @@ export class BusinessService {
       },
     });
     if (!business) throw new NotFoundException('Business not found');
-    return business;
+    // Attach the resolved plan limits so the dashboard can show feature/cap
+    // states without re-deriving them client-side.
+    return { ...business, limits: limitsFor(business.plan) };
   }
 
   // Replace the business's whole weekly operating-hours schedule.
@@ -191,6 +231,7 @@ export class BusinessService {
         id: true,
         name: true,
         category: true,
+        plan: true,
         createdAt: true,
         staff: {
           where: { role: 'OWNER' },
@@ -221,5 +262,26 @@ export class BusinessService {
       'Admin',
     );
     return updated;
+  }
+
+  // Admin: set the subscription tier. Returns the business + its new limits.
+  async setPlan(businessId: string, plan: BusinessPlan) {
+    const business = await this.prisma.business.findUnique({
+      where: { id: businessId },
+      select: { id: true },
+    });
+    if (!business) throw new NotFoundException('Business not found');
+    const updated = await this.prisma.business.update({
+      where: { id: businessId },
+      data: { plan },
+      select: { id: true, name: true, plan: true },
+    });
+    void this.activity.record(
+      businessId,
+      'BUSINESS_PLAN_CHANGED',
+      `Plan changed to ${plan}`,
+      'Admin',
+    );
+    return { ...updated, limits: limitsFor(updated.plan) };
   }
 }

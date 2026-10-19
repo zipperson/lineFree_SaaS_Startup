@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from './api';
 import { useAuth } from './auth-context';
-import type { BusinessStatus } from './types';
+import type { BusinessPlan, BusinessStatus, PlanLimits } from './types';
 
 interface BusinessInfo {
   id: string;
@@ -58,4 +58,39 @@ export function useBusinessStatus(): BusinessStatus | null {
   }, [account]);
 
   return status;
+}
+
+/**
+ * Fetches the business's subscription plan + resolved feature/capacity limits
+ * from /business/profile, so pages can gate UI (show "upgrade to unlock"
+ * states) in step with the server's enforcement. `ready` flips true once
+ * loaded so callers don't flash gated content.
+ */
+export function usePlanLimits(): {
+  plan: BusinessPlan | null;
+  limits: PlanLimits | null;
+  ready: boolean;
+} {
+  const { account } = useAuth();
+  const [plan, setPlan] = useState<BusinessPlan | null>(null);
+  const [limits, setLimits] = useState<PlanLimits | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!account || account.type !== 'staff') {
+      setReady(true);
+      return;
+    }
+    apiFetch<{ plan?: BusinessPlan; limits?: PlanLimits }>('/business/profile')
+      .then((p) => {
+        setPlan(p.plan ?? null);
+        setLimits(p.limits ?? null);
+      })
+      .catch(() => {
+        /* leave null; pages fall back to showing nothing gated */
+      })
+      .finally(() => setReady(true));
+  }, [account]);
+
+  return { plan, limits, ready };
 }
