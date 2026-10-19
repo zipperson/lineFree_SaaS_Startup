@@ -68,7 +68,14 @@ class ApiClient {
     return fut;
   }
 
-  Uri _uri(String path) => Uri.parse('${AppConfig.apiUrl}$path');
+  // Join the base URL and path without ever producing a double slash — a
+  // trailing slash on API_URL (easy to pass by accident via --dart-define)
+  // would otherwise yield `host//auth/...` and a "Cannot POST" 404.
+  Uri _uri(String path) {
+    final base = AppConfig.apiUrl.replaceAll(RegExp(r'/+$'), '');
+    final p = path.startsWith('/') ? path : '/$path';
+    return Uri.parse('$base$p');
+  }
 
   Map<String, String> _headers() => {
         'Content-Type': 'application/json',
