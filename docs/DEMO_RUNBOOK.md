@@ -202,3 +202,55 @@ This is a **conversational agent built on OpenAI** (`gpt-4o-mini`), that lets a 
 | Explainable | Fully (traces to numbers) | It's a language model |
 
 When a committee or judge asks "where's the machine learning," the honest answer is: **the forecasting is the ML** (a model you built and can walk through math-by-math), and **the AI assistant is applied LLM tooling** (agentic function-calling with a human-in-the-loop confirm step). They're genuinely two different capabilities, and it's worth presenting them as such rather than blurring them into one "AI" claim.
+
+
+---
+
+## Auto-resetting the demo database every 2 hours
+
+For a public/shared demo you usually want the data wiped back to the clean seed
+on a schedule so visitors' test tickets/bookings don't pile up. The seed already
+does a full wipe + reseed when `SEED_RESET=1` (see `apps/api/prisma/seed.ts`);
+we just need something to run it on a timer. Use a **Railway Cron service** — it
+runs inside the project's private network (so the internal `DATABASE_URL`
+resolves) and is isolated from the live API process.
+
+### Setup (one time, in the demo Railway project)
+
+1. **New → GitHub Repo →** this repo (a third service in the demo project,
+   alongside the API and web services).
+2. That service → **Settings**:
+   - **Root Directory** = `apps/api`
+   - **Branch** = `demo`
+   - **Custom Start Command** = `npm run db:reseed`
+     (`prisma migrate deploy && tsx prisma/seed.ts`)
+3. **Settings → Cron Schedule** = `0 */2 * * *` (every 2 hours, on the hour).
+   > Railway runs the service on the schedule, lets it finish, and stops it —
+   > a cron service is expected to run-and-exit, which `db:reseed` does.
+4. **Variables** on this service:
+   - `DATABASE_URL` = reference the **demo** Postgres (`${{Postgres.DATABASE_URL}}`)
+   - `SEED_RESET` = `1`  ← this is what makes the seed wipe instead of skip
+5. Deploy. Check the logs for `Seeding database...` → `Seeded join tokens…`.
+
+### Important notes
+
+- ⚠️ **Only do this on the DEMO project.** `SEED_RESET=1` wipes ALL business,
+  customer, ticket, and reservation data. Never add this cron (or
+  `SEED_RESET=1`) to the prod project.
+- The reseed also re-applies the demo plan/verification (seeded businesses come
+  back on the HIGH plan, verified), so forecasts/insights keep working after
+  each reset.
+- Pick a schedule that won't interrupt a live pitch — e.g. avoid resets during a
+  scheduled demo window, or trigger a manual reseed right before presenting
+  (Railway lets you run the cron service on demand too).
+- Cron timing is wall-clock UTC. `0 */2 * * *` fires at 00:00, 02:00, 04:00 …
+  UTC. Adjust the expression if you want it aligned to local time.
+
+### Alternatives (not recommended here)
+
+- **In-process scheduler** in the API (`@nestjs/schedule`): runs the destructive
+  wipe inside the live server process and fires relative to boot, not wall-clock
+  — riskier. Avoid for a destructive job.
+- **External cron → admin endpoint**: adds a DB-wiping HTTP endpoint (attack
+  surface) and GitHub Actions cron is loose on timing. The Railway Cron service
+  is cleaner.
