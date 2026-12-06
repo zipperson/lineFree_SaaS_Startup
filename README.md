@@ -4,7 +4,7 @@
 
 # LineFree
 
-### Skip the line, not the service.
+### Queue, Notify, Enjoy.
 
 A multi-tenant SaaS for virtual queues and time-slot reservations. Customers join from their phone and get called when it's their turn. Owners run the floor from a live dashboard with machine-learning demand forecasts.
 
