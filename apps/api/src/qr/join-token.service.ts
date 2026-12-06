@@ -152,11 +152,14 @@ export class JoinTokenService {
   }
 
   /**
-   * Estimate how long a customer joining a queue NOW will wait: the queue's
-   * recent average handling time per customer × the number of people ahead.
-   * "Handling time" = the gap between consecutive completions (how fast the
-   * line actually moves). Falls back to the average realized wait, then to a
-   * sane default. Returns null when there's no signal and no one is waiting.
+   * Estimate how long a customer joining a queue NOW will wait: the average
+   * time each customer ahead occupies the server (called -> done) over this
+   * queue's recent completions, × the number of people ahead.
+   *
+   * We deliberately use per-customer SERVICE time, not the gap between
+   * completions: that gap reflects how often customers arrive when the line is
+   * idle, and badly overstates the wait for a quiet queue. Falls back to a
+   * sane default when there's no history.
    */
   private async estimateWait(
     queueId: string,
@@ -166,50 +169,32 @@ export class JoinTokenService {
 
     // Last ~20 completed tickets, newest first.
     const recent = await this.prisma.ticket.findMany({
-      where: { queueId, status: TicketStatus.DONE, doneAt: { not: null } },
+      where: {
+        queueId,
+        status: TicketStatus.DONE,
+        doneAt: { not: null },
+        calledAt: { not: null },
+      },
       orderBy: { doneAt: 'desc' },
       take: 20,
-      select: { doneAt: true, calledAt: true, createdAt: true },
+      select: { doneAt: true, calledAt: true, servedAt: true },
     });
 
-    let perCustomerMin: number | null = null;
-
-    // Preferred: average minutes between consecutive completions = throughput.
-    if (recent.length >= 2) {
-      const times = recent
-        .map((t) => t.doneAt!.getTime())
-        .sort((a, b) => a - b);
-      let sum = 0;
-      let n = 0;
-      for (let i = 1; i < times.length; i++) {
-        const gap = (times[i] - times[i - 1]) / 60000;
-        if (gap > 0 && gap < 240) {
-          // ignore overnight gaps
-          sum += gap;
-          n += 1;
-        }
+    let sum = 0;
+    let n = 0;
+    for (const t of recent) {
+      const start = t.servedAt ?? t.calledAt;
+      if (!start || !t.doneAt) continue;
+      const mins = (t.doneAt.getTime() - start.getTime()) / 60000;
+      // Ignore zero/negative and implausibly long (left open overnight) rows.
+      if (mins > 0 && mins < 180) {
+        sum += mins;
+        n += 1;
       }
-      if (n > 0) perCustomerMin = sum / n;
-    }
-
-    // Fallback: average realized wait (createdAt -> calledAt).
-    if (perCustomerMin === null && recent.length > 0) {
-      let sum = 0;
-      let n = 0;
-      for (const t of recent) {
-        if (t.calledAt) {
-          const w = (t.calledAt.getTime() - t.createdAt.getTime()) / 60000;
-          if (w >= 0) {
-            sum += w;
-            n += 1;
-          }
-        }
-      }
-      if (n > 0) perCustomerMin = sum / n / Math.max(1, peopleAhead);
     }
 
     // Last-resort default so a brand-new queue still shows something useful.
-    if (perCustomerMin === null) perCustomerMin = 5;
+    const perCustomerMin = n > 0 ? sum / n : 5;
 
     return Math.max(1, Math.round(perCustomerMin * peopleAhead));
   }
