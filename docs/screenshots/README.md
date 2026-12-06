@@ -14,6 +14,9 @@ the exact filename below (PNG).
 | `07-ticket-monitor.png` | Full-screen ticket monitor | `/monitor` |
 | `08-scan-to-join-qr.png` | "Scan to join" QR modal | Live Queues, **Show QR** |
 | `09-customer-queue-join.png` | Customer join page (phone width) | `/q/<token>` |
+| `10-business-profile-link.png` | Business Profile public link and QR | `/dashboard/business` |
+| `11-csv-export.png` | Exported ticket CSV opened in Excel | Statistics, **Export CSV** |
+| `logo.png` | LineFree logo used in the README header | n/a |
 
 ## Before you capture
 
@@ -35,7 +38,6 @@ Philippine time), otherwise it shows a "closed" banner.
 ## Optional extras
 
 Not in the README yet, but worth adding if you capture them: the reservations
-timetable (`/dashboard/live/reservations`, Timetable toggle), the Business
-Profile public link and QR (`/dashboard/business`), the customer web app
-(`/go`), and the Flutter app
+timetable (`/dashboard/live/reservations`, Timetable toggle), the customer web
+app (`/go`), and the Flutter app
 (`flutter run --dart-define=API_URL=http://10.0.2.2:3001`).

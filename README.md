@@ -57,6 +57,10 @@ It is a complete, working product with three surfaces on one API:
     <td width="50%"><img src="docs/screenshots/07-ticket-monitor.png" alt="Ticket monitor display" /><br /><sub><b>Ticket monitor.</b> A full-screen "now serving" display for the waiting room.</sub></td>
     <td width="50%"><img src="docs/screenshots/08-scan-to-join-qr.png" alt="Scan to join QR code" /><br /><sub><b>Scan to join.</b> A printable QR per queue that customers scan to join.</sub></td>
   </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/10-business-profile-link.png" alt="Business profile with public link and QR" /><br /><sub><b>Business profile.</b> A public page and QR code for every business, ready to share.</sub></td>
+    <td width="50%"><img src="docs/screenshots/11-csv-export.png" alt="CSV export opened in Excel" /><br /><sub><b>CSV export.</b> Ticket history with created, called, and completed times and wait minutes.</sub></td>
+  </tr>
 </table>
 
 <p align="center">
